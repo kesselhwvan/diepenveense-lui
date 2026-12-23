@@ -7,9 +7,9 @@ export function TripsPage() {
   const trips = useLoad(listTrips, 'trips')
 
   return (
-    <Page title="Cost splitting" back={{ to: '/', label: 'Services' }}>
-      <h2>Trips</h2>
-      {trips.status === 'error' && <p>Could not load the trips.</p>}
+    <Page title="Kosten delen" back={{ to: '/', label: 'Diensten' }}>
+      <h2>Reizen</h2>
+      {trips.status === 'error' && <p>De reizen konden niet worden geladen.</p>}
       {trips.status === 'ready' && (
         <LinkList
           items={trips.data.map((trip) => ({

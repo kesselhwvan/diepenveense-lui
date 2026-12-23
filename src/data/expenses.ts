@@ -10,8 +10,8 @@ const sam: Person = { id: 'sam', name: 'Sam' }
 const kim: Person = { id: 'kim', name: 'Kim' }
 
 const trips: Trip[] = [
-  { id: 'ardennes', name: 'Ardennes weekend', members: [alex, robin, sam, kim] },
-  { id: 'lisbon', name: 'Lisbon', members: [alex, robin, sam] },
+  { id: 'ardennes', name: 'Weekend Ardennen', members: [alex, robin, sam, kim] },
+  { id: 'lisbon', name: 'Lissabon', members: [alex, robin, sam] },
 ]
 
 function sampleExpense(
@@ -28,10 +28,10 @@ function sampleExpense(
 }
 
 let expenses: Expense[] = [
-  sampleExpense('1', 'ardennes', alex, 32000, 'Holiday house', '2026-10-09', [alex, robin, sam, kim]),
-  sampleExpense('2', 'ardennes', robin, 8645, 'Groceries', '2026-10-09', [alex, robin, sam, kim]),
-  sampleExpense('3', 'ardennes', sam, 4500, 'Kayaks', '2026-10-10', [robin, sam, kim]),
-  sampleExpense('4', 'lisbon', sam, 10000, 'Dinner', '2026-11-21', [alex, robin, sam]),
+  sampleExpense('1', 'ardennes', alex, 32000, 'Vakantiehuis', '2026-10-09', [alex, robin, sam, kim]),
+  sampleExpense('2', 'ardennes', robin, 8645, 'Boodschappen', '2026-10-09', [alex, robin, sam, kim]),
+  sampleExpense('3', 'ardennes', sam, 4500, 'Kajaks', '2026-10-10', [robin, sam, kim]),
+  sampleExpense('4', 'lisbon', sam, 10000, 'Uit eten', '2026-11-21', [alex, robin, sam]),
 ]
 
 export async function getCurrentPerson(): Promise<Person> {

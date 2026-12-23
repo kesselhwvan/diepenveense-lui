@@ -8,20 +8,20 @@ export function AddExpensePage() {
   const { tripId = '' } = useParams()
   const navigate = useNavigate()
   const loaded = useLoad(() => Promise.all([getTrip(tripId), getCurrentPerson()]), tripId)
-  const back = { to: `/expenses/${tripId}`, label: 'Trip' }
+  const back = { to: `/expenses/${tripId}`, label: 'Reis' }
 
-  if (loaded.status === 'loading') return <Page title="Add expense" back={back}>{null}</Page>
+  if (loaded.status === 'loading') return <Page title="Uitgave toevoegen" back={back}>{null}</Page>
   if (loaded.status === 'error') {
-    return <Page title="Add expense" back={back}><p>Could not load this trip.</p></Page>
+    return <Page title="Uitgave toevoegen" back={back}><p>Deze reis kon niet worden geladen.</p></Page>
   }
 
   const [trip, currentPerson] = loaded.data
   if (!trip) {
-    return <Page title="Trip not found" back={{ to: '/expenses', label: 'Trips' }}>{null}</Page>
+    return <Page title="Reis niet gevonden" back={{ to: '/expenses', label: 'Reizen' }}>{null}</Page>
   }
 
   return (
-    <Page title="Add expense" back={back}>
+    <Page title="Uitgave toevoegen" back={back}>
       <ExpenseForm
         trip={trip}
         currentPersonId={currentPerson.id}

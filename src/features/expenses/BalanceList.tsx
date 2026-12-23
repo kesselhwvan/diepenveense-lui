@@ -1,5 +1,5 @@
 import type { Balance } from './balances'
-import { formatCents } from './money'
+import { formatBalance } from './money'
 import { personName } from './personName'
 import type { Person } from './types'
 
@@ -10,8 +10,7 @@ export function BalanceList({ balances, members }: { balances: Balance[]; member
         <li key={personId} className="list-row">
           <span>{personName(members, personId)}</span>
           <span className={cents < 0 ? 'amount negative' : cents > 0 ? 'amount positive' : 'amount'}>
-            {cents > 0 && '+'}
-            {formatCents(cents)}
+            {formatBalance(cents)}
           </span>
         </li>
       ))}

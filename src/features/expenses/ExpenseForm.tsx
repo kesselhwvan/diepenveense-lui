@@ -30,8 +30,8 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
-    if (cents === null) return setError('Enter an amount, such as 12,50.')
-    if (draft.sharedByIds.length === 0) return setError('Choose at least one person to share it.')
+    if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
+    if (draft.sharedByIds.length === 0) return setError('Kies minstens één persoon.')
 
     setSaving(true)
     try {
@@ -45,7 +45,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
       })
       clearDraft()
     } catch {
-      setError('Could not save the expense. Try again.')
+      setError('De uitgave kon niet worden opgeslagen. Probeer het opnieuw.')
       setSaving(false)
     }
   }
@@ -53,7 +53,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
   return (
     <form className="form" onSubmit={save} noValidate>
       <label>
-        Amount (€)
+        Bedrag (€)
         <input
           className="amount-input"
           inputMode="decimal"
@@ -65,7 +65,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         />
       </label>
       <label>
-        Description (optional)
+        Omschrijving (optioneel)
         <input
           value={draft.description}
           maxLength={100}
@@ -73,7 +73,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         />
       </label>
       <label>
-        Paid by
+        Betaald door
         <select
           value={draft.payerId}
           onChange={(event) => setDraft({ ...draft, payerId: event.target.value })}
@@ -86,7 +86,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         </select>
       </label>
       <fieldset>
-        <legend>Shared equally by</legend>
+        <legend>Gelijk verdeeld over</legend>
         {trip.members.map((member) => (
           <label key={member.id} className="checkbox">
             <input
@@ -104,7 +104,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         </p>
       )}
       <button className="button" type="submit" disabled={saving}>
-        Save expense
+        Uitgave opslaan
       </button>
     </form>
   )

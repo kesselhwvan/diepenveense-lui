@@ -13,6 +13,7 @@ The owner does not want to write code. Do the coding, explain manual steps (dash
 - Backend: Supabase free tier, using the official JavaScript library. No server of our own.
 - Hosting: GitHub Pages, built and published by a GitHub Action on every push.
 - One PWA for Android and iPhone. No app store versions.
+- All text the user sees is in Dutch, with Dutch number and date formats. Code, comments and documentation stay in English.
 - Text only. No receipt photos or other file uploads.
 - Versioning starts at 0.0.1 in `package.json`.
 - Everything needed to rebuild the app, including all SQL, lives in the repository.
@@ -22,8 +23,8 @@ The owner does not want to write code. Do the coding, explain manual steps (dash
 
 Build this first. It is a rough starting point for the owner to modify, so keep it simple and do not polish it.
 
-- The home screen has the heading "Services".
-- Below it is a list of services with one item: "Cost splitting", the Wie Betaalt Wat-style feature. Use this as a working name and do not copy the name, logo or design of Wie Betaalt Wat.
+- The home screen has the heading "Diensten" (Services).
+- Below it is a list of services with one item: "Kosten delen" (cost splitting), the Wie Betaalt Wat-style feature. Use this as a working name and do not copy the name, logo or design of Wie Betaalt Wat.
 - Tapping the service opens its own page, with a way back to Services.
 - That page has a basic layout: a list of trips, a trip page with its expenses and balances, and a form to add an expense.
 - Use made-up sample data from the data layer. Do not connect Supabase or build login yet.

@@ -4,7 +4,7 @@ import { Page } from './Page'
 
 export function ServicesPage() {
   return (
-    <Page title="Services">
+    <Page title="Diensten">
       <LinkList
         items={services.map((service) => ({
           to: `/${service.path}`,

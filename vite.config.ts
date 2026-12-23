@@ -13,9 +13,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Friends app',
-        short_name: 'Friends',
-        description: 'Private app for a group of friends',
+        name: 'Vriendenapp',
+        short_name: 'Vrienden',
+        description: 'Privé-app voor een groep vrienden',
+        lang: 'nl',
         display: 'standalone',
         // Keep these two in step with src/styles/theme.css.
         theme_color: '#1f5f8b',

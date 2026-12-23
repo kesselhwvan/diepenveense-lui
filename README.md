@@ -11,7 +11,7 @@ Private web app for a group of friends. The current version is a basic layout wi
 
 ## Where things are
 
-- `src/services.ts`: the list on the Services screen
+- `src/services.ts`: the list on the Services ("Diensten") screen
 - `src/features/expenses`: the cost splitting screens and calculations
 - `src/data`: the data layer, currently with sample data
 - `src/styles/theme.css`: colors, fonts and spacing
