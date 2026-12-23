@@ -6,10 +6,12 @@ interface PageProps {
   title: string
   /** The page this one was opened from. */
   back?: { to: string; label: string }
+  /** Shows that the content is on its way. */
+  loading?: boolean
   children?: ReactNode
 }
 
-export function Page({ title, back, children }: PageProps) {
+export function Page({ title, back, loading, children }: PageProps) {
   const goBack = useGoBack(back?.to ?? '/')
 
   return (
@@ -27,6 +29,7 @@ export function Page({ title, back, children }: PageProps) {
         </Link>
       )}
       <h1>{title}</h1>
+      {loading && <p>Laden…</p>}
       {children}
     </main>
   )

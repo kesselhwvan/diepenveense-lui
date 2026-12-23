@@ -1,84 +1,177 @@
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
+import { getCurrentUserId } from './auth'
+import { supabase } from './supabase'
 
-// Made-up friends. Lists and expenses are kept in memory and disappear on reload.
-// Supabase calls will replace the contents of these functions later.
+interface ProfileRow {
+  id: string
+  display_name: string
+}
 
-const alex: Person = { id: 'alex', name: 'Alex' }
-const robin: Person = { id: 'robin', name: 'Robin' }
-const sam: Person = { id: 'sam', name: 'Sam' }
-const kim: Person = { id: 'kim', name: 'Kim' }
+interface TripRow {
+  id: string
+  name: string
+  settled: boolean
+  trip_members: { profiles: ProfileRow }[]
+}
 
-const people: Person[] = [alex, robin, sam, kim]
+interface ExpenseRow {
+  id: string
+  trip_id: string
+  payer_id: string
+  cents: number
+  description: string
+  expense_date: string
+  expense_shares: { user_id: string; times: number; cents: number }[]
+}
 
-let trips: Trip[] = []
-let expenses: Expense[] = []
+const tripColumns = 'id, name, settled, trip_members (profiles (id, display_name))'
+const expenseColumns =
+  'id, trip_id, payer_id, cents, description, expense_date, expense_shares (user_id, times, cents)'
 
-export async function getCurrentPerson(): Promise<Person> {
-  return alex
+export async function getCurrentPersonId(): Promise<string> {
+  return getCurrentUserId()
 }
 
 export async function listPeople(): Promise<Person[]> {
-  return people
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, display_name')
+    .overrideTypes<ProfileRow[], { merge: false }>()
+    .throwOnError()
+  return data.map(toPerson).sort(byName)
 }
 
+/** Every list, newest first, including lists the current person is not on. */
 export async function listTrips(): Promise<Trip[]> {
-  return trips
+  const { data } = await supabase
+    .from('trips')
+    .select(tripColumns)
+    .order('created_at', { ascending: false })
+    .overrideTypes<TripRow[], { merge: false }>()
+    .throwOnError()
+  return data.map(toTrip)
 }
 
 export async function getTrip(tripId: string): Promise<Trip | undefined> {
-  return trips.find((trip) => trip.id === tripId)
+  const { data } = await supabase
+    .from('trips')
+    .select(tripColumns)
+    .eq('id', tripId)
+    .overrideTypes<TripRow[], { merge: false }>()
+    .throwOnError()
+  return data.map(toTrip)[0]
 }
 
-export async function addTrip(name: string, members: Person[]): Promise<Trip> {
-  const trip = { id: crypto.randomUUID(), name, members, settled: false }
-  trips = [trip, ...trips]
-  return trip
+/** Returns the new list's id. The current person is always on it. */
+export async function addTrip(name: string, memberIds: string[]): Promise<string> {
+  const { data } = await supabase
+    .rpc('create_trip', { p_name: name, p_member_ids: memberIds })
+    .throwOnError()
+  return data
 }
 
-export async function updateTrip(tripId: string, name: string, members: Person[]): Promise<void> {
-  requireOpen(tripId)
-  changeTrip(tripId, { name, members })
+/** Puts the current person on the list. */
+export async function joinTrip(tripId: string): Promise<void> {
+  await supabase.rpc('join_trip', { p_trip_id: tripId }).throwOnError()
+}
+
+export async function updateTrip(
+  tripId: string,
+  name: string,
+  addIds: string[],
+  removeIds: string[],
+): Promise<void> {
+  await supabase
+    .rpc('update_trip', {
+      p_trip_id: tripId,
+      p_name: name,
+      p_add_ids: addIds,
+      p_remove_ids: removeIds,
+    })
+    .throwOnError()
 }
 
 /** Closes the list: its people and expenses can no longer change. */
 export async function settleTrip(tripId: string): Promise<void> {
-  changeTrip(tripId, { settled: true })
+  await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
 }
 
 export async function reopenTrip(tripId: string): Promise<void> {
-  changeTrip(tripId, { settled: false })
+  await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
 }
 
-/** Newest first. */
+/** Newest first. Empty if the current person is not on the list. */
 export async function listExpenses(tripId: string): Promise<Expense[]> {
-  return expenses
-    .filter((expense) => expense.tripId === tripId)
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const { data } = await supabase
+    .from('expenses')
+    .select(expenseColumns)
+    .eq('trip_id', tripId)
+    .order('expense_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .overrideTypes<ExpenseRow[], { merge: false }>()
+    .throwOnError()
+  return data.map(toExpense)
 }
 
 export async function addExpense(expense: NewExpense): Promise<void> {
-  requireOpen(expense.tripId)
-  expenses = [{ ...expense, id: crypto.randomUUID() }, ...expenses]
+  await saveExpense(null, expense)
 }
 
 export async function updateExpense(expenseId: string, changed: NewExpense): Promise<void> {
-  requireOpen(changed.tripId)
-  expenses = expenses.map((expense) =>
-    expense.id === expenseId ? { ...changed, id: expenseId } : expense,
-  )
+  await saveExpense(expenseId, changed)
 }
 
 export async function deleteExpense(expenseId: string): Promise<void> {
-  const expense = expenses.find((other) => other.id === expenseId)
-  if (!expense) return
-  requireOpen(expense.tripId)
-  expenses = expenses.filter((other) => other.id !== expenseId)
+  await supabase.rpc('delete_expense', { p_expense_id: expenseId }).throwOnError()
 }
 
-function changeTrip(tripId: string, changes: Partial<Trip>) {
-  trips = trips.map((trip) => (trip.id === tripId ? { ...trip, ...changes } : trip))
+async function saveExpense(expenseId: string | null, expense: NewExpense): Promise<void> {
+  await supabase
+    .rpc('save_expense', {
+      p_expense_id: expenseId,
+      p_trip_id: expense.tripId,
+      p_payer_id: expense.payerId,
+      p_cents: expense.cents,
+      p_description: expense.description,
+      p_expense_date: expense.date,
+      p_shares: expense.shares.map((share) => ({
+        user_id: share.personId,
+        times: share.times,
+        cents: share.cents,
+      })),
+    })
+    .throwOnError()
 }
 
-function requireOpen(tripId: string) {
-  if (trips.find((trip) => trip.id === tripId)?.settled) throw new Error('This list is settled.')
+function toPerson(row: ProfileRow): Person {
+  return { id: row.id, name: row.display_name }
+}
+
+function toTrip(row: TripRow): Trip {
+  return {
+    id: row.id,
+    name: row.name,
+    settled: row.settled,
+    members: row.trip_members.map((member) => toPerson(member.profiles)).sort(byName),
+  }
+}
+
+function toExpense(row: ExpenseRow): Expense {
+  return {
+    id: row.id,
+    tripId: row.trip_id,
+    payerId: row.payer_id,
+    cents: row.cents,
+    description: row.description,
+    date: row.expense_date,
+    shares: row.expense_shares.map((share) => ({
+      personId: share.user_id,
+      times: share.times,
+      cents: share.cents,
+    })),
+  }
+}
+
+function byName(a: Person, b: Person): number {
+  return a.name.localeCompare(b.name, 'nl')
 }

@@ -1,3 +1,4 @@
+import { logOut } from '../data/auth'
 import { services } from '../services'
 import { LinkList } from './LinkList'
 import { Page } from './Page'
@@ -12,6 +13,9 @@ export function ServicesPage() {
           subtitle: service.description,
         }))}
       />
+      <button className="text-link" type="button" onClick={logOut}>
+        Uitloggen
+      </button>
     </Page>
   )
 }

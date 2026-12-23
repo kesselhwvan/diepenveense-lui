@@ -37,6 +37,13 @@ h2 {
   text-decoration: none;
 }
 
+button.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
 .heading-row {
   gap: var(--space-medium);
   display: flex;
@@ -168,7 +175,7 @@ h2 {
   font: inherit;
 }
 
-.form .amount-input:not([type='checkbox']) {
+.form .large-input:not([type='checkbox']) {
   font-size: var(--font-size-large);
 }
 

@@ -9,7 +9,7 @@ interface TripFormProps {
   /** These people cannot be removed, because the balances would no longer add up. */
   peopleWithExpenses?: Set<string>
   submitLabel: string
-  onSave: (name: string, members: Person[]) => Promise<void>
+  onSave: (name: string, memberIds: string[]) => Promise<void>
 }
 
 export function TripForm({
@@ -39,10 +39,7 @@ export function TripForm({
 
     setSaving(true)
     try {
-      await onSave(
-        name.trim(),
-        people.filter((person) => memberIds.includes(person.id)),
-      )
+      await onSave(name.trim(), memberIds)
     } catch {
       setError('De lijst kon niet worden opgeslagen. Probeer het opnieuw.')
       setSaving(false)

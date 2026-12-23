@@ -1,29 +1,30 @@
-import { useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useLoad } from '../../components/useLoad'
 import {
   addExpense,
   deleteExpense,
-  getCurrentPerson,
+  getCurrentPersonId,
   getTrip,
   listExpenses,
   updateExpense,
 } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
+import { isMember } from './types'
 
 /** Adds an expense, or edits one if the address contains an expense. */
 export function ExpensePage() {
   const { tripId = '', expenseId } = useParams()
   const goBack = useGoBack(`/expenses/${tripId}`)
   const loaded = useLoad(
-    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPerson()]),
+    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
     `${tripId}/${expenseId}`,
   )
   const title = expenseId ? 'Uitgave bewerken' : 'Uitgave toevoegen'
   const back = { to: `/expenses/${tripId}`, label: 'Lijst' }
 
-  if (loaded.status === 'loading') return <Page title={title} back={back} />
+  if (loaded.status === 'loading') return <Page title={title} back={back} loading />
   if (loaded.status === 'error') {
     return (
       <Page title={title} back={back}>
@@ -32,9 +33,10 @@ export function ExpensePage() {
     )
   }
 
-  const [trip, expenses, currentPerson] = loaded.data
+  const [trip, expenses, currentPersonId] = loaded.data
   const expense = expenses.find((other) => other.id === expenseId)
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
+  if (!isMember(trip, currentPersonId)) return <Navigate to={back.to} replace />
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
 
   return (
@@ -44,7 +46,7 @@ export function ExpensePage() {
       ) : (
         <ExpenseForm
           trip={trip}
-          currentPersonId={currentPerson.id}
+          currentPersonId={currentPersonId}
           expense={expense}
           onSave={async (changed) => {
             if (expense) await updateExpense(expense.id, changed)

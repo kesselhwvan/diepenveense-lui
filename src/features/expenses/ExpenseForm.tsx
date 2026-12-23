@@ -80,7 +80,7 @@ export function ExpenseForm({
       <label>
         Bedrag (€)
         <input
-          className="amount-input"
+          className="large-input"
           inputMode="decimal"
           autoComplete="off"
           autoFocus={!expense}

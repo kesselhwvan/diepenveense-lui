@@ -3,19 +3,23 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useLoad } from '../../components/useLoad'
-import { getTrip, listExpenses, reopenTrip } from '../../data/expenses'
+import { getCurrentPersonId, getTrip, listExpenses, reopenTrip } from '../../data/expenses'
 import { calculateBalances, settle } from './balances'
 import { PaymentList } from './PaymentList'
+import { isMember } from './types'
 
 export function SettlePage() {
   const { tripId = '' } = useParams()
   const goBack = useGoBack(`/expenses/${tripId}`)
   const [error, setError] = useState('')
-  const loaded = useLoad(() => Promise.all([getTrip(tripId), listExpenses(tripId)]), tripId)
+  const loaded = useLoad(
+    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
+    tripId,
+  )
   const title = 'Wie betaalt wie'
   const back = { to: `/expenses/${tripId}`, label: 'Lijst' }
 
-  if (loaded.status === 'loading') return <Page title={title} back={back} />
+  if (loaded.status === 'loading') return <Page title={title} back={back} loading />
   if (loaded.status === 'error') {
     return (
       <Page title={title} back={back}>
@@ -24,8 +28,10 @@ export function SettlePage() {
     )
   }
 
-  const [trip, expenses] = loaded.data
-  if (!trip?.settled) return <Navigate to={back.to} replace />
+  const [trip, expenses, currentPersonId] = loaded.data
+  if (!trip?.settled || !isMember(trip, currentPersonId)) {
+    return <Navigate to={back.to} replace />
+  }
 
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
 

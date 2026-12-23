@@ -2,19 +2,30 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
-import { getTrip, listExpenses, settleTrip } from '../../data/expenses'
+import {
+  getCurrentPersonId,
+  getTrip,
+  joinTrip,
+  listExpenses,
+  settleTrip,
+} from '../../data/expenses'
 import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
 import { ExpenseList } from './ExpenseList'
+import { isMember } from './types'
 
 export function TripPage() {
   const { tripId = '' } = useParams()
   const navigate = useNavigate()
   const [error, setError] = useState('')
-  const loaded = useLoad(() => Promise.all([getTrip(tripId), listExpenses(tripId)]), tripId)
+  const [joined, setJoined] = useState(false)
+  const loaded = useLoad(
+    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
+    `${tripId}/${joined}`,
+  )
   const back = { to: '/expenses', label: 'Wie betaalt wat' }
 
-  if (loaded.status === 'loading') return <Page title="Lijst" back={back} />
+  if (loaded.status === 'loading') return <Page title="Lijst" back={back} loading />
   if (loaded.status === 'error') {
     return (
       <Page title="Lijst" back={back}>
@@ -23,8 +34,42 @@ export function TripPage() {
     )
   }
 
-  const [trip, expenses] = loaded.data
+  const [trip, expenses, currentPersonId] = loaded.data
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
+
+  const memberNames = trip.members.map((member) => member.name).join(', ')
+
+  async function join() {
+    try {
+      await joinTrip(tripId)
+      setJoined(true)
+    } catch {
+      setError('Meedoen is niet gelukt. Probeer het opnieuw.')
+    }
+  }
+
+  if (!isMember(trip, currentPersonId)) {
+    return (
+      <Page title={trip.name} back={back}>
+        <p>{memberNames}</p>
+        {trip.settled ? (
+          <p>Deze lijst is verrekend. Je deed niet mee.</p>
+        ) : (
+          <>
+            <p>Je doet nog niet mee. Doe mee om uitgaven te zien en toe te voegen.</p>
+            <button className="button" type="button" onClick={join}>
+              Meedoen
+            </button>
+          </>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </Page>
+    )
+  }
 
   const settlePath = `/expenses/${trip.id}/settle`
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
@@ -41,7 +86,7 @@ export function TripPage() {
   return (
     <Page title={trip.name} back={back}>
       <div className="heading-row">
-        <span>{trip.members.map((member) => member.name).join(', ')}</span>
+        <span>{memberNames}</span>
         {!trip.settled && (
           <Link className="text-link" to={`/expenses/${trip.id}/edit`}>
             Bewerken

@@ -1,6 +1,6 @@
 # Friends app
 
-Private web app for a group of friends. The current version is a basic layout with made-up friends. Lists and expenses disappear when the page reloads.
+Private web app for a group of friends. Friends log in with a code sent by email. The first feature splits the costs of a trip or dinner.
 
 ## Commands
 
@@ -13,7 +13,8 @@ Private web app for a group of friends. The current version is a basic layout wi
 
 - `src/services.ts`: the list on the Services ("Diensten") screen
 - `src/features/expenses`: the cost splitting screens and calculations
-- `src/data`: the data layer, currently with made-up friends and no database
+- `src/login`: the login screen
+- `src/data`: the data layer, the only code that talks to Supabase
 - `src/styles/theme.css`: colors, fonts and spacing
 - `vite.config.ts`: the base path (`/` on a custom domain), app name and icons
 
@@ -49,3 +50,12 @@ Then apply new migrations, before releasing code that needs them:
 - `npx supabase db push --remote` applies it.
 
 `supabase/tests` checks the rules as a logged-out visitor, a non-member and a member.
+
+## Login settings
+
+These are set in the Supabase dashboard, because they cannot be stored as SQL:
+
+- Authentication, Sign In / Providers: "Allow new users to sign up" is off.
+- Authentication, Sign In / Providers, Email: the code has 6 digits and expires after 600 seconds.
+- Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
+- Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.

@@ -1,8 +1,14 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { ServicesPage } from './components/ServicesPage'
+import { LoginPage } from './login/LoginPage'
+import { useLogin } from './login/useLogin'
 import { services } from './services'
 
 export function App() {
+  const login = useLogin()
+  if (login === 'checking') return null
+  if (login === 'loggedOut') return <LoginPage />
+
   return (
     <Routes>
       <Route path="/" element={<ServicesPage />} />

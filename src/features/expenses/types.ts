@@ -32,3 +32,7 @@ export interface Expense {
 }
 
 export type NewExpense = Omit<Expense, 'id'>
+
+export function isMember(trip: Trip, personId: string): boolean {
+  return trip.members.some((member) => member.id === personId)
+}
