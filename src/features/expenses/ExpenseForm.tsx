@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { splitEqually } from './balances'
+import { splitByTimes } from './balances'
 import { parseCents } from './money'
+import { TimesStepper } from './TimesStepper'
 import type { NewExpense, Trip } from './types'
 import { useExpenseDraft } from './useExpenseDraft'
 
@@ -15,23 +16,21 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
     amount: '',
     description: '',
     payerId: currentPersonId,
-    sharedByIds: trip.members.map((member) => member.id),
+    times: {},
   })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  function toggleSharedBy(personId: string) {
-    const sharedByIds = draft.sharedByIds.includes(personId)
-      ? draft.sharedByIds.filter((id) => id !== personId)
-      : [...draft.sharedByIds, personId]
-    setDraft({ ...draft, sharedByIds })
-  }
+  const people = trip.members.map((member) => ({
+    personId: member.id,
+    times: draft.times[member.id] ?? 1,
+  }))
 
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
-    if (draft.sharedByIds.length === 0) return setError('Kies minstens één persoon.')
+    if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
     setSaving(true)
     try {
@@ -41,7 +40,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         cents,
         description: draft.description.trim(),
         date: today(),
-        shares: splitEqually(cents, draft.sharedByIds),
+        shares: splitByTimes(cents, people),
       })
       clearDraft()
     } catch {
@@ -68,7 +67,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         Omschrijving (optioneel)
         <input
           value={draft.description}
-          maxLength={100}
+          maxLength={200}
           onChange={(event) => setDraft({ ...draft, description: event.target.value })}
         />
       </label>
@@ -86,16 +85,16 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
         </select>
       </label>
       <fieldset>
-        <legend>Gelijk verdeeld over</legend>
+        <legend>Verdeeld over</legend>
         {trip.members.map((member) => (
-          <label key={member.id} className="checkbox">
-            <input
-              type="checkbox"
-              checked={draft.sharedByIds.includes(member.id)}
-              onChange={() => toggleSharedBy(member.id)}
-            />
-            {member.name}
-          </label>
+          <TimesStepper
+            key={member.id}
+            name={member.name}
+            times={draft.times[member.id] ?? 1}
+            onChange={(times) =>
+              setDraft({ ...draft, times: { ...draft.times, [member.id]: times } })
+            }
+          />
         ))}
       </fieldset>
       {error && (

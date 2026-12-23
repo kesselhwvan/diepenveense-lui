@@ -1,7 +1,7 @@
-import { splitEqually } from '../features/expenses/balances'
+import { splitByTimes } from '../features/expenses/balances'
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
 
-// Made-up sample data, kept in memory: added expenses disappear on reload.
+// Made-up sample data, kept in memory: added lists and expenses disappear on reload.
 // Supabase calls will replace the contents of these functions later.
 
 const alex: Person = { id: 'alex', name: 'Alex' }
@@ -9,7 +9,9 @@ const robin: Person = { id: 'robin', name: 'Robin' }
 const sam: Person = { id: 'sam', name: 'Sam' }
 const kim: Person = { id: 'kim', name: 'Kim' }
 
-const trips: Trip[] = [
+const people: Person[] = [alex, robin, sam, kim]
+
+let trips: Trip[] = [
   { id: 'ardennes', name: 'Weekend Ardennen', members: [alex, robin, sam, kim] },
   { id: 'lisbon', name: 'Lissabon', members: [alex, robin, sam] },
 ]
@@ -23,7 +25,10 @@ function sampleExpense(
   date: string,
   sharedBy: Person[],
 ): Expense {
-  const shares = splitEqually(cents, sharedBy.map((person) => person.id))
+  const shares = splitByTimes(
+    cents,
+    sharedBy.map((person) => ({ personId: person.id, times: 1 })),
+  )
   return { id, tripId, payerId: payer.id, cents, description, date, shares }
 }
 
@@ -38,12 +43,22 @@ export async function getCurrentPerson(): Promise<Person> {
   return alex
 }
 
+export async function listPeople(): Promise<Person[]> {
+  return people
+}
+
 export async function listTrips(): Promise<Trip[]> {
   return trips
 }
 
 export async function getTrip(tripId: string): Promise<Trip | undefined> {
   return trips.find((trip) => trip.id === tripId)
+}
+
+export async function addTrip(name: string, members: Person[]): Promise<Trip> {
+  const trip = { id: crypto.randomUUID(), name, members }
+  trips = [trip, ...trips]
+  return trip
 }
 
 /** Newest first. */

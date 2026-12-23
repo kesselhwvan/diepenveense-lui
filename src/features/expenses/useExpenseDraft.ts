@@ -4,7 +4,8 @@ export interface ExpenseDraft {
   amount: string
   description: string
   payerId: string
-  sharedByIds: string[]
+  /** How many times each person counts. People not listed count once. */
+  times: Record<string, number>
 }
 
 /** Keeps a half-typed expense on the phone, so an app update or reload does not lose it. */
@@ -14,7 +15,7 @@ export function useExpenseDraft(tripId: string, empty: ExpenseDraft) {
 
   useEffect(() => {
     try {
-      if (draft.amount || draft.description) localStorage.setItem(key, JSON.stringify(draft))
+      if (draft.amount || draft.description || Object.keys(draft.times).length > 0) localStorage.setItem(key, JSON.stringify(draft))
       else localStorage.removeItem(key)
     } catch {
       // Storage can be full or blocked. The form still works without it.

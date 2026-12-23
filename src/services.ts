@@ -13,8 +13,8 @@ export interface Service {
 export const services: Service[] = [
   {
     path: 'expenses',
-    name: 'Kosten delen',
-    description: 'Deel de kosten van een reis',
+    name: 'Wie betaalt wat',
+    description: 'Deel de kosten van een reis of etentje',
     component: ExpensesFeature,
   },
 ]

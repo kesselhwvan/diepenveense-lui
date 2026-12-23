@@ -6,24 +6,28 @@ import { BalanceList } from './BalanceList'
 import { calculateBalances, settle } from './balances'
 import { ExpenseList } from './ExpenseList'
 import { PaymentList } from './PaymentList'
+import { listTrail } from './trail'
 
 export function TripPage() {
   const { tripId = '' } = useParams()
   const loaded = useLoad(() => Promise.all([getTrip(tripId), listExpenses(tripId)]), tripId)
-  const back = { to: '/expenses', label: 'Reizen' }
 
-  if (loaded.status === 'loading') return <Page title="Reis" back={back}>{null}</Page>
+  if (loaded.status === 'loading') return <Page title="Lijst" trail={listTrail} />
   if (loaded.status === 'error') {
-    return <Page title="Reis" back={back}><p>Deze reis kon niet worden geladen.</p></Page>
+    return (
+      <Page title="Lijst" trail={listTrail}>
+        <p>Deze lijst kon niet worden geladen.</p>
+      </Page>
+    )
   }
 
   const [trip, expenses] = loaded.data
-  if (!trip) return <Page title="Reis niet gevonden" back={back}>{null}</Page>
+  if (!trip) return <Page title="Lijst niet gevonden" trail={listTrail} />
 
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
 
   return (
-    <Page title={trip.name} back={back}>
+    <Page title={trip.name} trail={listTrail}>
       <Link className="button" to={`/expenses/${trip.id}/add`}>
         Uitgave toevoegen
       </Link>

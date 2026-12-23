@@ -12,14 +12,24 @@ export interface Payment {
   cents: number
 }
 
-/** Splits an amount equally. Leftover cents go one each to the first people. */
-export function splitEqually(cents: number, personIds: string[]): ExpenseShare[] {
-  if (personIds.length === 0) return []
-  const base = Math.floor(cents / personIds.length)
-  const leftover = cents - base * personIds.length
-  return personIds.map((personId, index) => ({
-    personId,
-    cents: base + (index < leftover ? 1 : 0),
+/**
+ * Splits an amount by how many times each person counts. People who count zero
+ * times are left out. Leftover cents go one each to the first people.
+ */
+export function splitByTimes(
+  cents: number,
+  people: { personId: string; times: number }[],
+): ExpenseShare[] {
+  const sharing = people.filter((person) => person.times > 0)
+  const totalTimes = sharing.reduce((sum, person) => sum + person.times, 0)
+  const shares = sharing.map((person) => ({
+    ...person,
+    cents: Math.floor((cents * person.times) / totalTimes),
+  }))
+  const leftover = cents - shares.reduce((sum, share) => sum + share.cents, 0)
+  return shares.map((share, index) => ({
+    ...share,
+    cents: share.cents + (index < leftover ? 1 : 0),
   }))
 }
 

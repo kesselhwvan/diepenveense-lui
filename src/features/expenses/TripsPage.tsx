@@ -1,15 +1,22 @@
+import { Link } from 'react-router'
 import { LinkList } from '../../components/LinkList'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import { listTrips } from '../../data/expenses'
+import { listsTrail } from './trail'
 
 export function TripsPage() {
   const trips = useLoad(listTrips, 'trips')
 
   return (
-    <Page title="Kosten delen" back={{ to: '/', label: 'Diensten' }}>
-      <h2>Reizen</h2>
-      {trips.status === 'error' && <p>De reizen konden niet worden geladen.</p>}
+    <Page title="Wie betaalt wat" trail={listsTrail}>
+      <div className="heading-row">
+        <h2>Lijsten</h2>
+        <Link className="round-button" to="/expenses/new" aria-label="Nieuwe lijst">
+          +
+        </Link>
+      </div>
+      {trips.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
       {trips.status === 'ready' && (
         <LinkList
           items={trips.data.map((trip) => ({

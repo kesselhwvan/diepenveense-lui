@@ -3,6 +3,7 @@ export interface Person {
   name: string
 }
 
+/** Shown to the user as a "lijst": a holiday, a dinner or anything else. */
 export interface Trip {
   id: string
   name: string
@@ -11,6 +12,8 @@ export interface Trip {
 
 export interface ExpenseShare {
   personId: string
+  /** How many times this person counts, such as 2 for two drinks. */
+  times: number
   cents: number
 }
 

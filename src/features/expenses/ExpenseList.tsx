@@ -1,6 +1,6 @@
 import { formatCents } from './money'
 import { personName } from './personName'
-import type { Expense, Person } from './types'
+import type { Expense, ExpenseShare, Person } from './types'
 
 export function ExpenseList({ expenses, members }: { expenses: Expense[]; members: Person[] }) {
   if (expenses.length === 0) return <p>Nog geen uitgaven.</p>
@@ -12,7 +12,7 @@ export function ExpenseList({ expenses, members }: { expenses: Expense[]; member
             <strong>{expense.description || 'Uitgave'}</strong>
             <small>
               {personName(members, expense.payerId)} betaalde voor{' '}
-              {expense.shares.map((share) => personName(members, share.personId)).join(', ')}
+              {expense.shares.map((share) => shareLabel(share, members)).join(', ')}
             </small>
             <small>{formatDate(expense.date)}</small>
           </span>
@@ -21,6 +21,11 @@ export function ExpenseList({ expenses, members }: { expenses: Expense[]; member
       ))}
     </ul>
   )
+}
+
+function shareLabel(share: ExpenseShare, members: Person[]): string {
+  const name = personName(members, share.personId)
+  return share.times === 1 ? name : `${name} ${share.times}×`
 }
 
 function formatDate(date: string): string {

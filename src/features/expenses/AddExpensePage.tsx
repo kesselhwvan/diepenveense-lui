@@ -1,33 +1,36 @@
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Page } from '../../components/Page'
+import { useLeaveForm } from '../../components/useLeaveForm'
 import { useLoad } from '../../components/useLoad'
 import { addExpense, getCurrentPerson, getTrip } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
+import { insideListTrail, listTrail } from './trail'
 
 export function AddExpensePage() {
   const { tripId = '' } = useParams()
-  const navigate = useNavigate()
+  const leaveForm = useLeaveForm(`/expenses/${tripId}`)
   const loaded = useLoad(() => Promise.all([getTrip(tripId), getCurrentPerson()]), tripId)
-  const back = { to: `/expenses/${tripId}`, label: 'Reis' }
 
-  if (loaded.status === 'loading') return <Page title="Uitgave toevoegen" back={back}>{null}</Page>
+  if (loaded.status === 'loading') return <Page title="Uitgave toevoegen" trail={listTrail} />
   if (loaded.status === 'error') {
-    return <Page title="Uitgave toevoegen" back={back}><p>Deze reis kon niet worden geladen.</p></Page>
+    return (
+      <Page title="Uitgave toevoegen" trail={listTrail}>
+        <p>Deze lijst kon niet worden geladen.</p>
+      </Page>
+    )
   }
 
   const [trip, currentPerson] = loaded.data
-  if (!trip) {
-    return <Page title="Reis niet gevonden" back={{ to: '/expenses', label: 'Reizen' }}>{null}</Page>
-  }
+  if (!trip) return <Page title="Lijst niet gevonden" trail={listTrail} />
 
   return (
-    <Page title="Uitgave toevoegen" back={back}>
+    <Page title="Uitgave toevoegen" trail={insideListTrail(trip)}>
       <ExpenseForm
         trip={trip}
         currentPersonId={currentPerson.id}
         onSave={async (expense) => {
           await addExpense(expense)
-          navigate(`/expenses/${trip.id}`, { replace: true })
+          leaveForm()
         }}
       />
     </Page>

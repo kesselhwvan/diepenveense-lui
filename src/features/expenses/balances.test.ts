@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { calculateBalances, settle, splitEqually } from './balances'
+import { calculateBalances, settle, splitByTimes } from './balances'
 import type { Expense } from './types'
+
+function once(personIds: string[]) {
+  return personIds.map((personId) => ({ personId, times: 1 }))
+}
 
 function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
   return {
@@ -10,27 +14,47 @@ function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
     cents,
     description: '',
     date: '2026-01-01',
-    shares: splitEqually(cents, sharedBy),
+    shares: splitByTimes(cents, once(sharedBy)),
   }
 }
 
-describe('splitEqually', () => {
-  it('hands out leftover cents', () => {
-    expect(splitEqually(10000, ['a', 'b', 'c']).map((s) => s.cents)).toEqual([3334, 3333, 3333])
+describe('splitByTimes', () => {
+  it('splits equally and hands out leftover cents', () => {
+    const shares = splitByTimes(10000, once(['a', 'b', 'c']))
+    expect(shares.map((share) => share.cents)).toEqual([3334, 3333, 3333])
+  })
+
+  it('charges someone who counts three times three times as much', () => {
+    const shares = splitByTimes(2000, [
+      { personId: 'a', times: 1 },
+      { personId: 'b', times: 3 },
+    ])
+    expect(shares).toEqual([
+      { personId: 'a', times: 1, cents: 500 },
+      { personId: 'b', times: 3, cents: 1500 },
+    ])
+  })
+
+  it('leaves out people who count zero times', () => {
+    const shares = splitByTimes(500, [
+      { personId: 'a', times: 0 },
+      { personId: 'b', times: 1 },
+    ])
+    expect(shares).toEqual([{ personId: 'b', times: 1, cents: 500 }])
+    expect(splitByTimes(500, [{ personId: 'a', times: 0 }])).toEqual([])
   })
 
   it('always adds up to the amount', () => {
-    const people = Array.from({ length: 13 }, (_, i) => String(i))
     for (let cents = 1; cents <= 500; cents++) {
-      for (let count = 1; count <= people.length; count++) {
-        const shares = splitEqually(cents, people.slice(0, count))
-        expect(shares.reduce((sum, s) => sum + s.cents, 0)).toBe(cents)
+      for (let count = 1; count <= 13; count++) {
+        const people = Array.from({ length: count }, (_, i) => ({
+          personId: String(i),
+          times: 1 + ((i * 7 + cents) % 5),
+        }))
+        const shares = splitByTimes(cents, people)
+        expect(shares.reduce((sum, share) => sum + share.cents, 0)).toBe(cents)
       }
     }
-  })
-
-  it('returns nothing when nobody shares', () => {
-    expect(splitEqually(100, [])).toEqual([])
   })
 })
 

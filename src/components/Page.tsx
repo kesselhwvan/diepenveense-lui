@@ -1,21 +1,30 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-interface PageProps {
-  title: string
-  back?: { to: string; label: string }
-  children: ReactNode
+export interface Crumb {
+  to: string
+  label: string
 }
 
-export function Page({ title, back, children }: PageProps) {
+interface PageProps {
+  title: string
+  /** The pages above this one, shown as links before the title. */
+  trail?: Crumb[]
+  children?: ReactNode
+}
+
+export function Page({ title, trail = [], children }: PageProps) {
   return (
     <main className="page">
-      {back && (
-        <Link className="back-link" to={back.to}>
-          ‹ {back.label}
-        </Link>
-      )}
-      <h1>{title}</h1>
+      <header className="trail">
+        {trail.map((crumb) => (
+          <span key={crumb.to} className="crumb">
+            <Link to={crumb.to}>{crumb.label}</Link>
+            <span aria-hidden="true">›</span>
+          </span>
+        ))}
+        <h1>{title}</h1>
+      </header>
       {children}
     </main>
   )
