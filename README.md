@@ -33,3 +33,19 @@ This needs two settings, made once on GitHub:
 
 - Settings, Pages: set Source to "GitHub Actions".
 - Settings, Environments, `github-pages`: under "Deployment branches and tags", add a tag rule `v*`.
+
+## Database
+
+The Supabase project is `rtzlznezfsqdtoqqriko` in Frankfurt (`eu-central-1`). All tables and security rules are in `supabase/migrations`. Never change them in the dashboard, and never edit a migration that has been applied; add a new one with `npx supabase migration new <name>`.
+
+Connect your computer once:
+
+- `npx supabase login`
+- `npx supabase link --project-ref rtzlznezfsqdtoqqriko`
+
+Then apply new migrations, before releasing code that needs them:
+
+- `npx supabase db push --remote --dry-run` shows what would be applied.
+- `npx supabase db push --remote` applies it.
+
+`supabase/tests` checks the rules as a logged-out visitor, a non-member and a member.
