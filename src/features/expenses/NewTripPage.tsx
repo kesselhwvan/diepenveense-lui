@@ -15,7 +15,7 @@ export function NewTripPage() {
         <TripForm
           people={loaded.data[0]}
           currentPersonId={loaded.data[1].id}
-          submitLabel="Lijst maken"
+          submitLabel="Opslaan"
           onSave={async (name, members) => {
             const trip = await addTrip(name, members)
             navigate(`/expenses/${trip.id}`, { replace: true })

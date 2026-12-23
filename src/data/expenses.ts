@@ -1,7 +1,6 @@
-import { splitByTimes } from '../features/expenses/balances'
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
 
-// Made-up sample data, kept in memory: added lists and expenses disappear on reload.
+// Made-up friends. Lists and expenses are kept in memory and disappear on reload.
 // Supabase calls will replace the contents of these functions later.
 
 const alex: Person = { id: 'alex', name: 'Alex' }
@@ -11,33 +10,8 @@ const kim: Person = { id: 'kim', name: 'Kim' }
 
 const people: Person[] = [alex, robin, sam, kim]
 
-let trips: Trip[] = [
-  { id: 'ardennes', name: 'Weekend Ardennen', members: [alex, robin, sam, kim], settled: false },
-  { id: 'lisbon', name: 'Lissabon', members: [alex, robin, sam], settled: false },
-]
-
-function sampleExpense(
-  id: string,
-  tripId: string,
-  payer: Person,
-  cents: number,
-  description: string,
-  date: string,
-  sharedBy: Person[],
-): Expense {
-  const shares = splitByTimes(
-    cents,
-    sharedBy.map((person) => ({ personId: person.id, times: 1 })),
-  )
-  return { id, tripId, payerId: payer.id, cents, description, date, shares }
-}
-
-let expenses: Expense[] = [
-  sampleExpense('1', 'ardennes', alex, 32000, 'Vakantiehuis', '2026-10-09', [alex, robin, sam, kim]),
-  sampleExpense('2', 'ardennes', robin, 8645, 'Boodschappen', '2026-10-09', [alex, robin, sam, kim]),
-  sampleExpense('3', 'ardennes', sam, 4500, 'Kajaks', '2026-10-10', [robin, sam, kim]),
-  sampleExpense('4', 'lisbon', sam, 10000, 'Uit eten', '2026-11-21', [alex, robin, sam]),
-]
+let trips: Trip[] = []
+let expenses: Expense[] = []
 
 export async function getCurrentPerson(): Promise<Person> {
   return alex

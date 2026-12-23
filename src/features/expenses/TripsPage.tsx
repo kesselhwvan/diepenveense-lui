@@ -17,20 +17,35 @@ export function TripsPage() {
         </Link>
       </div>
       {trips.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
-      {trips.status === 'ready' && (
-        <LinkList
-          items={trips.data.map((trip) => ({
-            to: `/expenses/${trip.id}`,
-            title: trip.name,
-            subtitle: subtitle(trip),
-          }))}
-        />
-      )}
+      {trips.status === 'ready' && <CurrentAndArchivedTrips trips={trips.data} />}
     </Page>
   )
 }
 
-function subtitle(trip: Trip): string {
-  const names = trip.members.map((member) => member.name).join(', ')
-  return trip.settled ? `Verrekend · ${names}` : names
+function CurrentAndArchivedTrips({ trips }: { trips: Trip[] }) {
+  const current = trips.filter((trip) => !trip.settled)
+  const archived = trips.filter((trip) => trip.settled)
+
+  return (
+    <>
+      <TripList trips={current} emptyText="Nog geen lijsten. Maak er een met de plusknop." />
+      <details className="archive">
+        <summary>Archief ({archived.length})</summary>
+        <TripList trips={archived} emptyText="Verrekende lijsten komen hier te staan." />
+      </details>
+    </>
+  )
+}
+
+function TripList({ trips, emptyText }: { trips: Trip[]; emptyText: string }) {
+  if (trips.length === 0) return <p>{emptyText}</p>
+  return (
+    <LinkList
+      items={trips.map((trip) => ({
+        to: `/expenses/${trip.id}`,
+        title: trip.name,
+        subtitle: trip.members.map((member) => member.name).join(', '),
+      }))}
+    />
+  )
 }

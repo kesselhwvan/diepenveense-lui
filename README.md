@@ -1,6 +1,6 @@
 # Friends app
 
-Private web app for a group of friends. The current version is a basic layout with made-up sample data. Added expenses disappear when the page reloads.
+Private web app for a group of friends. The current version is a basic layout with made-up friends. Lists and expenses disappear when the page reloads.
 
 ## Commands
 
@@ -13,7 +13,7 @@ Private web app for a group of friends. The current version is a basic layout wi
 
 - `src/services.ts`: the list on the Services ("Diensten") screen
 - `src/features/expenses`: the cost splitting screens and calculations
-- `src/data`: the data layer, currently with sample data
+- `src/data`: the data layer, currently with made-up friends and no database
 - `src/styles/theme.css`: colors, fonts and spacing
 - `vite.config.ts`: the base path (`/` on a custom domain), app name and icons
 

@@ -227,3 +227,15 @@ h2 {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+.archive {
+  margin-top: var(--space-large);
+}
+
+.archive summary {
+  min-height: var(--touch-size);
+  padding: var(--space-small) 0;
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  cursor: pointer;
+}
