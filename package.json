@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preversion": "npm test && npm run build",
+    "postversion": "git push --atomic --follow-tags origin main"
   },
   "dependencies": {
     "react": "^19.3.1",
