@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'anna@example.com'),
@@ -60,6 +60,7 @@ select throws_ok('select * from expenses', '42501', null, 'a visitor cannot read
 select throws_ok('select * from expense_shares', '42501', null, 'a visitor cannot read shares');
 select throws_ok($$ select create_trip('x', '{}') $$, '42501', null, 'a visitor cannot make a list');
 select throws_ok($$ select join_trip(pg_temp.trip()) $$, '42501', null, 'a visitor cannot join');
+select ok(ping(), 'a visitor can run the keep-awake query');
 
 -- Cas is logged in but not a member.
 set local role authenticated;

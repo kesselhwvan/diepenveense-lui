@@ -59,3 +59,11 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Authentication, Sign In / Providers, Email: the code has 6 digits and expires after 600 seconds.
 - Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
 - Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.
+
+## Keeping everything running
+
+`.github/workflows/keep-awake.yml` runs a small query every three days, so Supabase does not pause the project. On the first of each month it also emails the owner a login code, so the Brevo key stays active. The code itself can be ignored. If that email does not arrive, logging in is probably broken for everyone.
+
+- It needs the repository secret `OWNER_EMAIL` (Settings, Secrets and variables, Actions): an address that can log in.
+- GitHub stops the schedule after 60 days without changes to the repository. Turn it on again under Actions, "Keep awake".
+- The Brevo SMTP key expires on 23 December 2027 at the latest. Make a new one before then and enter it in Supabase.

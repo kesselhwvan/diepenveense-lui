@@ -1,0 +1,45 @@
+name: Keep awake
+
+# Supabase pauses a free project after about a week without activity, and Brevo
+# disables an SMTP key after 90 days without email. GitHub stops this schedule
+# after 60 days without changes to the repository: turn it on again in Actions.
+on:
+  schedule:
+    - cron: '23 3 */3 * *' # every three days
+    - cron: '47 3 1 * *' # every month
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  # Public values, the same as in src/data/supabase.ts.
+  SUPABASE_URL: https://rtzlznezfsqdtoqqriko.supabase.co
+  SUPABASE_KEY: sb_publishable_yOGHlOpghgNV1GZUqjk5UA_ogvBmMxF
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run a query
+        run: |
+          curl --silent --show-error --fail-with-body --retry 3 \
+            --header "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/rpc/ping"
+
+  email:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the owner a login code
+        env:
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          if [ -z "$OWNER_EMAIL" ]; then
+            echo "::error::Add the repository secret OWNER_EMAIL."
+            exit 1
+          fi
+          jq --null-input '{email: env.OWNER_EMAIL, create_user: false}' |
+            curl --silent --show-error --fail-with-body \
+              --header "apikey: $SUPABASE_KEY" \
+              --header "Content-Type: application/json" \
+              --data @- "$SUPABASE_URL/auth/v1/otp"
