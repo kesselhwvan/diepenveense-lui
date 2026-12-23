@@ -1,0 +1,58 @@
+import { splitEqually } from '../features/expenses/balances'
+import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
+
+// Made-up sample data, kept in memory: added expenses disappear on reload.
+// Supabase calls will replace the contents of these functions later.
+
+const alex: Person = { id: 'alex', name: 'Alex' }
+const robin: Person = { id: 'robin', name: 'Robin' }
+const sam: Person = { id: 'sam', name: 'Sam' }
+const kim: Person = { id: 'kim', name: 'Kim' }
+
+const trips: Trip[] = [
+  { id: 'ardennes', name: 'Ardennes weekend', members: [alex, robin, sam, kim] },
+  { id: 'lisbon', name: 'Lisbon', members: [alex, robin, sam] },
+]
+
+function sampleExpense(
+  id: string,
+  tripId: string,
+  payer: Person,
+  cents: number,
+  description: string,
+  date: string,
+  sharedBy: Person[],
+): Expense {
+  const shares = splitEqually(cents, sharedBy.map((person) => person.id))
+  return { id, tripId, payerId: payer.id, cents, description, date, shares }
+}
+
+let expenses: Expense[] = [
+  sampleExpense('1', 'ardennes', alex, 32000, 'Holiday house', '2026-10-09', [alex, robin, sam, kim]),
+  sampleExpense('2', 'ardennes', robin, 8645, 'Groceries', '2026-10-09', [alex, robin, sam, kim]),
+  sampleExpense('3', 'ardennes', sam, 4500, 'Kayaks', '2026-10-10', [robin, sam, kim]),
+  sampleExpense('4', 'lisbon', sam, 10000, 'Dinner', '2026-11-21', [alex, robin, sam]),
+]
+
+export async function getCurrentPerson(): Promise<Person> {
+  return alex
+}
+
+export async function listTrips(): Promise<Trip[]> {
+  return trips
+}
+
+export async function getTrip(tripId: string): Promise<Trip | undefined> {
+  return trips.find((trip) => trip.id === tripId)
+}
+
+/** Newest first. */
+export async function listExpenses(tripId: string): Promise<Expense[]> {
+  return expenses
+    .filter((expense) => expense.tripId === tripId)
+    .sort((a, b) => b.date.localeCompare(a.date))
+}
+
+export async function addExpense(expense: NewExpense): Promise<void> {
+  expenses = [{ ...expense, id: crypto.randomUUID() }, ...expenses]
+}
