@@ -33,6 +33,16 @@ export function splitByTimes(
   }))
 }
 
+/** Everyone who paid or shares at least one of the expenses. */
+export function peopleInExpenses(expenses: Expense[]): Set<string> {
+  return new Set(
+    expenses.flatMap((expense) => [
+      expense.payerId,
+      ...expense.shares.map((share) => share.personId),
+    ]),
+  )
+}
+
 /** What each person paid minus their share. The result always adds up to zero. */
 export function calculateBalances(personIds: string[], expenses: Expense[]): Balance[] {
   const totals = new Map(personIds.map((id) => [id, 0]))

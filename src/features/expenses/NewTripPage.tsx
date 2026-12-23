@@ -2,20 +2,20 @@ import { useNavigate } from 'react-router'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import { addTrip, getCurrentPerson, listPeople } from '../../data/expenses'
-import { NewTripForm } from './NewTripForm'
-import { listTrail } from './trail'
+import { TripForm } from './TripForm'
 
 export function NewTripPage() {
   const navigate = useNavigate()
   const loaded = useLoad(() => Promise.all([listPeople(), getCurrentPerson()]), 'people')
 
   return (
-    <Page title="Nieuwe lijst" trail={listTrail}>
+    <Page title="Nieuwe lijst" back={{ to: '/expenses', label: 'Wie betaalt wat' }}>
       {loaded.status === 'error' && <p>Je vrienden konden niet worden geladen.</p>}
       {loaded.status === 'ready' && (
-        <NewTripForm
+        <TripForm
           people={loaded.data[0]}
-          currentPerson={loaded.data[1]}
+          currentPersonId={loaded.data[1].id}
+          submitLabel="Lijst maken"
           onSave={async (name, members) => {
             const trip = await addTrip(name, members)
             navigate(`/expenses/${trip.id}`, { replace: true })

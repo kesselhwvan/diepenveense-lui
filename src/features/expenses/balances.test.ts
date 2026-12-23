@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateBalances, settle, splitByTimes } from './balances'
+import { calculateBalances, peopleInExpenses, settle, splitByTimes } from './balances'
 import type { Expense } from './types'
 
 function once(personIds: string[]) {
@@ -56,6 +56,11 @@ describe('splitByTimes', () => {
       }
     }
   })
+})
+
+it('finds both payers and sharers', () => {
+  const people = peopleInExpenses([expense('a', 500, ['b']), expense('b', 500, ['b', 'c'])])
+  expect([...people].sort()).toEqual(['a', 'b', 'c'])
 })
 
 describe('calculateBalances', () => {

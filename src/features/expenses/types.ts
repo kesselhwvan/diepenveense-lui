@@ -8,6 +8,8 @@ export interface Trip {
   id: string
   name: string
   members: Person[]
+  /** Settled lists show who pays whom and cannot be changed until reopened. */
+  settled: boolean
 }
 
 export interface ExpenseShare {

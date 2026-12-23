@@ -1,30 +1,32 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-
-export interface Crumb {
-  to: string
-  label: string
-}
+import { useGoBack } from './useGoBack'
 
 interface PageProps {
   title: string
-  /** The pages above this one, shown as links before the title. */
-  trail?: Crumb[]
+  /** The page this one was opened from. */
+  back?: { to: string; label: string }
   children?: ReactNode
 }
 
-export function Page({ title, trail = [], children }: PageProps) {
+export function Page({ title, back, children }: PageProps) {
+  const goBack = useGoBack(back?.to ?? '/')
+
   return (
     <main className="page">
-      <header className="trail">
-        {trail.map((crumb) => (
-          <span key={crumb.to} className="crumb">
-            <Link to={crumb.to}>{crumb.label}</Link>
-            <span aria-hidden="true">›</span>
-          </span>
-        ))}
-        <h1>{title}</h1>
-      </header>
+      {back && (
+        <Link
+          className="back-link"
+          to={back.to}
+          onClick={(event) => {
+            event.preventDefault()
+            goBack()
+          }}
+        >
+          ‹ {back.label}
+        </Link>
+      )}
+      <h1>{title}</h1>
       {children}
     </main>
   )

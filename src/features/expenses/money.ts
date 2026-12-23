@@ -14,6 +14,11 @@ export function formatBalance(cents: number): string {
   return signedEuros.format(cents / 100)
 }
 
+/** Whole cents as the user would type them, such as "12,50". */
+export function centsToInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', ',')
+}
+
 /** Reads "12", "12,5" or "12.50" as whole cents. Returns null if it is not a valid amount. */
 export function parseCents(text: string): number | null {
   const match = /^(\d{1,7})(?:[.,](\d{0,2}))?$/.exec(text.trim())

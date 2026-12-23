@@ -3,13 +3,13 @@ import { LinkList } from '../../components/LinkList'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import { listTrips } from '../../data/expenses'
-import { listsTrail } from './trail'
+import type { Trip } from './types'
 
 export function TripsPage() {
   const trips = useLoad(listTrips, 'trips')
 
   return (
-    <Page title="Wie betaalt wat" trail={listsTrail}>
+    <Page title="Wie betaalt wat" back={{ to: '/', label: 'Diensten' }}>
       <div className="heading-row">
         <h2>Lijsten</h2>
         <Link className="round-button" to="/expenses/new" aria-label="Nieuwe lijst">
@@ -22,10 +22,15 @@ export function TripsPage() {
           items={trips.data.map((trip) => ({
             to: `/expenses/${trip.id}`,
             title: trip.name,
-            subtitle: trip.members.map((member) => member.name).join(', '),
+            subtitle: subtitle(trip),
           }))}
         />
       )}
     </Page>
   )
+}
+
+function subtitle(trip: Trip): string {
+  const names = trip.members.map((member) => member.name).join(', ')
+  return trip.settled ? `Verrekend · ${names}` : names
 }

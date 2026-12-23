@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatBalance, formatCents, parseCents } from './money'
+import { centsToInput, formatBalance, formatCents, parseCents } from './money'
 
 it.each([
   ['12', 1200],
@@ -14,6 +14,10 @@ it.each([
 
 it.each(['', '0', '-5', 'abc', '1.234', '1.234,50', ',50'])('refuses %j', (text) => {
   expect(parseCents(text)).toBeNull()
+})
+
+it.each([5, 1250, 1999, 32000, 999999999])('fills in %i cents so it reads back the same', (cents) => {
+  expect(parseCents(centsToInput(cents))).toBe(cents)
 })
 
 it('formats cents as euros', () => {

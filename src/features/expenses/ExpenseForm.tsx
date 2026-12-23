@@ -1,26 +1,40 @@
 import { useState, type FormEvent } from 'react'
 import { splitByTimes } from './balances'
-import { parseCents } from './money'
+import { centsToInput, parseCents } from './money'
 import { TimesStepper } from './TimesStepper'
-import type { NewExpense, Trip } from './types'
-import { useExpenseDraft } from './useExpenseDraft'
+import type { Expense, NewExpense, Trip } from './types'
+import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 
 interface ExpenseFormProps {
   trip: Trip
   currentPersonId: string
+  /** The expense to edit. Leave out for a new expense. */
+  expense?: Expense
   onSave: (expense: NewExpense) => Promise<void>
+  onDelete?: () => Promise<void>
 }
 
-export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps) {
-  const { draft, setDraft, clearDraft } = useExpenseDraft(trip.id, {
-    amount: '',
-    description: '',
-    payerId: currentPersonId,
-    times: {},
-  })
+export function ExpenseForm({
+  trip,
+  currentPersonId,
+  expense,
+  onSave,
+  onDelete,
+}: ExpenseFormProps) {
+  const { draft, setDraft, clearDraft } = useExpenseDraft(
+    expense?.id ?? trip.id,
+    expense
+      ? draftFromExpense(expense, trip)
+      : { amount: '', description: '', payerId: currentPersonId, times: {} },
+    expense !== undefined,
+  )
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
+  // A saved draft can name a payer who has since been removed from the list.
+  const payerId = trip.members.some((member) => member.id === draft.payerId)
+    ? draft.payerId
+    : currentPersonId
   const people = trip.members.map((member) => ({
     personId: member.id,
     times: draft.times[member.id] ?? 1,
@@ -36,15 +50,27 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
     try {
       await onSave({
         tripId: trip.id,
-        payerId: draft.payerId,
+        payerId,
         cents,
         description: draft.description.trim(),
-        date: today(),
+        date: expense?.date ?? today(),
         shares: splitByTimes(cents, people),
       })
       clearDraft()
     } catch {
       setError('De uitgave kon niet worden opgeslagen. Probeer het opnieuw.')
+      setSaving(false)
+    }
+  }
+
+  async function remove() {
+    if (!onDelete || !window.confirm('Deze uitgave verwijderen?')) return
+    setSaving(true)
+    try {
+      await onDelete()
+      clearDraft()
+    } catch {
+      setError('De uitgave kon niet worden verwijderd. Probeer het opnieuw.')
       setSaving(false)
     }
   }
@@ -57,7 +83,7 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
           className="amount-input"
           inputMode="decimal"
           autoComplete="off"
-          autoFocus
+          autoFocus={!expense}
           placeholder="0,00"
           value={draft.amount}
           onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
@@ -74,12 +100,13 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
       <label>
         Betaald door
         <select
-          value={draft.payerId}
+          value={payerId}
           onChange={(event) => setDraft({ ...draft, payerId: event.target.value })}
         >
           {trip.members.map((member) => (
             <option key={member.id} value={member.id}>
               {member.name}
+              {member.id === currentPersonId && ' (jij)'}
             </option>
           ))}
         </select>
@@ -105,8 +132,26 @@ export function ExpenseForm({ trip, currentPersonId, onSave }: ExpenseFormProps)
       <button className="button" type="submit" disabled={saving}>
         Uitgave opslaan
       </button>
+      {onDelete && (
+        <button className="button danger" type="button" disabled={saving} onClick={remove}>
+          Uitgave verwijderen
+        </button>
+      )}
     </form>
   )
+}
+
+function draftFromExpense(expense: Expense, trip: Trip): ExpenseDraft {
+  const times = trip.members.map((member) => {
+    const share = expense.shares.find((other) => other.personId === member.id)
+    return [member.id, share?.times ?? 0]
+  })
+  return {
+    amount: centsToInput(expense.cents),
+    description: expense.description,
+    payerId: expense.payerId,
+    times: Object.fromEntries(times),
+  }
 }
 
 /** Today in the phone's own time zone, as YYYY-MM-DD. */
