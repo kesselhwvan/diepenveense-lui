@@ -1,14 +1,23 @@
 /* All colors, fonts and spacing. Change the look of the app here. */
 :root {
-  --color-background: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-text: #1d2329;
-  --color-muted: #5d6873;
-  --color-border: #d5dae0;
-  --color-accent: #1f5f8b;
-  --color-on-accent: #ffffff;
+  /* The colors of Go Ahead Eagles in Deventer. */
+  --gae-rood: #c10230;
+  --gae-geel: #ffd600;
+  --gae-zwart: #1d1d1b;
+  --gae-wit: #ffffff;
+
+  /* Where each color is used. Red marks what you can tap, yellow is a detail. */
+  --color-background: #faf9f7;
+  --color-surface: var(--gae-wit);
+  --color-text: var(--gae-zwart);
+  --color-muted: #66645f;
+  --color-border: #dfdcd6;
+  --color-accent: var(--gae-rood);
+  --color-on-accent: var(--gae-wit);
+  --color-highlight: var(--gae-geel);
+  --color-on-highlight: var(--gae-zwart);
   --color-positive: #1c7040;
-  --color-negative: #b3261e;
+  --color-negative: var(--gae-rood);
 
   --font-family: system-ui, sans-serif;
   --font-size-small: 0.875rem;
