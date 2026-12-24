@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Page } from '../../components/Page'
+import { plainKeyboard } from '../../components/plainKeyboard'
 import { addPoll } from '../../data/polls'
 import { Calendar } from './Calendar'
 
@@ -33,7 +34,7 @@ export function NewPollPage() {
           Naam
           <input
             autoFocus
-            autoComplete="off"
+            {...plainKeyboard}
             maxLength={60}
             value={name}
             onChange={(event) => {

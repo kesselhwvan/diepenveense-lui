@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { today } from '../../components/days'
+import { plainKeyboard } from '../../components/plainKeyboard'
 import { splitByTimes } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
 import { TimesStepper } from './TimesStepper'
@@ -97,7 +98,7 @@ export function ExpenseForm({
         <input
           className="large-input"
           inputMode="decimal"
-          autoComplete="off"
+          {...plainKeyboard}
           autoFocus={!expense}
           placeholder="0,00"
           value={draft.amount}
@@ -107,6 +108,7 @@ export function ExpenseForm({
       <label>
         Omschrijving (verplicht)
         <input
+          {...plainKeyboard}
           value={draft.description}
           maxLength={200}
           onChange={(event) => setDraft({ ...draft, description: event.target.value })}

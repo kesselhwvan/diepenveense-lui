@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { formatDay } from '../../components/days'
 import { Page } from '../../components/Page'
+import { plainKeyboard } from '../../components/plainKeyboard'
 import { useGoBack } from '../../components/useGoBack'
 import { useLoad } from '../../components/useLoad'
 import { isCurrentUserAdmin } from '../../data/auth'
@@ -71,7 +72,7 @@ function EditPollForm({ poll }: { poll: Poll }) {
       <label>
         Naam
         <input
-          autoComplete="off"
+          {...plainKeyboard}
           maxLength={60}
           value={name}
           onChange={(event) => setName(event.target.value)}

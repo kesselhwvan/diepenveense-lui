@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { plainKeyboard } from '../../components/plainKeyboard'
 import { isTooManyTrips } from '../../data/expenses'
 import { maxOpenTrips, type Person, type Trip } from './types'
 
@@ -83,7 +84,7 @@ export function TripForm({
         Naam (verplicht)
         <input
           autoFocus={!trip}
-          autoComplete="off"
+          {...plainKeyboard}
           maxLength={60}
           value={name}
           onChange={(event) => {
