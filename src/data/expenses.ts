@@ -11,6 +11,7 @@ interface TripRow {
   id: string
   name: string
   settled: boolean
+  locked: boolean
   deleted: boolean
   can_delete: boolean
   trip_members: { profiles: ProfileRow }[]
@@ -20,6 +21,8 @@ interface ExpenseRow {
   id: string
   trip_id: string
   payer_id: string
+  created_by: string | null
+  can_edit: boolean
   cents: number
   description: string
   expense_date: string
@@ -27,9 +30,9 @@ interface ExpenseRow {
 }
 
 const tripColumns =
-  'id, name, settled, deleted, can_delete, trip_members (profiles (id, display_name))'
+  'id, name, settled, locked, deleted, can_delete, trip_members (profiles (id, display_name))'
 const expenseColumns =
-  'id, trip_id, payer_id, cents, description, expense_date, expense_shares (user_id, times, cents)'
+  'id, trip_id, payer_id, created_by, can_edit, cents, description, expense_date, expense_shares (user_id, times, cents)'
 
 export async function getCurrentPersonId(): Promise<string> {
   return getCurrentUserId()
@@ -94,6 +97,11 @@ export async function updateTrip(
     .throwOnError()
 }
 
+/** Nobody can be added to a locked list or join it. */
+export async function setTripLocked(tripId: string, locked: boolean): Promise<void> {
+  await supabase.rpc('set_trip_locked', { p_trip_id: tripId, p_locked: locked }).throwOnError()
+}
+
 /** Closes the list: its people and expenses can no longer change. */
 export async function settleTrip(tripId: string): Promise<void> {
   await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
@@ -117,7 +125,7 @@ export async function eraseTrips(tripIds: string[]): Promise<void> {
   await supabase.rpc('erase_trips', { p_trip_ids: tripIds }).throwOnError()
 }
 
-/** Newest first. Empty if the current person is not on the list. */
+/** Newest first. Empty if the current person may not see them. */
 export async function listExpenses(tripId: string): Promise<Expense[]> {
   const { data } = await supabase
     .from('expenses')
@@ -169,8 +177,9 @@ function toTrip(row: TripRow): Trip {
     id: row.id,
     name: row.name,
     settled: row.settled,
+    locked: row.locked,
     deleted: row.deleted,
-    canDelete: row.can_delete,
+    canManage: row.can_delete,
     members: row.trip_members.map((member) => toPerson(member.profiles)).sort(byName),
   }
 }
@@ -180,6 +189,8 @@ function toExpense(row: ExpenseRow): Expense {
     id: row.id,
     tripId: row.trip_id,
     payerId: row.payer_id,
+    enteredById: row.created_by,
+    canEdit: row.can_edit,
     cents: row.cents,
     description: row.description,
     date: row.expense_date,

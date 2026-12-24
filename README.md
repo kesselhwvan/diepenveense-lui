@@ -62,7 +62,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Authentication, Sign In / Providers, Email: the code has 6 digits and expires after 600 seconds.
 - Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
 - Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.
-- Table Editor, `profiles`: `is_admin` lets someone delete lists, restore them and empty the trash. Nobody else can.
+- Table Editor, `profiles`: `is_admin` makes someone an admin, who can see, change and delete everything. Others can only change the expenses and answers they entered themselves.
 
 ## Keeping everything running
 

@@ -11,7 +11,7 @@ import {
   updateExpense,
 } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
-import { isMember } from './types'
+import { canOpen } from './types'
 
 /** Adds an expense, or edits one if the address contains an expense. */
 export function ExpensePage() {
@@ -36,8 +36,9 @@ export function ExpensePage() {
   const [trip, expenses, currentPersonId] = loaded.data
   const expense = expenses.find((other) => other.id === expenseId)
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (trip.deleted || !isMember(trip, currentPersonId)) return <Navigate to={back} replace />
+  if (trip.deleted || !canOpen(trip, currentPersonId)) return <Navigate to={back} replace />
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
+  if (expense && !expense.canEdit) return <Navigate to={back} replace />
 
   return (
     <Page title={title} back={back}>

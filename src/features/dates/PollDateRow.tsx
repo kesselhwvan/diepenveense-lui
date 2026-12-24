@@ -5,7 +5,8 @@ interface PollDateRowProps {
   date: PollDate
   /** Whether no other date suits more people. */
   isBest: boolean
-  currentPersonId: string
+  /** Whose answer the buttons show and change. */
+  personId: string
   disabled: boolean
   onAnswer: (available: boolean) => void
 }
@@ -13,11 +14,11 @@ interface PollDateRowProps {
 export function PollDateRow({
   date,
   isBest,
-  currentPersonId,
+  personId,
   disabled,
   onAnswer,
 }: PollDateRowProps) {
-  const myAnswer = date.answers.find((answer) => answer.personId === currentPersonId)?.available
+  const givenAnswer = date.answers.find((answer) => answer.personId === personId)?.available
   const label = formatDay(date.day, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -31,7 +32,7 @@ export function PollDateRow({
       <div className="answer" role="group" aria-label={label}>
         <button
           type="button"
-          aria-pressed={myAnswer === true}
+          aria-pressed={givenAnswer === true}
           disabled={disabled}
           onClick={() => onAnswer(true)}
         >
@@ -39,7 +40,7 @@ export function PollDateRow({
         </button>
         <button
           type="button"
-          aria-pressed={myAnswer === false}
+          aria-pressed={givenAnswer === false}
           disabled={disabled}
           onClick={() => onAnswer(false)}
         >

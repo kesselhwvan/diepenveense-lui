@@ -7,7 +7,7 @@ import type { Expense, ExpenseShare, Person } from './types'
 interface ExpenseListProps {
   expenses: Expense[]
   members: Person[]
-  /** Makes each expense open its edit page. */
+  /** Makes the expenses that the current person may edit open their edit page. */
   editable: boolean
 }
 
@@ -17,7 +17,7 @@ export function ExpenseList({ expenses, members, editable }: ExpenseListProps) {
     <ul className="list">
       {expenses.map((expense) => (
         <li key={expense.id}>
-          {editable ? (
+          {editable && expense.canEdit ? (
             <Link className="list-row" to={`/expenses/${expense.tripId}/expense/${expense.id}`}>
               <ExpenseSummary expense={expense} members={members} />
               <span aria-hidden="true">›</span>
@@ -34,6 +34,10 @@ export function ExpenseList({ expenses, members, editable }: ExpenseListProps) {
 }
 
 function ExpenseSummary({ expense, members }: { expense: Expense; members: Person[] }) {
+  // Shown if it is not the payer, because only this person can edit the expense.
+  const enteredBy = members.find(
+    (member) => member.id === expense.enteredById && member.id !== expense.payerId,
+  )
   return (
     <>
       <span className="expense-text">
@@ -42,7 +46,10 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
           {personName(members, expense.payerId)} betaalde voor{' '}
           {expense.shares.map((share) => shareLabel(share, members)).join(', ')}
         </small>
-        <small>{formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+        <small>
+          {formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}
+          {enteredBy && `, ingevoerd door ${enteredBy.name}`}
+        </small>
       </span>
       <span className="amount">{formatCents(expense.cents)}</span>
     </>

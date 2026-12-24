@@ -6,7 +6,7 @@ import { useLoad } from '../../components/useLoad'
 import { getCurrentPersonId, getTrip, listExpenses, reopenTrip } from '../../data/expenses'
 import { calculateBalances, settle } from './balances'
 import { PaymentList } from './PaymentList'
-import { isMember } from './types'
+import { canOpen } from './types'
 
 export function SettlePage() {
   const { tripId = '' } = useParams()
@@ -29,7 +29,7 @@ export function SettlePage() {
   }
 
   const [trip, expenses, currentPersonId] = loaded.data
-  if (!trip?.settled || trip.deleted || !isMember(trip, currentPersonId)) {
+  if (!trip?.settled || trip.deleted || !canOpen(trip, currentPersonId)) {
     return <Navigate to={back} replace />
   }
 

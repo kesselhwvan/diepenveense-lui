@@ -11,7 +11,7 @@ import {
 } from '../../data/expenses'
 import { peopleInExpenses } from './balances'
 import { TripForm } from './TripForm'
-import { isMember } from './types'
+import { canOpen } from './types'
 
 export function EditTripPage() {
   const { tripId = '' } = useParams()
@@ -35,7 +35,7 @@ export function EditTripPage() {
 
   const [trip, expenses, people, currentPersonId] = loaded.data
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (trip.deleted || !isMember(trip, currentPersonId)) return <Navigate to={back} replace />
+  if (trip.deleted || !canOpen(trip, currentPersonId)) return <Navigate to={back} replace />
 
   return (
     <Page title={title} back={back}>

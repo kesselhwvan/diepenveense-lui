@@ -57,6 +57,38 @@ export async function answerPoll(pollId: string, day: string, available: boolean
     .throwOnError()
 }
 
+/** Admins only: saves the answer of someone else. */
+export async function answerPollFor(
+  pollId: string,
+  day: string,
+  personId: string,
+  available: boolean,
+): Promise<void> {
+  await supabase
+    .rpc('answer_poll_for', {
+      p_poll_id: pollId,
+      p_day: day,
+      p_user_id: personId,
+      p_available: available,
+    })
+    .throwOnError()
+}
+
+/** Admins only. */
+export async function renamePoll(pollId: string, name: string): Promise<void> {
+  await supabase.rpc('rename_poll', { p_poll_id: pollId, p_name: name }).throwOnError()
+}
+
+/** Admins only. Also deletes the answers for that day. The last date has to stay. */
+export async function deletePollDate(pollId: string, day: string): Promise<void> {
+  await supabase.rpc('delete_poll_date', { p_poll_id: pollId, p_day: day }).throwOnError()
+}
+
+/** Admins only. Deletes the poll for good. */
+export async function deletePoll(pollId: string): Promise<void> {
+  await supabase.rpc('delete_poll', { p_poll_id: pollId }).throwOnError()
+}
+
 function toPoll(row: PollRow): Poll {
   return {
     id: row.id,
