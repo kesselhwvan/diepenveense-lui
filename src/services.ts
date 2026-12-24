@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { DatesFeature } from './features/dates/DatesFeature'
 import { ExpensesFeature } from './features/expenses/ExpensesFeature'
 
 export interface Service {
@@ -14,5 +15,10 @@ export const services: Service[] = [
     path: 'expenses',
     name: 'Wie betaalt wat',
     component: ExpensesFeature,
+  },
+  {
+    path: 'dates',
+    name: 'Datumprikker',
+    component: DatesFeature,
   },
 ]

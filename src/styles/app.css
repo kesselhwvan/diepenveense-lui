@@ -312,3 +312,126 @@ button.text-link {
   font-weight: 700;
   cursor: pointer;
 }
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.add-dates {
+  margin-top: var(--space-large);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.calendar-grid small {
+  color: var(--color-muted);
+}
+
+.calendar button {
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.calendar-header button {
+  width: var(--touch-size);
+  color: var(--color-accent);
+  font-size: var(--font-size-large);
+}
+
+.calendar button:disabled {
+  color: var(--color-border);
+}
+
+.calendar button.taken {
+  color: var(--color-muted);
+  text-decoration: underline;
+}
+
+.calendar button[aria-pressed='true'] {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-weight: 700;
+}
+
+.poll-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  padding: var(--space-medium);
+}
+
+.poll-date-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.poll-date small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.poll-date strong {
+  margin-right: var(--space-small);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-small);
+  border-radius: var(--radius);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-size: var(--font-size-small);
+}
+
+.answer {
+  display: flex;
+}
+
+.answer button {
+  min-width: var(--touch-size);
+  min-height: var(--touch-size);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.answer button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.answer button:last-child {
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.answer button[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-weight: 700;
+}
+
+.answer button:first-child[aria-pressed='true'] {
+  background: var(--color-positive);
+}

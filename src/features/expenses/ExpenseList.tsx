@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { formatDay } from '../../components/days'
 import { formatCents } from './money'
 import { personName } from './personName'
 import type { Expense, ExpenseShare, Person } from './types'
@@ -41,7 +42,7 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
           {personName(members, expense.payerId)} betaalde voor{' '}
           {expense.shares.map((share) => shareLabel(share, members)).join(', ')}
         </small>
-        <small>{formatDate(expense.date)}</small>
+        <small>{formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
       </span>
       <span className="amount">{formatCents(expense.cents)}</span>
     </>
@@ -51,12 +52,4 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
 function shareLabel(share: ExpenseShare, members: Person[]): string {
   const name = personName(members, share.personId)
   return share.times === 1 ? name : `${name} ${share.times}×`
-}
-
-function formatDate(date: string): string {
-  return new Date(`${date}T00:00`).toLocaleDateString('nl-NL', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
 }

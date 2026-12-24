@@ -1,6 +1,6 @@
 # Friends app
 
-Private web app for a group of friends. Friends log in with a code sent by email. The first feature splits the costs of a trip or dinner.
+Private web app for a group of friends. Friends log in with a code sent by email. The app splits the costs of a trip or dinner and helps to pick a date.
 
 ## Commands
 
@@ -13,6 +13,7 @@ Private web app for a group of friends. Friends log in with a code sent by email
 
 - `src/services.ts`: the services on the start screen
 - `src/features/expenses`: the cost splitting screens and calculations
+- `src/features/dates`: the date picker
 - `src/login`: the login screen
 - `src/data`: the data layer, the only code that talks to Supabase
 - `src/styles/theme.css`: colors, fonts and spacing

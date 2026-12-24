@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { today } from '../../components/days'
 import { splitByTimes } from './balances'
 import { centsToInput, parseCents } from './money'
 import { TimesStepper } from './TimesStepper'
@@ -152,12 +153,4 @@ function draftFromExpense(expense: Expense, trip: Trip): ExpenseDraft {
     payerId: expense.payerId,
     times: Object.fromEntries(times),
   }
-}
-
-/** Today in the phone's own time zone, as YYYY-MM-DD. */
-function today(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
 }

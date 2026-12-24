@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import { LinkList } from '../../components/LinkList'
+import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import { getCurrentPersonId, listTrips } from '../../data/expenses'
@@ -13,11 +13,7 @@ export function TripsPage() {
     <Page title="Wie betaalt wat" hideTitle back="/" loading={loaded.status === 'loading'}>
       <div className="heading-row">
         <h2>Lijsten</h2>
-        <Link className="round-button" to="/expenses/new" aria-label="Nieuwe lijst">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </Link>
+        <NewButton to="/expenses/new" label="Nieuwe lijst" />
       </div>
       {loaded.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
       {loaded.status === 'ready' && (
