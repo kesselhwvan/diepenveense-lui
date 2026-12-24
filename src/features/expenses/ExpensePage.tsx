@@ -40,15 +40,19 @@ export function ExpensePage() {
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
   if (expense && !expense.canEdit) return <Navigate to={back} replace />
 
+  // Only an admin gets this far with an expense that someone else entered.
+  const asAdmin = expense !== undefined && expense.enteredById !== currentPersonId
+
   return (
-    <Page title={title} back={back}>
+    <Page title={asAdmin ? `${title} (admin)` : title} back={back}>
       {trip.settled ? (
-        <p>Deze lijst is verrekend. Heropen de lijst om iets te wijzigen.</p>
+        <p>Deze lijst is verrekend. Alleen een admin kan hem heropenen.</p>
       ) : (
         <ExpenseForm
           trip={trip}
           currentPersonId={currentPersonId}
           expense={expense}
+          asAdmin={asAdmin}
           onSave={async (changed) => {
             if (expense) await updateExpense(expense.id, changed)
             else await addExpense(changed)

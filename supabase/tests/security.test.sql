@@ -103,7 +103,9 @@ select throws_ok('select delete_expense(pg_temp.expense())', 'P0001', null,
 select pg_temp.log_in('d');
 select throws_ok('select join_trip(pg_temp.trip())', 'P0001', null, 'nobody can join a settled list');
 select pg_temp.log_in('a');
-select set_trip_settled(pg_temp.trip(), false);
+reset role; -- Only an admin can reopen a list, and nobody here is one.
+update trips set settled = false;
+set local role authenticated;
 select lives_ok('select delete_expense(pg_temp.expense())', 'a member can delete after reopening');
 select is((select count(*)::int from expense_shares), 0, 'its shares are deleted too');
 

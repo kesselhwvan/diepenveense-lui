@@ -19,7 +19,7 @@ export function DeleteTripButton({ tripId }: { tripId: string }) {
   return (
     <>
       <button className="button danger" type="button" onClick={remove}>
-        Lijst verwijderen
+        Lijst verwijderen (admin)
       </button>
       {error && (
         <p className="error" role="alert">

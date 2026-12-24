@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import {
@@ -10,17 +10,18 @@ import {
   settleTrip,
 } from '../../data/expenses'
 import { BalanceList } from './BalanceList'
-import { calculateBalances } from './balances'
+import { calculateBalances, settle } from './balances'
 import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
 import { LockTrip } from './LockTrip'
+import { PaymentList } from './PaymentList'
 import { participants } from './personName'
+import { ReopenTripButton } from './ReopenTripButton'
 import { RestoreTripButton } from './RestoreTripButton'
 import { canOpen, isMember } from './types'
 
 export function TripPage() {
   const { tripId = '' } = useParams()
-  const navigate = useNavigate()
   const [error, setError] = useState('')
   const [changes, setChanges] = useState(0)
   const loaded = useLoad(
@@ -99,14 +100,22 @@ export function TripPage() {
     )
   }
 
-  const settlePath = `/expenses/${trip.id}/settle`
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
 
-  async function settle() {
-    if (!window.confirm('Deze lijst verrekenen?')) return
+  // The other half of the list is shown now, so start at its top.
+  function reload() {
+    setError('')
+    setChanges(changes + 1)
+    window.scrollTo(0, 0)
+  }
+
+  async function close() {
+    const question =
+      'Deze lijst verrekenen? Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen.'
+    if (!window.confirm(question)) return
     try {
       await settleTrip(tripId)
-      navigate(settlePath)
+      reload()
     } catch {
       setError('De lijst kon niet worden verrekend. Probeer het opnieuw.')
     }
@@ -125,11 +134,16 @@ export function TripPage() {
       }
     >
       <p className="participants">{participants(trip)}</p>
+      {!isMember(trip, currentPersonId) && (
+        <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
+      )}
       {!trip.settled && <LockTrip trip={trip} onChanged={() => setChanges(changes + 1)} />}
       {trip.settled ? (
-        <Link className="button" to={settlePath}>
-          Verrekend: bekijk wie wie betaalt
-        </Link>
+        <>
+          <p>Deze lijst is verrekend.</p>
+          <h2>Wie betaalt wie</h2>
+          <PaymentList payments={settle(balances)} members={trip.members} />
+        </>
       ) : (
         <Link className="button" to={`/expenses/${trip.id}/add`}>
           Uitgave toevoegen
@@ -140,11 +154,14 @@ export function TripPage() {
       <h2>Saldo</h2>
       <BalanceList balances={balances} members={trip.members} />
       {!trip.settled && expenses.length > 0 && (
-        <button className="button secondary" type="button" onClick={settle}>
+        <button className="button secondary" type="button" onClick={close}>
           Verrekenen
         </button>
       )}
       {!isMember(trip, currentPersonId) && !trip.settled && !trip.locked && joinButton}
+      {trip.settled && trip.canManage && (
+        <ReopenTripButton tripId={trip.id} onReopened={reload} />
+      )}
       {trip.canManage && <DeleteTripButton tripId={trip.id} />}
       {error && (
         <p className="error" role="alert">

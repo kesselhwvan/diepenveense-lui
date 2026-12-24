@@ -11,6 +11,8 @@ interface ExpenseFormProps {
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
   expense?: Expense
+  /** Marks the delete button as one that only an admin sees. */
+  asAdmin?: boolean
   onSave: (expense: NewExpense) => Promise<void>
   onDelete?: () => Promise<void>
 }
@@ -19,6 +21,7 @@ export function ExpenseForm({
   trip,
   currentPersonId,
   expense,
+  asAdmin,
   onSave,
   onDelete,
 }: ExpenseFormProps) {
@@ -138,7 +141,7 @@ export function ExpenseForm({
       </button>
       {onDelete && (
         <button className="button danger" type="button" disabled={saving} onClick={remove}>
-          Uitgave verwijderen
+          {asAdmin ? 'Uitgave verwijderen (admin)' : 'Uitgave verwijderen'}
         </button>
       )}
     </form>

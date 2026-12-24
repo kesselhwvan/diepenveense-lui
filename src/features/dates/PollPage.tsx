@@ -35,7 +35,7 @@ export function PollPage() {
       action={
         isAdmin && (
           <Link className="text-link" to={`/dates/${poll.id}/edit`}>
-            Bewerken
+            Bewerken (admin)
           </Link>
         )
       }

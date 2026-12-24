@@ -22,7 +22,7 @@ export function DeletePollButton({ poll }: { poll: Poll }) {
   return (
     <>
       <button className="button danger" type="button" onClick={remove}>
-        Datumprikker verwijderen
+        Datumprikker verwijderen (admin)
       </button>
       {error && (
         <p className="error" role="alert">

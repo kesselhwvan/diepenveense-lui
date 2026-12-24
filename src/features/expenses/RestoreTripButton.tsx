@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useGoBack } from '../../components/useGoBack'
-import { restoreTrip } from '../../data/expenses'
+import { isTooManyTrips, restoreTrip } from '../../data/expenses'
+import { maxOpenTrips } from './types'
 
 export function RestoreTripButton({ tripId }: { tripId: string }) {
   const goBack = useGoBack('/expenses')
@@ -10,15 +11,19 @@ export function RestoreTripButton({ tripId }: { tripId: string }) {
     try {
       await restoreTrip(tripId)
       goBack()
-    } catch {
-      setError('De lijst kon niet worden teruggezet. Probeer het opnieuw.')
+    } catch (failure) {
+      setError(
+        isTooManyTrips(failure)
+          ? `Wie deze lijst maakte, heeft al ${maxOpenTrips} open lijsten.`
+          : 'De lijst kon niet worden teruggezet. Probeer het opnieuw.',
+      )
     }
   }
 
   return (
     <>
       <button className="button" type="button" onClick={restore}>
-        Lijst terugzetten
+        Lijst terugzetten (admin)
       </button>
       {error && (
         <p className="error" role="alert">

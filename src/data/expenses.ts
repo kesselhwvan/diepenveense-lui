@@ -14,6 +14,7 @@ interface TripRow {
   locked: boolean
   deleted: boolean
   can_delete: boolean
+  created_by: string | null
   trip_members: { profiles: ProfileRow }[]
 }
 
@@ -30,7 +31,7 @@ interface ExpenseRow {
 }
 
 const tripColumns =
-  'id, name, settled, locked, deleted, can_delete, trip_members (profiles (id, display_name))'
+  'id, name, settled, locked, deleted, can_delete, created_by, trip_members (profiles (id, display_name))'
 const expenseColumns =
   'id, trip_id, payer_id, created_by, can_edit, cents, description, expense_date, expense_shares (user_id, times, cents)'
 
@@ -66,6 +67,11 @@ export async function getTrip(tripId: string): Promise<Trip | undefined> {
     .overrideTypes<TripRow[], { merge: false }>()
     .throwOnError()
   return data.map(toTrip)[0]
+}
+
+/** Whether a change failed because the person who made the list has too many open ones. */
+export function isTooManyTrips(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'DL001'
 }
 
 /** Returns the new list's id. The current person is always on it. */
@@ -107,6 +113,7 @@ export async function settleTrip(tripId: string): Promise<void> {
   await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
 }
 
+/** Only an admin can do this. */
 export async function reopenTrip(tripId: string): Promise<void> {
   await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
 }
@@ -180,6 +187,7 @@ function toTrip(row: TripRow): Trip {
     locked: row.locked,
     deleted: row.deleted,
     canManage: row.can_delete,
+    createdById: row.created_by,
     members: row.trip_members.map((member) => toPerson(member.profiles)).sort(byName),
   }
 }

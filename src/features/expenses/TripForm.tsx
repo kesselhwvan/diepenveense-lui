@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import type { Person, Trip } from './types'
+import { isTooManyTrips } from '../../data/expenses'
+import { maxOpenTrips, type Person, type Trip } from './types'
 
 interface TripFormProps {
   people: Person[]
@@ -40,8 +41,12 @@ export function TripForm({
     setSaving(true)
     try {
       await onSave(name.trim(), memberIds)
-    } catch {
-      setError('De lijst kon niet worden opgeslagen. Probeer het opnieuw.')
+    } catch (failure) {
+      setError(
+        isTooManyTrips(failure)
+          ? `Je hebt al ${maxOpenTrips} open lijsten gemaakt. Verreken er eerst een.`
+          : 'De lijst kon niet worden opgeslagen. Probeer het opnieuw.',
+      )
       setSaving(false)
     }
   }

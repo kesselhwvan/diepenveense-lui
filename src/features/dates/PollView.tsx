@@ -40,7 +40,7 @@ export function PollView({ loadedPoll, currentPersonId, peopleToAnswerFor }: Pol
     <>
       {peopleToAnswerFor.length > 0 && (
         <label className="answer-for">
-          Antwoorden van
+          Antwoorden van (admin)
           <select value={personId} onChange={(event) => setPersonId(event.target.value)}>
             {peopleToAnswerFor.map((person) => (
               <option key={person.id} value={person.id}>

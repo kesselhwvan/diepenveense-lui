@@ -8,7 +8,7 @@ export interface Trip {
   id: string
   name: string
   members: Person[]
-  /** Settled lists show who pays whom and cannot be changed until reopened. */
+  /** Settled lists show who pays whom and cannot be changed until an admin reopens them. */
   settled: boolean
   /** Nobody can be added to a locked list or join it. */
   locked: boolean
@@ -16,6 +16,16 @@ export interface Trip {
   deleted: boolean
   /** Whether the current person is an admin, who may see, change and delete every list. */
   canManage: boolean
+  /** Who made the list. Empty if that person no longer exists. */
+  createdById: string | null
+}
+
+/** For the lists that one person made. Keep in step with `max_open_trips` in the database. */
+export const maxOpenTrips = 10
+
+/** Settled lists and lists in the trash do not count towards the limit. */
+export function isOpen(trip: Trip): boolean {
+  return !trip.settled && !trip.deleted
 }
 
 export interface ExpenseShare {
