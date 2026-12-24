@@ -53,7 +53,7 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
     <>
       <div className="with-new-button">
         <details className="archive" open>
-          <summary>Lijsten ({current.length})</summary>
+          <summary>Mijn lijsten ({current.length})</summary>
           {isFull && (
             <p>
               Je hebt {maxOpenTrips} open lijsten gemaakt, het maximum per persoon. Verreken er een om
@@ -66,7 +66,7 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
       </div>
       {joinable.length > 0 && (
         <details className="archive">
-          <summary>Lijsten waar je niet op staat ({joinable.length})</summary>
+          <summary>Andere lijsten ({joinable.length})</summary>
           <TripList trips={joinable} />
         </details>
       )}
