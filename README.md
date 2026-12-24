@@ -60,7 +60,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Authentication, Sign In / Providers, Email: the code has 6 digits and expires after 600 seconds.
 - Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
 - Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.
-- Table Editor, `profiles`: `is_admin` lets someone delete and restore every list. Others can only do that with lists they made.
+- Table Editor, `profiles`: `is_admin` lets someone delete lists, restore them and empty the trash. Nobody else can.
 
 ## Keeping everything running
 
@@ -72,4 +72,4 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 
 ## Logo
 
-`public/logo.webp` is adapted from the [Go Ahead Eagles logo](https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_logo_2015-heden.png) by Go Ahead Eagles, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Change made: the text at the top now reads "Diepenveense Lui". The adapted logo is also licensed under CC BY-SA 4.0. Keep the credit on the login screen (`src/login/LogoCredit.tsx`) as long as the logo is used.
+`public/logo.webp` is adapted from the [Go Ahead Eagles logo](https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_logo_2015-heden.png) by Go Ahead Eagles, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Change made: the text at the top now reads "Diepenveense Lui". The adapted logo is also licensed under CC BY-SA 4.0. Keep the credit (`src/components/LogoCredit.tsx`) on every page that shows the logo, as long as the logo is used.

@@ -61,13 +61,13 @@ h2 {
 }
 
 /* Fills the screen, so the logo and its credit are always at the bottom. */
-.login {
+.logo-page {
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - 0.75rem);
 }
 
-.login .page {
+.logo-page .page {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -81,7 +81,8 @@ h2 {
   margin: auto auto 0;
 }
 
-.login .form {
+.logo-page .form,
+.logo-page .services {
   margin-bottom: var(--space-large);
 }
 

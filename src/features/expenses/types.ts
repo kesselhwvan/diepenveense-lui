@@ -12,7 +12,7 @@ export interface Trip {
   settled: boolean
   /** In the trash ("prullenbak"). Cannot be changed until it is put back. */
   deleted: boolean
-  /** Whether the current person may move this list to the trash and put it back. */
+  /** Whether the current person is an admin, who may delete and restore lists. */
   canDelete: boolean
 }
 

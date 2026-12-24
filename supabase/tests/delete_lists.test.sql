@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(18);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'anna@example.com'),
@@ -23,7 +23,12 @@ set local role authenticated;
 select pg_temp.log_in('a');
 select set_config('test.trip',
   create_trip('Weekend', array['00000000-0000-0000-0000-0000000000b1'::uuid])::text, true);
-select ok((select can_delete(t) from trips t where id = pg_temp.trip()), 'the maker can delete');
+select ok(not (select can_delete(t) from trips t where id = pg_temp.trip()),
+  'the maker cannot delete');
+select throws_ok('select set_trip_deleted(pg_temp.trip(), true)', '42501', null,
+  'the maker is refused');
+select save_expense(null, pg_temp.trip(), '00000000-0000-0000-0000-0000000000a1', 10, '', '2026-01-01',
+  '[{"user_id":"00000000-0000-0000-0000-0000000000b1","times":1,"cents":10}]');
 
 select pg_temp.log_in('b');
 select ok(not (select can_delete(t) from trips t where id = pg_temp.trip()),
@@ -35,8 +40,10 @@ select throws_ok('update profiles set is_admin = true', '42501', null,
 select throws_ok('update trips set deleted = true', '42501', null,
   'nobody can write to the table directly');
 
+select pg_temp.log_in('c');
+select ok((select can_delete(t) from trips t where id = pg_temp.trip()), 'an admin can delete');
+select lives_ok('select set_trip_deleted(pg_temp.trip(), true)', 'an admin deletes the list');
 select pg_temp.log_in('a');
-select lives_ok('select set_trip_deleted(pg_temp.trip(), true)', 'the maker deletes the list');
 select ok((select deleted from trips where id = pg_temp.trip()), 'the list is in the trash');
 select throws_ok($$ select save_expense(null, pg_temp.trip(), '00000000-0000-0000-0000-0000000000a1', 10, '', '2026-01-01',
   '[{"user_id":"00000000-0000-0000-0000-0000000000a1","times":1,"cents":10}]') $$,
@@ -56,14 +63,28 @@ select lives_ok('select set_trip_deleted(pg_temp.trip(), false)', 'an admin can 
 select ok(not (select deleted from trips where id = pg_temp.trip()), 'the list is back');
 select is((select count(*)::int from trip_members where trip_id = pg_temp.trip()), 2,
   'the people are still on it');
-select lives_ok('select set_trip_deleted(pg_temp.trip(), true)', 'an admin can delete any list');
+select lives_ok('select erase_trips(array[pg_temp.trip()])', 'erasing skips lists outside the trash');
+select is((select count(*)::int from trips), 1, 'the list still exists');
+select set_trip_deleted(pg_temp.trip(), true);
+select pg_temp.log_in('a');
+select throws_ok('select erase_trips(array[pg_temp.trip()])', '42501', null,
+  'the maker cannot empty the trash');
+select pg_temp.log_in('c');
+select lives_ok('select erase_trips(array[pg_temp.trip()])', 'an admin empties the trash');
+select is((select count(*)::int from trips), 0, 'the list is gone');
 select throws_ok('select set_trip_deleted(gen_random_uuid(), true)', '42501', null,
   'an unknown list is refused');
+
+reset role;
+select is((select count(*)::int from expenses) + (select count(*)::int from expense_shares)
+  + (select count(*)::int from trip_members), 0, 'its people and expenses are gone too');
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok('select set_trip_deleted(pg_temp.trip(), false)', '42501', null,
   'a visitor cannot use the trash');
+select throws_ok('select erase_trips(array[pg_temp.trip()])', '42501', null,
+  'a visitor cannot empty the trash');
 
 select * from finish();
 rollback;
