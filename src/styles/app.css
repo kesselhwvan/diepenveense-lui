@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+html {
+  /* The app has its own feedback for a tap. See the end of this file. */
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--color-background);
@@ -440,6 +445,10 @@ button.text-link {
   min-height: var(--touch-size);
 }
 
+.checkbox.everyone {
+  border-bottom: 1px solid var(--color-border);
+}
+
 .checkbox input {
   width: 1.25rem;
   height: 1.25rem;
@@ -670,4 +679,49 @@ button.text-link {
 
 .answer button:first-child[aria-pressed='true'] {
   background: var(--color-positive);
+}
+
+/* Feedback for a tap: buttons light up dark at once and fade back. src/press.ts sets data-pressed. */
+a,
+button,
+summary {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+/* The dark circle is a little smaller than the area that can be tapped. */
+.bar-button {
+  padding: 0.25rem;
+  border-radius: 50%;
+  background-clip: content-box;
+}
+
+:root [data-pressed]:is(a, button) {
+  background-color: var(--color-text);
+  color: var(--color-surface);
+  transition: none;
+}
+
+:root [data-pressed] .lock-icon {
+  stroke: currentColor;
+}
+
+:root [data-pressed]:is(.text-link, .inline-link) {
+  border-radius: 0.125rem;
+  box-shadow: 0 0 0 0.25rem var(--color-text);
+}
+
+/* Rows are too large to turn dark. */
+:root [data-pressed]:is(.list-row, summary, .checkbox) {
+  background-color: var(--color-pressed-row);
+  color: inherit;
+}
+
+:root .list-row[data-pressed] .lock-icon {
+  stroke: var(--color-text);
 }

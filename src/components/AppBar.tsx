@@ -17,6 +17,7 @@ export function AppBar({ back }: { back?: string }) {
             className="bar-button back-link"
             to={back}
             aria-label="Terug"
+            data-press-now
             onClick={(event) => {
               event.preventDefault()
               goBack()

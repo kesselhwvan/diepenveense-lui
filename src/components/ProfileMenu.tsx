@@ -29,6 +29,7 @@ export function ProfileMenu() {
         className="bar-button"
         type="button"
         aria-label="Profiel"
+        data-press-now
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >

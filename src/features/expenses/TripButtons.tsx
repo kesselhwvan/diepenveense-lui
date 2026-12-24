@@ -22,8 +22,8 @@ export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
 
   return (
     <div className="square-buttons">
-      <Link to={`/expenses/${trip.id}/edit`} aria-label="Lijst bewerken">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+      <Link to={`/expenses/${trip.id}/edit`} aria-label="Lijst bewerken" data-press-now>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
           <circle cx="12" cy="12" r="2" />
           <circle cx="19" cy="12" r="2" />
@@ -32,6 +32,7 @@ export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
       <button
         type="button"
         aria-label={trip.locked ? 'Gesloten, tik om te openen' : 'Open, tik om te sluiten'}
+        data-press-now
         onClick={toggleLock}
       >
         <LockIcon locked={trip.locked} />
