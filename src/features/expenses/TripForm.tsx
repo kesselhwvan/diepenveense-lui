@@ -63,15 +63,17 @@ export function TripForm({
       </label>
       <fieldset>
         <legend>Wie doen er mee?</legend>
+        {trip?.locked && <p>De lijst is op slot. Haal hem van het slot om iemand toe te voegen.</p>}
         {people.map((person) => {
           const isCurrentPerson = person.id === currentPersonId
           const hasExpenses = peopleWithExpenses?.has(person.id) ?? false
+          const isNew = !trip?.members.some((member) => member.id === person.id)
           return (
             <label key={person.id} className="checkbox">
               <input
                 type="checkbox"
                 checked={memberIds.includes(person.id)}
-                disabled={isCurrentPerson || hasExpenses}
+                disabled={isCurrentPerson || hasExpenses || (trip?.locked && isNew)}
                 onChange={() => toggleMember(person.id)}
               />
               <span>

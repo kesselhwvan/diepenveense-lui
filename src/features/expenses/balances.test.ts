@@ -11,6 +11,8 @@ function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
     id: 'x',
     tripId: 't',
     payerId,
+    enteredById: payerId,
+    canEdit: true,
     cents,
     description: '',
     date: '2026-01-01',

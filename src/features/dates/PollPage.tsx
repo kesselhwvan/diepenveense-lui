@@ -1,13 +1,19 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
-import { getCurrentUserId } from '../../data/auth'
+import { getCurrentUserId, isCurrentUserAdmin } from '../../data/auth'
+import { listPeople } from '../../data/expenses'
 import { getPoll } from '../../data/polls'
+import { DeletePollButton } from './DeletePollButton'
 import { PollView } from './PollView'
 
 export function PollPage() {
   const { pollId = '' } = useParams()
-  const loaded = useLoad(() => Promise.all([getPoll(pollId), getCurrentUserId()]), pollId)
+  const loaded = useLoad(
+    () =>
+      Promise.all([getPoll(pollId), getCurrentUserId(), isCurrentUserAdmin(), listPeople()]),
+    pollId,
+  )
   const back = '/dates'
 
   if (loaded.status === 'loading') return <Page title="Datumprikker" back={back} loading />
@@ -19,12 +25,27 @@ export function PollPage() {
     )
   }
 
-  const [poll, currentPersonId] = loaded.data
+  const [poll, currentPersonId, isAdmin, people] = loaded.data
   if (!poll) return <Page title="Datumprikker niet gevonden" back={back} />
 
   return (
-    <Page title={poll.name} back={back}>
-      <PollView loadedPoll={poll} currentPersonId={currentPersonId} />
+    <Page
+      title={poll.name}
+      back={back}
+      action={
+        isAdmin && (
+          <Link className="text-link" to={`/dates/${poll.id}/edit`}>
+            Bewerken
+          </Link>
+        )
+      }
+    >
+      <PollView
+        loadedPoll={poll}
+        currentPersonId={currentPersonId}
+        peopleToAnswerFor={isAdmin ? people : []}
+      />
+      {isAdmin && <DeletePollButton poll={poll} />}
     </Page>
   )
 }

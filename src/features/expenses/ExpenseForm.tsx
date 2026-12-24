@@ -22,20 +22,23 @@ export function ExpenseForm({
   onSave,
   onDelete,
 }: ExpenseFormProps) {
+  const isMember = (id: string) => trip.members.some((member) => member.id === id)
+  // An admin can add an expense without being on the list.
+  const defaultPayerId = isMember(currentPersonId)
+    ? currentPersonId
+    : (trip.members[0]?.id ?? currentPersonId)
   const { draft, setDraft, clearDraft } = useExpenseDraft(
     expense?.id ?? trip.id,
     expense
       ? draftFromExpense(expense, trip)
-      : { amount: '', description: '', payerId: currentPersonId, times: {} },
+      : { amount: '', description: '', payerId: defaultPayerId, times: {} },
     expense !== undefined,
   )
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
   // A saved draft can name a payer who has since been removed from the list.
-  const payerId = trip.members.some((member) => member.id === draft.payerId)
-    ? draft.payerId
-    : currentPersonId
+  const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
   const people = trip.members.map((member) => ({
     personId: member.id,
     times: draft.times[member.id] ?? 1,

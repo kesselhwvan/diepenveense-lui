@@ -36,3 +36,14 @@ export async function getCurrentUserId(): Promise<string> {
   if (!data.session) throw new Error('Not logged in.')
   return data.session.user.id
 }
+
+/** Admins can change everything. The database checks this again for every change. */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('is_admin')
+    .eq('id', await getCurrentUserId())
+    .overrideTypes<{ is_admin: boolean }[], { merge: false }>()
+    .throwOnError()
+  return data[0]?.is_admin ?? false
+}

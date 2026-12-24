@@ -13,18 +13,19 @@ import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
 import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
+import { LockTrip } from './LockTrip'
 import { participants } from './personName'
 import { RestoreTripButton } from './RestoreTripButton'
-import { isMember } from './types'
+import { canOpen, isMember } from './types'
 
 export function TripPage() {
   const { tripId = '' } = useParams()
   const navigate = useNavigate()
   const [error, setError] = useState('')
-  const [joined, setJoined] = useState(false)
+  const [changes, setChanges] = useState(0)
   const loaded = useLoad(
     () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
-    `${tripId}/${joined}`,
+    `${tripId}/${changes}`,
   )
   const back = '/expenses'
 
@@ -43,7 +44,8 @@ export function TripPage() {
   async function join() {
     try {
       await joinTrip(tripId)
-      setJoined(true)
+      setError('')
+      setChanges(changes + 1)
     } catch {
       setError('Meedoen is niet gelukt. Probeer het opnieuw.')
     }
@@ -54,8 +56,8 @@ export function TripPage() {
       <Page title={trip.name} back={back}>
         <p className="participants">{participants(trip)}</p>
         <p>Deze lijst staat in de prullenbak.</p>
-        {trip.canDelete && <RestoreTripButton tripId={trip.id} />}
-        {isMember(trip, currentPersonId) && (
+        {trip.canManage && <RestoreTripButton tripId={trip.id} />}
+        {canOpen(trip, currentPersonId) && (
           <>
             <h2>Uitgaven</h2>
             <ExpenseList expenses={expenses} members={trip.members} editable={false} />
@@ -65,21 +67,29 @@ export function TripPage() {
     )
   }
 
-  if (!isMember(trip, currentPersonId)) {
+  const joinButton = (
+    <button className="button" type="button" onClick={join}>
+      Meedoen
+    </button>
+  )
+
+  if (!canOpen(trip, currentPersonId)) {
     return (
       <Page title={trip.name} back={back}>
         <p className="participants">{participants(trip)}</p>
         {trip.settled ? (
           <p>Deze lijst is verrekend. Je deed niet mee.</p>
+        ) : trip.locked ? (
+          <p>
+            Deze lijst is op slot. Wil je meedoen? Vraag een deelnemer om de lijst van het slot te
+            halen.
+          </p>
         ) : (
           <>
             <p>Je doet nog niet mee. Doe mee om uitgaven te zien en toe te voegen.</p>
-            <button className="button" type="button" onClick={join}>
-              Meedoen
-            </button>
+            {joinButton}
           </>
         )}
-        {trip.canDelete && <DeleteTripButton tripId={trip.id} />}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -115,6 +125,7 @@ export function TripPage() {
       }
     >
       <p className="participants">{participants(trip)}</p>
+      {!trip.settled && <LockTrip trip={trip} onChanged={() => setChanges(changes + 1)} />}
       {trip.settled ? (
         <Link className="button" to={settlePath}>
           Verrekend: bekijk wie wie betaalt
@@ -133,7 +144,8 @@ export function TripPage() {
           Verrekenen
         </button>
       )}
-      {trip.canDelete && <DeleteTripButton tripId={trip.id} />}
+      {!isMember(trip, currentPersonId) && !trip.settled && !trip.locked && joinButton}
+      {trip.canManage && <DeleteTripButton tripId={trip.id} />}
       {error && (
         <p className="error" role="alert">
           {error}

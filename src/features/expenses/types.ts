@@ -10,10 +10,12 @@ export interface Trip {
   members: Person[]
   /** Settled lists show who pays whom and cannot be changed until reopened. */
   settled: boolean
+  /** Nobody can be added to a locked list or join it. */
+  locked: boolean
   /** In the trash ("prullenbak"). Cannot be changed until it is put back. */
   deleted: boolean
-  /** Whether the current person is an admin, who may delete and restore lists. */
-  canDelete: boolean
+  /** Whether the current person is an admin, who may see, change and delete every list. */
+  canManage: boolean
 }
 
 export interface ExpenseShare {
@@ -27,6 +29,10 @@ export interface Expense {
   id: string
   tripId: string
   payerId: string
+  /** Unknown if that person no longer uses the app. */
+  enteredById: string | null
+  /** Whether the current person entered this expense or is an admin. */
+  canEdit: boolean
   /** Whole cents. The shares always add up to this amount. */
   cents: number
   description: string
@@ -35,8 +41,13 @@ export interface Expense {
   shares: ExpenseShare[]
 }
 
-export type NewExpense = Omit<Expense, 'id'>
+export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'canEdit'>
 
 export function isMember(trip: Trip, personId: string): boolean {
   return trip.members.some((member) => member.id === personId)
+}
+
+/** Whether this person may see the expenses and change the list. */
+export function canOpen(trip: Trip, personId: string): boolean {
+  return trip.canManage || isMember(trip, personId)
 }

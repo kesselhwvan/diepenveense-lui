@@ -5,6 +5,7 @@ import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
 import { getCurrentPersonId, listTrips } from '../../data/expenses'
 import { EmptyTrashButton } from './EmptyTrashButton'
+import { LockIcon } from './LockIcon'
 import { participants } from './personName'
 import { isMember, type Trip } from './types'
 
@@ -45,10 +46,10 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
   const current = open.filter(isMine)
   const joinable = open.filter((trip) => !isMine(trip))
   // An admin can also find it here without being on it.
-  const closed = trips.filter((trip) => isMine(trip) || trip.canDelete)
+  const closed = trips.filter((trip) => isMine(trip) || trip.canManage)
   const settled = closed.filter((trip) => !trip.deleted && trip.settled)
   const deleted = closed.filter((trip) => trip.deleted)
-  const erasable = deleted.filter((trip) => trip.canDelete)
+  const erasable = deleted.filter((trip) => trip.canManage)
 
   return (
     <>
@@ -80,6 +81,7 @@ function TripList({ trips, emptyText }: { trips: Trip[]; emptyText?: string }) {
         to: `/expenses/${trip.id}`,
         title: trip.name,
         subtitle: participants(trip),
+        icon: !trip.settled && !trip.deleted && <LockIcon locked={trip.locked} />,
       }))}
     />
   )
