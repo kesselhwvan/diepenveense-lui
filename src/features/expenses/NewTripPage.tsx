@@ -1,12 +1,16 @@
 import { useNavigate } from 'react-router'
 import { Page } from '../../components/Page'
 import { useLoad } from '../../components/useLoad'
+import { isCurrentUserAdmin } from '../../data/auth'
 import { addTrip, getCurrentPersonId, listPeople } from '../../data/expenses'
 import { TripForm } from './TripForm'
 
 export function NewTripPage() {
   const navigate = useNavigate()
-  const loaded = useLoad(() => Promise.all([listPeople(), getCurrentPersonId()]), 'people')
+  const loaded = useLoad(
+    () => Promise.all([listPeople(), getCurrentPersonId(), isCurrentUserAdmin()]),
+    'people',
+  )
 
   return (
     <Page
@@ -19,6 +23,7 @@ export function NewTripPage() {
         <TripForm
           people={loaded.data[0]}
           currentPersonId={loaded.data[1]}
+          canLeaveOutSelf={loaded.data[2]}
           submitLabel="Opslaan"
           onSave={async (name, memberIds) => {
             const tripId = await addTrip(name, memberIds)

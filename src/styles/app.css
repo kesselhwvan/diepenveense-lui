@@ -401,9 +401,9 @@ button.text-link {
   margin-top: 0;
 }
 
-/* As high as the button, with the text in the middle. */
+/* As high as the button, with the text in the middle. Stops well before the button. */
 .with-new-button summary {
-  margin-bottom: var(--space-small);
+  margin: 0 calc(var(--touch-size) + var(--space-medium)) var(--space-small) 0;
   padding: 0;
   line-height: var(--touch-size);
 }

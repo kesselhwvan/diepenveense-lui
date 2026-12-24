@@ -74,7 +74,7 @@ export function isTooManyTrips(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'DL001'
 }
 
-/** Returns the new list's id. The current person is always on it. */
+/** Returns the new list's id. Unless they are an admin, the current person is always on it. */
 export async function addTrip(name: string, memberIds: string[]): Promise<string> {
   const { data } = await supabase
     .rpc('create_trip', { p_name: name, p_member_ids: memberIds })

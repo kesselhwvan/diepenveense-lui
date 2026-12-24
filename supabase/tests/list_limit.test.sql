@@ -24,7 +24,7 @@ select lives_ok($$ select create_trip('Lijst ' || n, '{}') from generate_series(
   'one person can have ten open lists');
 select throws_ok($$ select create_trip('Lijst 11', '{}') $$, 'DL001', null, 'the eleventh is refused');
 select pg_temp.log_in('d');
-select lives_ok($$ select create_trip('Van Daan', '{}') $$, 'someone else still has room');
+select lives_ok($$ select create_trip('Van Daan', array[auth.uid()]) $$, 'someone else still has room');
 
 -- Settling makes room. Reopening needs an admin, and room for who made the list.
 select pg_temp.log_in('a');
