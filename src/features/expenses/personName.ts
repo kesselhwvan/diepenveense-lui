@@ -5,5 +5,5 @@ export function personName(people: Person[], id: string): string {
 }
 
 export function participants(trip: Trip): string {
-  return `Deelnemers: ${trip.members.map((member) => member.name).join(', ')}`
+  return trip.members.map((member) => member.name).join(', ')
 }

@@ -42,13 +42,81 @@ h2 {
     calc(var(--space-large) + env(safe-area-inset-bottom));
 }
 
-.top-bar {
-  display: flex;
-  align-items: center;
+.above-bottom-bar {
+  padding-bottom: calc(var(--touch-size) + var(--space-large) + env(safe-area-inset-bottom));
 }
 
-.top-bar-action {
-  margin-left: auto;
+/* Always at the bottom of the screen, within reach of a thumb. */
+.bottom-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.bottom-bar > div {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--space-medium);
+}
+
+.bottom-bar .text-link {
+  padding-right: var(--space-large);
+}
+
+.page-header {
+  margin-bottom: var(--space-medium);
+}
+
+/* A short title is in the middle of the buttons. A long one starts level with them. */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+}
+
+.title-row h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.title-row > :not(h1) {
+  flex: none;
+  align-self: flex-start;
+}
+
+.page-header p {
+  margin: var(--space-small) 0 0;
+  color: var(--color-muted);
+}
+
+/* Square buttons with only an icon. */
+.square-buttons {
+  display: flex;
+  gap: var(--space-small);
+}
+
+.square-buttons > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.square-buttons svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .visually-hidden {
@@ -116,11 +184,6 @@ h2 {
   font-size: var(--font-size-page-title);
   font-weight: 700;
   text-decoration: none;
-}
-
-.participants {
-  margin: 0 0 var(--space-medium);
-  color: var(--color-muted);
 }
 
 .text-link {
@@ -223,17 +286,6 @@ button.text-link {
 
 .lock-icon.locked {
   stroke: var(--color-text);
-}
-
-.lock-trip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-small);
-  margin-bottom: var(--space-small);
-}
-
-.lock-trip .text-link {
-  margin-left: auto;
 }
 
 .list-row small {
@@ -401,11 +453,25 @@ button.text-link {
   margin-top: 0;
 }
 
-/* As high as the button, with the text in the middle. */
+/* As high as the button, with the text in the middle. Stops well before the button. */
 .with-new-button summary {
-  margin-bottom: var(--space-small);
+  margin: 0 calc(var(--touch-size) + var(--space-medium)) var(--space-small) 0;
   padding: 0;
   line-height: var(--touch-size);
+}
+
+/* Centres the capitals instead of the whole line, so the text is level with the plus. */
+@supports (text-box: trim-both cap alphabetic) {
+  .with-new-button summary {
+    min-height: 0;
+    padding: calc((var(--touch-size) - 1cap) / 2) 0;
+    line-height: normal;
+    text-box: trim-both cap alphabetic;
+  }
+
+  .heading-row h2 {
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .with-new-button .round-button {

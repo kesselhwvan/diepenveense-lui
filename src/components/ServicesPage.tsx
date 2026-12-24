@@ -8,7 +8,7 @@ export function ServicesPage() {
     <Page
       title="Start"
       hideTitle
-      action={
+      bottomAction={
         <button className="text-link" type="button" onClick={logOut}>
           Uitloggen
         </button>

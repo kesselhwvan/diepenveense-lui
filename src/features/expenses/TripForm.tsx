@@ -9,6 +9,8 @@ interface TripFormProps {
   trip?: Trip
   /** These people cannot be removed, because the balances would no longer add up. */
   peopleWithExpenses?: Set<string>
+  /** Only an admin can make a list without being on it. */
+  canLeaveOutSelf?: boolean
   submitLabel: string
   onSave: (name: string, memberIds: string[]) => Promise<void>
 }
@@ -18,6 +20,7 @@ export function TripForm({
   currentPersonId,
   trip,
   peopleWithExpenses,
+  canLeaveOutSelf = false,
   submitLabel,
   onSave,
 }: TripFormProps) {
@@ -29,6 +32,7 @@ export function TripForm({
   const [saving, setSaving] = useState(false)
 
   function toggleMember(id: string) {
+    setError('')
     setMemberIds(
       memberIds.includes(id) ? memberIds.filter((other) => other !== id) : [...memberIds, id],
     )
@@ -37,6 +41,7 @@ export function TripForm({
   async function save(event: FormEvent) {
     event.preventDefault()
     if (!name.trim()) return setError('Vul een naam in.')
+    if (memberIds.length === 0) return setError('Kies wie er meedoen.')
 
     setSaving(true)
     try {
@@ -68,7 +73,7 @@ export function TripForm({
       </label>
       <fieldset>
         <legend>Wie doen er mee?</legend>
-        {trip?.locked && <p>De lijst is op slot. Haal hem van het slot om iemand toe te voegen.</p>}
+        {trip?.locked && <p>De lijst is gesloten. Open hem eerst om iemand toe te voegen.</p>}
         {people.map((person) => {
           const isCurrentPerson = person.id === currentPersonId
           const hasExpenses = peopleWithExpenses?.has(person.id) ?? false
@@ -78,12 +83,15 @@ export function TripForm({
               <input
                 type="checkbox"
                 checked={memberIds.includes(person.id)}
-                disabled={isCurrentPerson || hasExpenses || (trip?.locked && isNew)}
+                disabled={
+                  (isCurrentPerson && !canLeaveOutSelf) || hasExpenses || (trip?.locked && isNew)
+                }
                 onChange={() => toggleMember(person.id)}
               />
               <span>
                 {person.name}
                 {isCurrentPerson && ' (jij)'}
+                {isCurrentPerson && canLeaveOutSelf && <small> uitvinken kan (admin)</small>}
                 {hasExpenses && !isCurrentPerson && <small> staat in een uitgave</small>}
               </span>
             </label>
