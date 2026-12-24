@@ -17,22 +17,26 @@ export function TripsPage() {
       </div>
       {loaded.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
       {loaded.status === 'ready' && (
-        <CurrentAndArchivedTrips trips={loaded.data[0]} currentPersonId={loaded.data[1]} />
+        <TripsByStatus trips={loaded.data[0]} currentPersonId={loaded.data[1]} />
       )}
     </Page>
   )
 }
 
-interface CurrentAndArchivedTripsProps {
+interface TripsByStatusProps {
   trips: Trip[]
   currentPersonId: string
 }
 
-function CurrentAndArchivedTrips({ trips, currentPersonId }: CurrentAndArchivedTripsProps) {
-  const mine = trips.filter((trip) => isMember(trip, currentPersonId))
-  const current = mine.filter((trip) => !trip.settled)
-  const archived = mine.filter((trip) => trip.settled)
-  const joinable = trips.filter((trip) => !trip.settled && !mine.includes(trip))
+function TripsByStatus({ trips, currentPersonId }: TripsByStatusProps) {
+  const isMine = (trip: Trip) => isMember(trip, currentPersonId)
+  const open = trips.filter((trip) => !trip.deleted && !trip.settled)
+  const current = open.filter(isMine)
+  const joinable = open.filter((trip) => !isMine(trip))
+  // Someone who may delete a list can also find it here without being on it.
+  const closed = trips.filter((trip) => isMine(trip) || trip.canDelete)
+  const settled = closed.filter((trip) => !trip.deleted && trip.settled)
+  const deleted = closed.filter((trip) => trip.deleted)
 
   return (
     <>
@@ -44,8 +48,12 @@ function CurrentAndArchivedTrips({ trips, currentPersonId }: CurrentAndArchivedT
         </>
       )}
       <details className="archive">
-        <summary>Archief ({archived.length})</summary>
-        <TripList trips={archived} emptyText="Verrekende lijsten komen hier te staan." />
+        <summary>Verrekend ({settled.length})</summary>
+        <TripList trips={settled} emptyText="Verrekende lijsten komen hier te staan." />
+      </details>
+      <details className="archive">
+        <summary>Prullenbak ({deleted.length})</summary>
+        <TripList trips={deleted} emptyText="Verwijderde lijsten komen hier te staan." />
       </details>
     </>
   )

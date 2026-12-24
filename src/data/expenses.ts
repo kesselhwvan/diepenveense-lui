@@ -11,6 +11,8 @@ interface TripRow {
   id: string
   name: string
   settled: boolean
+  deleted: boolean
+  can_delete: boolean
   trip_members: { profiles: ProfileRow }[]
 }
 
@@ -24,7 +26,8 @@ interface ExpenseRow {
   expense_shares: { user_id: string; times: number; cents: number }[]
 }
 
-const tripColumns = 'id, name, settled, trip_members (profiles (id, display_name))'
+const tripColumns =
+  'id, name, settled, deleted, can_delete, trip_members (profiles (id, display_name))'
 const expenseColumns =
   'id, trip_id, payer_id, cents, description, expense_date, expense_shares (user_id, times, cents)'
 
@@ -100,6 +103,15 @@ export async function reopenTrip(tripId: string): Promise<void> {
   await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
 }
 
+/** Moves the list to the trash. Its people and expenses are kept. */
+export async function deleteTrip(tripId: string): Promise<void> {
+  await supabase.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }).throwOnError()
+}
+
+export async function restoreTrip(tripId: string): Promise<void> {
+  await supabase.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }).throwOnError()
+}
+
 /** Newest first. Empty if the current person is not on the list. */
 export async function listExpenses(tripId: string): Promise<Expense[]> {
   const { data } = await supabase
@@ -152,6 +164,8 @@ function toTrip(row: TripRow): Trip {
     id: row.id,
     name: row.name,
     settled: row.settled,
+    deleted: row.deleted,
+    canDelete: row.can_delete,
     members: row.trip_members.map((member) => toPerson(member.profiles)).sort(byName),
   }
 }

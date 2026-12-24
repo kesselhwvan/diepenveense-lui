@@ -10,12 +10,12 @@ body {
   font-size: var(--font-size-normal);
 }
 
-/* A red and yellow stripe along the top of every page. */
+/* A red and a yellow stripe of equal height along the top of every page. */
 body::before {
   content: '';
   display: block;
-  height: 0.5rem;
-  border-bottom: 0.1875rem solid var(--color-highlight);
+  height: 0.375rem;
+  border-bottom: 0.375rem solid var(--color-highlight);
   background: var(--color-accent);
 }
 
@@ -251,7 +251,8 @@ button.text-link {
   color: var(--color-negative);
 }
 
-.list + .button {
+.list + .button,
+.page > .button + .button {
   margin-top: var(--space-large);
 }
 
