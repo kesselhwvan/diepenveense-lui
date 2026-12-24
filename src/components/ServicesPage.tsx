@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
 import { logOut } from '../data/auth'
 import { services } from '../services'
-import { LogoPage } from './LogoPage'
+import { Page } from './Page'
 
 export function ServicesPage() {
   return (
-    <LogoPage
+    <Page
       title="Start"
       hideTitle
       action={
@@ -22,6 +22,6 @@ export function ServicesPage() {
           </Link>
         ))}
       </nav>
-    </LogoPage>
+    </Page>
   )
 }

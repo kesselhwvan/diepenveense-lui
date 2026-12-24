@@ -81,8 +81,7 @@ h2 {
   margin: auto auto 0;
 }
 
-.logo-page .form,
-.logo-page .services {
+.logo-page .form {
   margin-bottom: var(--space-large);
 }
 
