@@ -14,3 +14,14 @@ export function today(): string {
 export function formatDay(day: string, options: Intl.DateTimeFormatOptions): string {
   return new Date(`${day}T00:00`).toLocaleDateString('nl-NL', options)
 }
+
+/** Short enough for a row, such as "za 9 jan", with the year if it is not this one. */
+export function formatShortDay(day: string): string {
+  const isThisYear = day.slice(0, 4) === today().slice(0, 4)
+  return formatDay(day, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: isThisYear ? undefined : 'numeric',
+  })
+}

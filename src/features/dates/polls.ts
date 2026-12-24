@@ -1,3 +1,4 @@
+import type { Person } from '../groups/types'
 import type { Poll, PollDate } from './types'
 
 export function countYes(date: PollDate): number {
@@ -13,6 +14,20 @@ export function bestDays(dates: PollDate[]): string[] {
 /** Whether every date in the poll is before today. Unknown, so false, without dates. */
 export function isPast(poll: Poll, today: string): boolean {
   return poll.dates.length > 0 && poll.dates.every((date) => date.day < today)
+}
+
+/** Who has answered every date, and who has not, with how many dates they did answer. */
+export function progress(poll: Poll): { done: Person[]; waiting: { person: Person; answered: number }[] } {
+  const people = poll.members.map((person) => ({
+    person,
+    answered: poll.dates.filter((date) =>
+      date.answers.some((answer) => answer.personId === person.id),
+    ).length,
+  }))
+  return {
+    done: people.filter(({ answered }) => answered === poll.dates.length).map(({ person }) => person),
+    waiting: people.filter(({ answered }) => answered < poll.dates.length),
+  }
 }
 
 /** The poll with one answer added or changed. */

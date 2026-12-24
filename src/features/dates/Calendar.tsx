@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { formatDay, toDay, today } from '../../components/days'
 import { daysInMonth } from './month'
 
@@ -10,15 +10,30 @@ interface CalendarProps {
 }
 
 const weekdays = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
+const yearsPerPage = 12
 
-/** A month in which the user taps one or more days. Past days cannot be chosen. */
+/**
+ * A month in which the user taps one or more days. Tapping the title zooms out
+ * to the months of the year and then to the years. The past cannot be chosen.
+ */
 export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
   const now = new Date()
-  // Counts on past December, which Date understands.
-  const [monthsAhead, setMonthsAhead] = useState(0)
-  const first = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1)
-  const year = first.getFullYear()
-  const month = first.getMonth()
+  const thisYear = now.getFullYear()
+  const thisMonth = now.getMonth()
+  const [view, setView] = useState<'days' | 'months' | 'years'>('days')
+  const [{ year, month }, setShown] = useState({ year: thisYear, month: thisMonth })
+
+  /** Months past December and before January count on into the other year. */
+  function show(newYear: number, newMonth: number) {
+    const first = new Date(newYear, newMonth, 1)
+    // The first year begins at the current month.
+    const isPast = first < new Date(thisYear, thisMonth, 1)
+    setShown(
+      isPast
+        ? { year: thisYear, month: thisMonth }
+        : { year: first.getFullYear(), month: first.getMonth() },
+    )
+  }
 
   function toggle(day: string) {
     onChange(
@@ -26,28 +41,75 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
     )
   }
 
+  if (view === 'years') {
+    // The current year is always at the top left of the first page.
+    const firstYear = year - ((year - thisYear) % yearsPerPage)
+    return (
+      <div className="calendar">
+        <Header
+          title={`${firstYear} – ${firstYear + yearsPerPage - 1}`}
+          unit="jaren"
+          canGoBack={firstYear > thisYear}
+          onMove={(step) => show(firstYear + step * yearsPerPage, month)}
+        />
+        <Choices>
+          {Array.from({ length: yearsPerPage }, (_, index) => firstYear + index).map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              aria-pressed={choice === year}
+              onClick={() => {
+                show(choice, month)
+                setView('months')
+              }}
+            >
+              {choice}
+            </button>
+          ))}
+        </Choices>
+      </div>
+    )
+  }
+
+  if (view === 'months') {
+    return (
+      <div className="calendar">
+        <Header
+          title={String(year)}
+          unit="jaar"
+          canGoBack={year > thisYear}
+          onMove={(step) => show(year + step, month)}
+          onZoomOut={() => setView('years')}
+        />
+        <Choices>
+          {Array.from({ length: 12 }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-pressed={index === month}
+              disabled={year === thisYear && index < thisMonth}
+              onClick={() => {
+                show(year, index)
+                setView('days')
+              }}
+            >
+              {formatDay(toDay(year, index, 1), { month: 'long' })}
+            </button>
+          ))}
+        </Choices>
+      </div>
+    )
+  }
+
   return (
     <div className="calendar">
-      <div className="calendar-header">
-        <button
-          type="button"
-          aria-label="Vorige maand"
-          disabled={monthsAhead === 0}
-          onClick={() => setMonthsAhead(monthsAhead - 1)}
-        >
-          ‹
-        </button>
-        <strong aria-live="polite">
-          {formatDay(toDay(year, month, 1), { month: 'long', year: 'numeric' })}
-        </strong>
-        <button
-          type="button"
-          aria-label="Volgende maand"
-          onClick={() => setMonthsAhead(monthsAhead + 1)}
-        >
-          ›
-        </button>
-      </div>
+      <Header
+        title={formatDay(toDay(year, month, 1), { month: 'long', year: 'numeric' })}
+        unit="maand"
+        canGoBack={year > thisYear || month > thisMonth}
+        onMove={(step) => show(year, month + step)}
+        onZoomOut={() => setView('months')}
+      />
       <div className="calendar-grid">
         {weekdays.map((weekday) => (
           <small key={weekday}>{weekday}</small>
@@ -72,4 +134,46 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
       </div>
     </div>
   )
+}
+
+interface HeaderProps {
+  title: string
+  /** What the arrows move by, such as "maand". */
+  unit: 'maand' | 'jaar' | 'jaren'
+  canGoBack: boolean
+  onMove: (step: 1 | -1) => void
+  onZoomOut?: () => void
+}
+
+function Header({ title, unit, canGoBack, onMove, onZoomOut }: HeaderProps) {
+  return (
+    <div className="calendar-header">
+      <button
+        type="button"
+        aria-label={unit === 'jaar' ? 'Vorig jaar' : `Vorige ${unit}`}
+        disabled={!canGoBack}
+        onClick={() => onMove(-1)}
+      >
+        ‹
+      </button>
+      {onZoomOut ? (
+        <button className="calendar-title" type="button" onClick={onZoomOut}>
+          {title}
+        </button>
+      ) : (
+        <strong>{title}</strong>
+      )}
+      <button
+        type="button"
+        aria-label={unit === 'jaar' ? 'Volgend jaar' : `Volgende ${unit}`}
+        onClick={() => onMove(1)}
+      >
+        ›
+      </button>
+    </div>
+  )
+}
+
+function Choices({ children }: { children: ReactNode }) {
+  return <div className="calendar-choices">{children}</div>
 }

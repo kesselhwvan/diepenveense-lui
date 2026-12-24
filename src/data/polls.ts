@@ -69,21 +69,12 @@ export function addPollDates(pollId: string, days: string[]): Promise<void> {
   return polls.change(() => call('add_poll_dates', { p_poll_id: pollId, p_days: days }))
 }
 
-/** Saves an answer. Only admins can do that for someone else. */
-export function answerPoll(
-  pollId: string,
-  day: string,
-  personId: string,
-  available: boolean,
-): Promise<void> {
-  const isOwn = personId === polls.read().data?.currentPersonId
-  const answer = { p_poll_id: pollId, p_day: day, p_available: available }
+/** Saves the current person's own answer. */
+export function answerPoll(pollId: string, day: string, available: boolean): Promise<void> {
   return polls.changeAtOnce(
-    () =>
-      isOwn
-        ? call('answer_poll', answer)
-        : call('answer_poll_for', { ...answer, p_user_id: personId }),
-    (data) => withPoll(data, pollId, (poll) => withAnswer(poll, day, personId, available)),
+    () => call('answer_poll', { p_poll_id: pollId, p_day: day, p_available: available }),
+    (data) =>
+      withPoll(data, pollId, (poll) => withAnswer(poll, day, data.currentPersonId, available)),
   )
 }
 
