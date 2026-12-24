@@ -11,7 +11,7 @@ interface LogoPageProps {
 export function LogoPage({ title, children }: LogoPageProps) {
   return (
     <div className="logo-page">
-      <Page title={title}>
+      <Page title={title} hideBar>
         {children}
         <img className="logo" src={`${import.meta.env.BASE_URL}logo.webp`} alt="Diepenveense Lui" />
       </Page>

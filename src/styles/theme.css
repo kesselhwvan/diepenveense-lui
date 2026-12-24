@@ -6,7 +6,7 @@
   --gae-zwart: #1d1d1b;
   --gae-wit: #ffffff;
 
-  /* Where each color is used. Red marks what you can tap, yellow is a detail. */
+  /* Where each color is used. Red marks what you can tap, yellow is for the bar and details. */
   --color-background: #faf9f7;
   --color-surface: var(--gae-wit);
   --color-text: var(--gae-zwart);
