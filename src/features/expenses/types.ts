@@ -18,6 +18,14 @@ export interface Trip {
   canManage: boolean
 }
 
+/** Of everyone together. Keep in step with `max_open_trips` in the database. */
+export const maxOpenTrips = 10
+
+/** Settled lists and lists in the trash do not count towards the limit. */
+export function isOpen(trip: Trip): boolean {
+  return !trip.settled && !trip.deleted
+}
+
 export interface ExpenseShare {
   personId: string
   /** How many times this person counts, such as 2 for two drinks. */

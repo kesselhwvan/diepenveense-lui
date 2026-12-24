@@ -12,7 +12,7 @@ import type { Poll } from './types'
 export function EditPollPage() {
   const { pollId = '' } = useParams()
   const loaded = useLoad(() => Promise.all([getPoll(pollId), isCurrentUserAdmin()]), pollId)
-  const title = 'Datumprikker bewerken'
+  const title = 'Datumprikker bewerken (admin)'
   const back = `/dates/${pollId}`
 
   if (loaded.status === 'loading') return <Page title={title} back={back} loading />

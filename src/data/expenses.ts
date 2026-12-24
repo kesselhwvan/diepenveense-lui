@@ -68,6 +68,11 @@ export async function getTrip(tripId: string): Promise<Trip | undefined> {
   return data.map(toTrip)[0]
 }
 
+/** Whether a change failed because there are already too many open lists. */
+export function isTooManyTrips(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'DL001'
+}
+
 /** Returns the new list's id. The current person is always on it. */
 export async function addTrip(name: string, memberIds: string[]): Promise<string> {
   const { data } = await supabase

@@ -7,7 +7,7 @@ import { getCurrentPersonId, listTrips } from '../../data/expenses'
 import { EmptyTrashButton } from './EmptyTrashButton'
 import { LockIcon } from './LockIcon'
 import { participants } from './personName'
-import { isMember, type Trip } from './types'
+import { isMember, isOpen, maxOpenTrips, type Trip } from './types'
 
 export function TripsPage() {
   const [timesEmptied, setTimesEmptied] = useState(0)
@@ -16,12 +16,21 @@ export function TripsPage() {
     `trips/${timesEmptied}`,
   )
 
+  const isFull =
+    loaded.status === 'ready' && loaded.data[0].filter(isOpen).length >= maxOpenTrips
+
   return (
     <Page title="Wie betaalt wat" hideTitle back="/" loading={loaded.status === 'loading'}>
       <div className="heading-row">
         <h2>Lijsten</h2>
-        <NewButton to="/expenses/new" label="Nieuwe lijst" />
+        {!isFull && <NewButton to="/expenses/new" label="Nieuwe lijst" />}
       </div>
+      {isFull && (
+        <p>
+          Er zijn al {maxOpenTrips} open lijsten, het maximum voor de hele groep. Verreken er een om
+          een nieuwe te kunnen maken.
+        </p>
+      )}
       {loaded.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
       {loaded.status === 'ready' && (
         <TripsByStatus
@@ -42,7 +51,7 @@ interface TripsByStatusProps {
 
 function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatusProps) {
   const isMine = (trip: Trip) => isMember(trip, currentPersonId)
-  const open = trips.filter((trip) => !trip.deleted && !trip.settled)
+  const open = trips.filter(isOpen)
   const current = open.filter(isMine)
   const joinable = open.filter((trip) => !isMine(trip))
   // An admin can also find it here without being on it.
@@ -53,7 +62,7 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
 
   return (
     <>
-      <TripList trips={current} emptyText="Nog geen lijsten. Maak er een met de plusknop." />
+      <TripList trips={current} emptyText="Je staat nog op geen enkele open lijst." />
       {joinable.length > 0 && (
         <>
           <h2>Lijsten waar je niet op staat</h2>
@@ -81,7 +90,7 @@ function TripList({ trips, emptyText }: { trips: Trip[]; emptyText?: string }) {
         to: `/expenses/${trip.id}`,
         title: trip.name,
         subtitle: participants(trip),
-        icon: !trip.settled && !trip.deleted && <LockIcon locked={trip.locked} />,
+        icon: isOpen(trip) && <LockIcon locked={trip.locked} />,
       }))}
     />
   )

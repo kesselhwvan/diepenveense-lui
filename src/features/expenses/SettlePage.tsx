@@ -3,10 +3,10 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useLoad } from '../../components/useLoad'
-import { getCurrentPersonId, getTrip, listExpenses, reopenTrip } from '../../data/expenses'
+import { getCurrentPersonId, getTrip, isTooManyTrips, listExpenses, reopenTrip } from '../../data/expenses'
 import { calculateBalances, settle } from './balances'
 import { PaymentList } from './PaymentList'
-import { canOpen } from './types'
+import { canOpen, maxOpenTrips } from './types'
 
 export function SettlePage() {
   const { tripId = '' } = useParams()
@@ -39,8 +39,12 @@ export function SettlePage() {
     try {
       await reopenTrip(tripId)
       goBack()
-    } catch {
-      setError('De lijst kon niet worden heropend. Probeer het opnieuw.')
+    } catch (failure) {
+      setError(
+        isTooManyTrips(failure)
+          ? `Er zijn al ${maxOpenTrips} open lijsten. Verreken er eerst een.`
+          : 'De lijst kon niet worden heropend. Probeer het opnieuw.',
+      )
     }
   }
 

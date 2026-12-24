@@ -125,6 +125,9 @@ export function TripPage() {
       }
     >
       <p className="participants">{participants(trip)}</p>
+      {!isMember(trip, currentPersonId) && (
+        <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
+      )}
       {!trip.settled && <LockTrip trip={trip} onChanged={() => setChanges(changes + 1)} />}
       {trip.settled ? (
         <Link className="button" to={settlePath}>

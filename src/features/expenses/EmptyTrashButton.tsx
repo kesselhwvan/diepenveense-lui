@@ -25,7 +25,7 @@ export function EmptyTrashButton({ trips, onEmptied }: EmptyTrashButtonProps) {
   return (
     <>
       <button className="button danger" type="button" onClick={empty}>
-        Prullenbak leegmaken
+        Prullenbak leegmaken (admin)
       </button>
       {error && (
         <p className="error" role="alert">
