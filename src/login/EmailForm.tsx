@@ -33,14 +33,14 @@ export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
+      <button className="button" type="submit" disabled={sending}>
+        Stuur code
+      </button>
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <button className="button" type="submit" disabled={sending}>
-        Stuur code
-      </button>
     </form>
   )
 }

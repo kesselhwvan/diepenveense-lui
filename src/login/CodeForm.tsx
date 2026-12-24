@@ -3,6 +3,7 @@ import { requestCode, verifyCode } from '../data/auth'
 
 // Supabase sends at most one code a minute to the same person.
 const waitBeforeNewCode = 60 * 1000
+const firstNotice = 'Als het e-mailadres bekend is, krijg je een e-mail met een code.'
 
 interface CodeFormProps {
   email: string
@@ -14,13 +15,12 @@ interface CodeFormProps {
 export function CodeForm({ email, onLoggedIn, onNewCode, onStartOver }: CodeFormProps) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(firstNotice)
   const [busy, setBusy] = useState(false)
   const [sentAt, setSentAt] = useState(Date.now)
 
   async function check(event: FormEvent) {
     event.preventDefault()
-    setNotice('')
     if (code.length !== 6) return setError('Vul de zes cijfers uit de e-mail in.')
 
     setBusy(true)
@@ -35,9 +35,8 @@ export function CodeForm({ email, onLoggedIn, onNewCode, onStartOver }: CodeForm
 
   async function sendNewCode() {
     setError('')
-    setNotice('')
     if (Date.now() < sentAt + waitBeforeNewCode) {
-      return setError('Wacht een minuut voordat je een nieuwe code laat versturen.')
+      return setError('Wacht een minuut voordat je een nieuwe code vraagt.')
     }
 
     setBusy(true)
@@ -55,17 +54,6 @@ export function CodeForm({ email, onLoggedIn, onNewCode, onStartOver }: CodeForm
 
   return (
     <form className="form" onSubmit={check} noValidate>
-      <p>
-        Als het e-mailadres bekend is, krijg je een e-mail met een code.{' '}
-        <button className="inline-link" type="button" onClick={sendNewCode} disabled={busy}>
-          Nieuwe code versturen
-        </button>{' '}
-        of{' '}
-        <button className="inline-link" type="button" onClick={onStartOver}>
-          ander e-mailadres
-        </button>
-        .
-      </p>
       <label>
         Code
         <input
@@ -77,15 +65,28 @@ export function CodeForm({ email, onLoggedIn, onNewCode, onStartOver }: CodeForm
           onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
         />
       </label>
-      {notice && <p role="status">{notice}</p>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
       <button className="button" type="submit" disabled={busy}>
         Inloggen
       </button>
+      <p>
+        {error ? (
+          <span key="error" className="error" role="alert">
+            {error}
+          </span>
+        ) : (
+          <span key="notice" role="status">
+            {notice}
+          </span>
+        )}{' '}
+        <button className="inline-link" type="button" onClick={sendNewCode} disabled={busy}>
+          Nieuwe code
+        </button>{' '}
+        of{' '}
+        <button className="inline-link" type="button" onClick={onStartOver}>
+          e-mail
+        </button>
+        .
+      </p>
     </form>
   )
 }

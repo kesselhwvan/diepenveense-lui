@@ -60,7 +60,7 @@ h2 {
   white-space: nowrap;
 }
 
-/* Fills the screen, so the credit is at the very bottom. */
+/* Fills the screen, so the logo and its credit are always at the bottom. */
 .login {
   display: flex;
   flex-direction: column;
@@ -68,7 +68,9 @@ h2 {
 }
 
 .login .page {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   width: 100%;
 }
 
@@ -76,7 +78,11 @@ h2 {
   display: block;
   width: min(100%, 20rem, 40svh);
   height: auto;
-  margin: var(--space-large) auto 0;
+  margin: auto auto 0;
+}
+
+.login .form {
+  margin-bottom: var(--space-large);
 }
 
 .logo-credit {
