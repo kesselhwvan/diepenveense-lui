@@ -155,7 +155,7 @@ export function TripPage() {
       )}
       <h2>Uitgaven</h2>
       <ExpenseList expenses={expenses} members={trip.members} editable={!trip.settled} />
-      <h2>Saldo</h2>
+      <h2>Balans</h2>
       <BalanceList balances={balances} members={trip.members} />
       {!trip.settled && expenses.length > 0 && (
         <button className="button secondary" type="button" onClick={close}>
