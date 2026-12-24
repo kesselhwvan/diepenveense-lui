@@ -29,7 +29,7 @@ export function SettlePage() {
   }
 
   const [trip, expenses, currentPersonId] = loaded.data
-  if (!trip?.settled || !isMember(trip, currentPersonId)) {
+  if (!trip?.settled || trip.deleted || !isMember(trip, currentPersonId)) {
     return <Navigate to={back} replace />
   }
 

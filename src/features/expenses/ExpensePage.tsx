@@ -36,7 +36,7 @@ export function ExpensePage() {
   const [trip, expenses, currentPersonId] = loaded.data
   const expense = expenses.find((other) => other.id === expenseId)
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (!isMember(trip, currentPersonId)) return <Navigate to={back} replace />
+  if (trip.deleted || !isMember(trip, currentPersonId)) return <Navigate to={back} replace />
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
 
   return (

@@ -10,6 +10,10 @@ export interface Trip {
   members: Person[]
   /** Settled lists show who pays whom and cannot be changed until reopened. */
   settled: boolean
+  /** In the trash ("prullenbak"). Cannot be changed until it is put back. */
+  deleted: boolean
+  /** Whether the current person may move this list to the trash and put it back. */
+  canDelete: boolean
 }
 
 export interface ExpenseShare {

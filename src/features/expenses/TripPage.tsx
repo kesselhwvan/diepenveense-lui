@@ -11,8 +11,10 @@ import {
 } from '../../data/expenses'
 import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
+import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
 import { participants } from './personName'
+import { RestoreTripButton } from './RestoreTripButton'
 import { isMember } from './types'
 
 export function TripPage() {
@@ -47,6 +49,22 @@ export function TripPage() {
     }
   }
 
+  if (trip.deleted) {
+    return (
+      <Page title={trip.name} back={back}>
+        <p className="participants">{participants(trip)}</p>
+        <p>Deze lijst staat in de prullenbak.</p>
+        {trip.canDelete && <RestoreTripButton tripId={trip.id} />}
+        {isMember(trip, currentPersonId) && (
+          <>
+            <h2>Uitgaven</h2>
+            <ExpenseList expenses={expenses} members={trip.members} editable={false} />
+          </>
+        )}
+      </Page>
+    )
+  }
+
   if (!isMember(trip, currentPersonId)) {
     return (
       <Page title={trip.name} back={back}>
@@ -61,6 +79,7 @@ export function TripPage() {
             </button>
           </>
         )}
+        {trip.canDelete && <DeleteTripButton tripId={trip.id} />}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -114,6 +133,7 @@ export function TripPage() {
           Verrekenen
         </button>
       )}
+      {trip.canDelete && <DeleteTripButton tripId={trip.id} />}
       {error && (
         <p className="error" role="alert">
           {error}

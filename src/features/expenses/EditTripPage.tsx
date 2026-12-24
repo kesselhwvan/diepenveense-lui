@@ -35,7 +35,7 @@ export function EditTripPage() {
 
   const [trip, expenses, people, currentPersonId] = loaded.data
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (!isMember(trip, currentPersonId)) return <Navigate to={back} replace />
+  if (trip.deleted || !isMember(trip, currentPersonId)) return <Navigate to={back} replace />
 
   return (
     <Page title={title} back={back}>
