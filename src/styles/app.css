@@ -11,7 +11,7 @@ body {
 }
 
 h1 {
-  margin: 0 0 var(--space-medium);
+  margin: 0 0 var(--space-small);
   font-size: var(--font-size-page-title);
   overflow-wrap: anywhere;
 }
@@ -28,7 +28,50 @@ h2 {
     calc(var(--space-large) + env(safe-area-inset-bottom));
 }
 
-.back-link,
+.top-bar {
+  display: flex;
+  align-items: center;
+}
+
+.top-bar-action {
+  margin-left: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.services {
+  display: grid;
+  gap: var(--space-medium);
+  margin-top: var(--space-small);
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.5rem;
+  padding: var(--space-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font-size: var(--font-size-page-title);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.participants {
+  margin: 0 0 var(--space-medium);
+  color: var(--color-muted);
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -65,8 +108,16 @@ button.text-link {
   border-radius: 50%;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-size: var(--font-size-large);
   text-decoration: none;
+}
+
+.round-button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .list {

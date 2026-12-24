@@ -28,10 +28,7 @@ export function CodeForm({ email, onLoggedIn, onStartOver }: CodeFormProps) {
 
   return (
     <form className="form" onSubmit={check} noValidate>
-      <p>
-        Als {email} bekend is, krijg je een e-mail met een code. De code is 10 minuten geldig. Geen
-        e-mail? Kijk bij je spam, of wacht een minuut en vraag een nieuwe code aan.
-      </p>
+      <p>Als het e-mailadres bekend is, krijg je een e-mail met een code.</p>
       <label>
         Code
         <input

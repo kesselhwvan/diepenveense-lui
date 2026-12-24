@@ -22,7 +22,7 @@ export function ExpensePage() {
     `${tripId}/${expenseId}`,
   )
   const title = expenseId ? 'Uitgave bewerken' : 'Uitgave toevoegen'
-  const back = { to: `/expenses/${tripId}`, label: 'Lijst' }
+  const back = `/expenses/${tripId}`
 
   if (loaded.status === 'loading') return <Page title={title} back={back} loading />
   if (loaded.status === 'error') {
@@ -36,11 +36,11 @@ export function ExpensePage() {
   const [trip, expenses, currentPersonId] = loaded.data
   const expense = expenses.find((other) => other.id === expenseId)
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (!isMember(trip, currentPersonId)) return <Navigate to={back.to} replace />
+  if (!isMember(trip, currentPersonId)) return <Navigate to={back} replace />
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
 
   return (
-    <Page title={title} back={{ ...back, label: trip.name }}>
+    <Page title={title} back={back}>
       {trip.settled ? (
         <p>Deze lijst is verrekend. Heropen de lijst om iets te wijzigen.</p>
       ) : (

@@ -11,7 +11,7 @@ Private web app for a group of friends. Friends log in with a code sent by email
 
 ## Where things are
 
-- `src/services.ts`: the list on the Services ("Diensten") screen
+- `src/services.ts`: the services on the start screen
 - `src/features/expenses`: the cost splitting screens and calculations
 - `src/login`: the login screen
 - `src/data`: the data layer, the only code that talks to Supabase

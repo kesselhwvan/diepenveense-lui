@@ -22,7 +22,7 @@ export function EditTripPage() {
     tripId,
   )
   const title = 'Lijst bewerken'
-  const back = { to: `/expenses/${tripId}`, label: 'Lijst' }
+  const back = `/expenses/${tripId}`
 
   if (loaded.status === 'loading') return <Page title={title} back={back} loading />
   if (loaded.status === 'error') {
@@ -35,10 +35,10 @@ export function EditTripPage() {
 
   const [trip, expenses, people, currentPersonId] = loaded.data
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (!isMember(trip, currentPersonId)) return <Navigate to={back.to} replace />
+  if (!isMember(trip, currentPersonId)) return <Navigate to={back} replace />
 
   return (
-    <Page title={title} back={{ ...back, label: trip.name }}>
+    <Page title={title} back={back}>
       {trip.settled ? (
         <p>Deze lijst is verrekend. Heropen de lijst om iets te wijzigen.</p>
       ) : (

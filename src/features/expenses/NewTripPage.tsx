@@ -11,7 +11,7 @@ export function NewTripPage() {
   return (
     <Page
       title="Nieuwe lijst"
-      back={{ to: '/expenses', label: 'Wie betaalt wat' }}
+      back="/expenses"
       loading={loaded.status === 'loading'}
     >
       {loaded.status === 'error' && <p>Je vrienden konden niet worden geladen.</p>}

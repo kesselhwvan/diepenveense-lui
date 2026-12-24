@@ -12,6 +12,7 @@ import {
 import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
 import { ExpenseList } from './ExpenseList'
+import { participants } from './personName'
 import { isMember } from './types'
 
 export function TripPage() {
@@ -23,7 +24,7 @@ export function TripPage() {
     () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
     `${tripId}/${joined}`,
   )
-  const back = { to: '/expenses', label: 'Wie betaalt wat' }
+  const back = '/expenses'
 
   if (loaded.status === 'loading') return <Page title="Lijst" back={back} loading />
   if (loaded.status === 'error') {
@@ -37,8 +38,6 @@ export function TripPage() {
   const [trip, expenses, currentPersonId] = loaded.data
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
 
-  const memberNames = trip.members.map((member) => member.name).join(', ')
-
   async function join() {
     try {
       await joinTrip(tripId)
@@ -51,7 +50,7 @@ export function TripPage() {
   if (!isMember(trip, currentPersonId)) {
     return (
       <Page title={trip.name} back={back}>
-        <p>{memberNames}</p>
+        <p className="participants">{participants(trip)}</p>
         {trip.settled ? (
           <p>Deze lijst is verrekend. Je deed niet mee.</p>
         ) : (
@@ -75,6 +74,7 @@ export function TripPage() {
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
 
   async function settle() {
+    if (!window.confirm('Deze lijst verrekenen?')) return
     try {
       await settleTrip(tripId)
       navigate(settlePath)
@@ -84,15 +84,18 @@ export function TripPage() {
   }
 
   return (
-    <Page title={trip.name} back={back}>
-      <div className="heading-row">
-        <span>{memberNames}</span>
-        {!trip.settled && (
+    <Page
+      title={trip.name}
+      back={back}
+      action={
+        !trip.settled && (
           <Link className="text-link" to={`/expenses/${trip.id}/edit`}>
-            Bewerken
+            Lijst bewerken
           </Link>
-        )}
-      </div>
+        )
+      }
+    >
+      <p className="participants">{participants(trip)}</p>
       {trip.settled ? (
         <Link className="button" to={settlePath}>
           Verrekend: bekijk wie wie betaalt

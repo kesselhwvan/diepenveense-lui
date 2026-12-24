@@ -17,7 +17,7 @@ export function SettlePage() {
     tripId,
   )
   const title = 'Wie betaalt wie'
-  const back = { to: `/expenses/${tripId}`, label: 'Lijst' }
+  const back = `/expenses/${tripId}`
 
   if (loaded.status === 'loading') return <Page title={title} back={back} loading />
   if (loaded.status === 'error') {
@@ -30,7 +30,7 @@ export function SettlePage() {
 
   const [trip, expenses, currentPersonId] = loaded.data
   if (!trip?.settled || !isMember(trip, currentPersonId)) {
-    return <Navigate to={back.to} replace />
+    return <Navigate to={back} replace />
   }
 
   const balances = calculateBalances(trip.members.map((member) => member.id), expenses)
@@ -45,7 +45,7 @@ export function SettlePage() {
   }
 
   return (
-    <Page title={title} back={{ ...back, label: trip.name }}>
+    <Page title={title} back={back}>
       <PaymentList payments={settle(balances)} members={trip.members} />
       <p>Deze lijst is verrekend. Klopt er iets niet? Heropen de lijst om uitgaven te wijzigen.</p>
       <button className="button secondary" type="button" onClick={reopen}>
