@@ -38,6 +38,28 @@ export function TripForm({
     )
   }
 
+  /** Some people must stay on the list, and nobody can be added to a closed one. */
+  function isFixed(id: string): boolean {
+    const isNew = !trip?.members.some((member) => member.id === id)
+    return (
+      (id === currentPersonId && !trip && !isAdmin) ||
+      (peopleWithExpenses?.has(id) ?? false) ||
+      (trip !== undefined && trip.locked && isNew)
+    )
+  }
+
+  const everyone = people.every((person) => memberIds.includes(person.id))
+
+  /** Ticks everyone, or everyone but you off again. */
+  function toggleEveryone() {
+    setError('')
+    setMemberIds(
+      people
+        .map((person) => person.id)
+        .filter((id) => !everyone || id === currentPersonId || isFixed(id)),
+    )
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault()
     if (!name.trim()) return setError('Vul een naam in.')
@@ -74,18 +96,21 @@ export function TripForm({
       <fieldset>
         <legend>Wie doen er mee?</legend>
         {trip?.locked && <p>De lijst is gesloten. Open hem eerst om iemand toe te voegen.</p>}
+        {!trip?.locked && (
+          <label className="checkbox everyone">
+            <input type="checkbox" checked={everyone} onChange={toggleEveryone} />
+            <strong>Iedereen</strong>
+          </label>
+        )}
         {people.map((person) => {
           const isCurrentPerson = person.id === currentPersonId
           const hasExpenses = peopleWithExpenses?.has(person.id) ?? false
-          const isNew = !trip?.members.some((member) => member.id === person.id)
           return (
             <label key={person.id} className="checkbox">
               <input
                 type="checkbox"
                 checked={memberIds.includes(person.id)}
-                disabled={
-                  (isCurrentPerson && !trip && !isAdmin) || hasExpenses || (trip?.locked && isNew)
-                }
+                disabled={isFixed(person.id)}
                 onChange={() => toggleMember(person.id)}
               />
               <span>

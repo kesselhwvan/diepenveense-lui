@@ -7,7 +7,12 @@ export function ServicesPage() {
     <Page title="Start" hideTitle>
       <nav className="services">
         {services.map((service) => (
-          <Link key={service.path} className="service" to={`/${service.path}`}>
+          <Link
+            key={service.path}
+            className="service"
+            to={`/${service.path}`}
+            data-press-now
+          >
             {service.name}
             <span aria-hidden="true">›</span>
           </Link>

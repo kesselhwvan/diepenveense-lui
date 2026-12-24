@@ -12,6 +12,7 @@
   --color-text: var(--gae-zwart);
   --color-muted: #66645f;
   --color-border: #dfdcd6;
+  --color-pressed-row: #e4e1da;
   --color-accent: var(--gae-rood);
   --color-on-accent: var(--gae-wit);
   --color-highlight: var(--gae-geel);
