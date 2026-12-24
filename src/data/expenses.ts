@@ -112,6 +112,11 @@ export async function restoreTrip(tripId: string): Promise<void> {
   await supabase.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }).throwOnError()
 }
 
+/** Deletes lists that are in the trash for good, with their expenses. */
+export async function eraseTrips(tripIds: string[]): Promise<void> {
+  await supabase.rpc('erase_trips', { p_trip_ids: tripIds }).throwOnError()
+}
+
 /** Newest first. Empty if the current person is not on the list. */
 export async function listExpenses(tripId: string): Promise<Expense[]> {
   const { data } = await supabase
