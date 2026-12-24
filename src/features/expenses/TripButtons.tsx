@@ -22,7 +22,7 @@ export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
 
   return (
     <div className="square-buttons">
-      <Link to={`/expenses/${trip.id}/edit`} aria-label="Lijst bewerken" data-press-now>
+      <Link to={`/expenses/${trip.id}/edit`} aria-label="Lijst wijzigen" data-press-now>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
           <circle cx="12" cy="12" r="2" />
