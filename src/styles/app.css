@@ -227,7 +227,7 @@ h2 {
   min-height: 4.5rem;
   padding: var(--space-medium);
   border: 1px solid var(--color-border);
-  border-left: 0.375rem solid var(--color-highlight);
+  border-left: 0.375rem solid var(--color-accent);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: inherit;
