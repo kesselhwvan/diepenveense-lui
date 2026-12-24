@@ -1,4 +1,4 @@
-# Friends app
+# Diepenveense Lui
 
 Private web app for a group of friends. Friends log in with a code sent by email. The app splits the costs of a trip or dinner and helps to pick a date.
 
