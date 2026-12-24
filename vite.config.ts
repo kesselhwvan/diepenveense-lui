@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'logo.webp'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo.webp'],
       manifest: {
         name: 'Diepenveense Lui',
         short_name: 'Diepenveense Lui',
@@ -22,9 +22,10 @@ export default defineConfig({
         theme_color: '#ffd600',
         background_color: '#faf9f7',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'logo-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'logo-512.png', sizes: '512x512', type: 'image/png' },
+          // Android cuts this one into a circle or another shape, so the logo is smaller.
+          { src: 'logo-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
