@@ -23,7 +23,6 @@ interface ExpenseRow {
   trip_id: string
   payer_id: string
   created_by: string | null
-  can_edit: boolean
   cents: number
   description: string
   expense_date: string
@@ -33,7 +32,7 @@ interface ExpenseRow {
 const tripColumns =
   'id, name, settled, locked, deleted, can_delete, created_by, trip_members (profiles (id, display_name))'
 const expenseColumns =
-  'id, trip_id, payer_id, created_by, can_edit, cents, description, expense_date, expense_shares (user_id, times, cents)'
+  'id, trip_id, payer_id, created_by, cents, description, expense_date, expense_shares (user_id, times, cents)'
 
 export async function getCurrentPersonId(): Promise<string> {
   return getCurrentUserId()
@@ -198,7 +197,6 @@ function toExpense(row: ExpenseRow): Expense {
     tripId: row.trip_id,
     payerId: row.payer_id,
     enteredById: row.created_by,
-    canEdit: row.can_edit,
     cents: row.cents,
     description: row.description,
     date: row.expense_date,

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(36);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'anna@example.com'),
@@ -44,11 +44,19 @@ select ok((select can_edit(e) from expenses e), 'you can edit your own expense')
 select lives_ok('select pg_temp.save(pg_temp.expense(), 200)', 'you can change your own expense');
 
 select pg_temp.log_in('b');
-select ok(not (select can_edit(e) from expenses e), 'another member cannot edit it');
+select ok((select can_edit(e) from expenses e), 'another member can edit it too');
+select lives_ok('select pg_temp.save(pg_temp.expense(), 300)', 'another member can change it');
+select pg_temp.log_in('a');
+select set_config('test.other', pg_temp.save(null, 70)::text, true);
+select pg_temp.log_in('b');
+select lives_ok($$ select delete_expense(current_setting('test.other')::uuid) $$,
+  'another member can delete an expense');
+select pg_temp.log_in('c');
 select throws_ok('select pg_temp.save(pg_temp.expense(), 300)', '42501', null,
-  'another member cannot change it, not even the payer');
+  'someone who is not on the list cannot change it');
 select throws_ok('select delete_expense(pg_temp.expense())', '42501', null,
-  'another member cannot delete it');
+  'someone who is not on the list cannot delete it');
+select pg_temp.log_in('b');
 
 -- Locking.
 select lives_ok('select set_trip_locked(pg_temp.trip(), true)', 'any member can lock the list');

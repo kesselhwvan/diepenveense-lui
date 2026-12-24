@@ -11,7 +11,7 @@ import {
   updateExpense,
 } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
-import { canOpen } from './types'
+import { canOpen, isMember } from './types'
 
 /** Adds an expense, or edits one if the address contains an expense. */
 export function ExpensePage() {
@@ -38,10 +38,9 @@ export function ExpensePage() {
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
   if (trip.deleted || !canOpen(trip, currentPersonId)) return <Navigate to={back} replace />
   if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
-  if (expense && !expense.canEdit) return <Navigate to={back} replace />
 
-  // Only an admin gets this far with an expense that someone else entered.
-  const asAdmin = expense !== undefined && expense.enteredById !== currentPersonId
+  // Only an admin gets this far without being on the list.
+  const asAdmin = !isMember(trip, currentPersonId)
 
   return (
     <Page title={asAdmin ? `${title} (admin)` : title} back={back}>

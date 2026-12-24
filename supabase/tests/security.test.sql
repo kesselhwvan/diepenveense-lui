@@ -92,9 +92,9 @@ select throws_ok($$ select update_trip(pg_temp.trip(), 'Ardennen', '{}', array[p
   '23503', null, 'someone in an expense cannot be removed');
 select lives_ok($$ select update_trip(pg_temp.trip(), 'Ardennen', '{}', array[pg_temp.person('d')]) $$,
   'someone without expenses can be removed');
-select throws_ok($$ select save_expense(pg_temp.expense(), pg_temp.trip(), pg_temp.person('c'), 500, 'Taxi', '2026-01-02',
+select lives_ok($$ select save_expense(pg_temp.expense(), pg_temp.trip(), pg_temp.person('c'), 500, 'Taxi', '2026-01-02',
   '[{"user_id":"00000000-0000-0000-0000-00000000000c","times":1,"cents":500}]') $$,
-  '42501', null, 'a member cannot change an expense of someone else');
+  'a member can change an expense of someone else');
 
 -- A settled list is closed until it is reopened.
 select set_trip_settled(pg_temp.trip(), true);

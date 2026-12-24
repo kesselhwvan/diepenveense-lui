@@ -7,7 +7,7 @@ import type { Expense, ExpenseShare, Person } from './types'
 interface ExpenseListProps {
   expenses: Expense[]
   members: Person[]
-  /** Makes the expenses that the current person may edit open their edit page. */
+  /** Makes the expenses open their edit page. */
   editable: boolean
 }
 
@@ -17,7 +17,7 @@ export function ExpenseList({ expenses, members, editable }: ExpenseListProps) {
     <ul className="list">
       {expenses.map((expense) => (
         <li key={expense.id}>
-          {editable && expense.canEdit ? (
+          {editable ? (
             <Link className="list-row" to={`/expenses/${expense.tripId}/expense/${expense.id}`}>
               <ExpenseSummary expense={expense} members={members} />
               <span aria-hidden="true">›</span>
@@ -34,7 +34,7 @@ export function ExpenseList({ expenses, members, editable }: ExpenseListProps) {
 }
 
 function ExpenseSummary({ expense, members }: { expense: Expense; members: Person[] }) {
-  // Shown if it is not the payer, because only this person can edit the expense.
+  // Shown if it is not the payer, so people know whom to ask.
   const enteredBy = members.find(
     (member) => member.id === expense.enteredById && member.id !== expense.payerId,
   )
