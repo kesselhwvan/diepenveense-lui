@@ -60,6 +60,24 @@ h2 {
   white-space: nowrap;
 }
 
+.logo {
+  display: block;
+  width: 12rem;
+  height: auto;
+  margin: 0 auto var(--space-large);
+}
+
+.logo-credit {
+  margin: var(--space-large) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.logo-credit a {
+  color: inherit;
+}
+
 .services {
   display: grid;
   gap: var(--space-medium);
