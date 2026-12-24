@@ -8,7 +8,7 @@ const people = [
 
 function line(expenseId: string | null, personId: string | null, kind: string, value: unknown): LogLine {
   // Without a time zone, so it is the same everywhere.
-  return { expenseId, personId, kind, value, at: '2026-12-19T09:05:00' }
+  return { expenseId, personId, kind, value, at: '2026-12-19T09:05:07' }
 }
 
 it('writes the list first and then each expense', () => {
@@ -25,29 +25,29 @@ it('writes the list first and then each expense', () => {
   ]
   expect(formatLogbook('Ardennen', lines, people)).toBe(
     `LOGBOEK: Ardennen
-Verrekend op 19 dec 2026 09:05 door Anna
+Verrekend op 19 dec 2026 09:05:07 door Anna
 
 LIJST
-19 dec 2026 09:05  Anna  lijst gemaakt: Weekend
-19 dec 2026 09:05  Anna  deelnemers: Anna, Bram
-19 dec 2026 09:05  Anna  verrekend
+19 dec 2026 09:05:07  Anna  lijst gemaakt: Weekend
+19 dec 2026 09:05:07  Anna  deelnemers: Anna, Bram
+19 dec 2026 09:05:07  Anna  verrekend
 
 UITGAVE: Wijn
-19 dec 2026 09:05  Anna  toegevoegd: Bier
-19 dec 2026 09:05  Anna  bedrag: € 1.234,50
-19 dec 2026 09:05  Bram  verdeeld over: Anna, Bram 2×
-19 dec 2026 09:05  Bram  omschrijving: Wijn
+19 dec 2026 09:05:07  Anna  toegevoegd: Bier
+19 dec 2026 09:05:07  Anna  bedrag: € 1.234,50
+19 dec 2026 09:05:07  Bram  verdeeld over: Anna, Bram 2×
+19 dec 2026 09:05:07  Bram  omschrijving: Wijn
 
 UITGAVE: Taxi (verwijderd)
-19 dec 2026 09:05  Bram  toegevoegd: Taxi
-19 dec 2026 09:05  Bram  verwijderd
+19 dec 2026 09:05:07  Bram  toegevoegd: Taxi
+19 dec 2026 09:05:07  Bram  verwijderd
 `,
   )
 })
 
 it('says when the logbook of an older list began', () => {
   const text = formatLogbook('Oud', [line(null, null, 'start', 'Oud'), line('x', null, 'start', '')], people)
-  expect(text).toContain('Het logboek begon op 19 dec 2026 09:05.')
+  expect(text).toContain('Het logboek begon op 19 dec 2026 09:05:07.')
   expect(text).toContain('-  stond er al: Oud')
   expect(text).toContain('UITGAVE: (geen omschrijving)')
 })
