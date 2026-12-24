@@ -171,5 +171,6 @@ function draftFromExpense(expense: Expense): ExpenseDraft {
     times: inPercent ? {} : filledIn((times) => times),
     inPercent,
     percents: inPercent ? filledIn(percentToInput) : {},
+    percentsFrom: inPercent ? {} : undefined,
   }
 }

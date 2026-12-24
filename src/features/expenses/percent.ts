@@ -21,9 +21,23 @@ export function parsePercent(text: string): number | null {
   return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
 }
 
-/** Divides 100% equally. Leftover hundredths go one each to the first people. */
-export function equalPercents(count: number): number[] {
-  const each = Math.floor(wholePercent / count)
-  const leftover = wholePercent - each * count
-  return Array.from({ length: count }, (_, index) => each + (index < leftover ? 1 : 0))
+/**
+ * The percentages that belong to how many times each person counts, by person, as the user would
+ * type them. Once, twice and not at all becomes 33,33, 66,67 and nothing.
+ */
+export function percentsFromTimes(
+  personIds: string[],
+  times: Record<string, number>,
+): Record<string, string> {
+  const sharing = personIds.filter((id) => (times[id] ?? 0) > 0)
+  const total = sharing.reduce((sum, id) => sum + times[id]!, 0)
+  const exact = sharing.map((id) => (wholePercent * times[id]!) / total)
+  const percents = exact.map(Math.floor)
+  // What is left goes to those who lost most by rounding down, so it adds up exactly.
+  const left = wholePercent - percents.reduce((sum, percent) => sum + percent, 0)
+  const lost = (index: number) => exact[index]! - percents[index]!
+  const byLost = percents.map((_, index) => index).sort((a, b) => lost(b) - lost(a))
+  for (const index of byLost.slice(0, left)) percents[index]! += 1
+
+  return Object.fromEntries(sharing.map((id, index) => [id, percentToInput(percents[index]!)]))
 }
