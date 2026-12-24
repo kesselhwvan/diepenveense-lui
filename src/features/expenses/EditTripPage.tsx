@@ -21,7 +21,7 @@ export function EditTripPage() {
       Promise.all([getTrip(tripId), listExpenses(tripId), listPeople(), getCurrentPersonId()]),
     tripId,
   )
-  const title = 'Lijst bewerken'
+  const title = 'Lijst wijzigen'
   const back = `/expenses/${tripId}`
 
   if (loaded.status === 'loading') return <Page title={title} back={back} loading />

@@ -4,7 +4,7 @@ export interface ExpenseDraft {
   amount: string
   description: string
   payerId: string
-  /** How many times each person counts. People not listed count once. */
+  /** How many times each person counts. People not listed do not count. */
   times: Record<string, number>
 }
 

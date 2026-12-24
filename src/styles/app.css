@@ -455,6 +455,10 @@ button.text-link {
   accent-color: var(--color-accent);
 }
 
+.form fieldset > .button {
+  margin: var(--space-small) 0;
+}
+
 .stepper-row,
 .stepper {
   display: flex;

@@ -44,13 +44,20 @@ export function ExpenseForm({
   const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
   const people = trip.members.map((member) => ({
     personId: member.id,
-    times: draft.times[member.id] ?? 1,
+    times: draft.times[member.id] ?? 0,
   }))
+
+  function shareEqually() {
+    const times = Object.fromEntries(trip.members.map((member) => [member.id, 1]))
+    setDraft({ ...draft, times })
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
+    const description = draft.description.trim()
+    if (!description) return setError('Vul een omschrijving in.')
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
     setSaving(true)
@@ -59,7 +66,7 @@ export function ExpenseForm({
         tripId: trip.id,
         payerId,
         cents,
-        description: draft.description.trim(),
+        description,
         date: expense?.date ?? today(),
         shares: splitByTimes(cents, people),
       })
@@ -97,7 +104,7 @@ export function ExpenseForm({
         />
       </label>
       <label>
-        Omschrijving (optioneel)
+        Omschrijving
         <input
           value={draft.description}
           maxLength={200}
@@ -120,11 +127,14 @@ export function ExpenseForm({
       </label>
       <fieldset>
         <legend>Verdeeld over</legend>
+        <button className="button secondary" type="button" onClick={shareEqually}>
+          Iedereen 1 keer
+        </button>
         {trip.members.map((member) => (
           <TimesStepper
             key={member.id}
             name={member.name}
-            times={draft.times[member.id] ?? 1}
+            times={draft.times[member.id] ?? 0}
             onChange={(times) =>
               setDraft({ ...draft, times: { ...draft.times, [member.id]: times } })
             }
