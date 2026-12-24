@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
+import { isOffline, subscribeOffline } from '../data/store'
 import { AppBar } from './AppBar'
 
 interface PageProps {
@@ -28,6 +29,8 @@ export function Page({
   loading,
   children,
 }: PageProps) {
+  const offline = useSyncExternalStore(subscribeOffline, isOffline)
+
   return (
     <>
       {!hideBar && <AppBar back={back} />}
@@ -39,6 +42,11 @@ export function Page({
           </div>
           {subtitle && <p>{subtitle}</p>}
         </header>
+        {offline && !hideBar && (
+          <p className="offline" role="status">
+            Geen verbinding. Je ziet misschien oude gegevens.
+          </p>
+        )}
         {loading && <p>Laden…</p>}
         {children}
       </main>

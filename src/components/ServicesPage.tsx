@@ -4,7 +4,7 @@ import { services } from '../services'
 import { Page } from './Page'
 
 export function ServicesPage() {
-  useEffect(() => services.forEach((service) => service.preload()), [])
+  useEffect(() => services.forEach((service) => void service.preload()), [])
 
   return (
     <Page title="Start" hideTitle>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ErrorText } from '../../components/ErrorText'
 import { today } from '../../components/days'
 import { splitByTimes } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
@@ -142,11 +143,7 @@ export function ExpenseForm({
           />
         ))}
       </fieldset>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText text={error} />
       <button className="button" type="submit" disabled={saving}>
         Uitgave opslaan
       </button>

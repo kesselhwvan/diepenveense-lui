@@ -3,14 +3,14 @@ import { Calendar } from './Calendar'
 
 interface AddDatesProps {
   taken: string[]
-  disabled: boolean
   /** Returns whether the dates were saved. */
   onAdd: (days: string[]) => Promise<boolean>
 }
 
-export function AddDates({ taken, disabled, onAdd }: AddDatesProps) {
+export function AddDates({ taken, onAdd }: AddDatesProps) {
   const [open, setOpen] = useState(false)
   const [days, setDays] = useState<string[]>([])
+  const [saving, setSaving] = useState(false)
 
   function close() {
     setOpen(false)
@@ -31,9 +31,11 @@ export function AddDates({ taken, disabled, onAdd }: AddDatesProps) {
       <button
         className="button"
         type="button"
-        disabled={disabled || days.length === 0}
+        disabled={saving || days.length === 0}
         onClick={async () => {
+          setSaving(true)
           if (await onAdd(days)) close()
+          setSaving(false)
         }}
       >
         Toevoegen

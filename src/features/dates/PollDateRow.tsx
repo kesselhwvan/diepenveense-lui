@@ -7,17 +7,10 @@ interface PollDateRowProps {
   isBest: boolean
   /** Whose answer the buttons show and change. */
   personId: string
-  disabled: boolean
   onAnswer: (available: boolean) => void
 }
 
-export function PollDateRow({
-  date,
-  isBest,
-  personId,
-  disabled,
-  onAnswer,
-}: PollDateRowProps) {
+export function PollDateRow({ date, isBest, personId, onAnswer }: PollDateRowProps) {
   const givenAnswer = date.answers.find((answer) => answer.personId === personId)?.available
   const label = formatDay(date.day, { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -33,7 +26,6 @@ export function PollDateRow({
         <button
           type="button"
           aria-pressed={givenAnswer === true}
-          disabled={disabled}
           onClick={() => onAnswer(true)}
         >
           Ja
@@ -41,7 +33,6 @@ export function PollDateRow({
         <button
           type="button"
           aria-pressed={givenAnswer === false}
-          disabled={disabled}
           onClick={() => onAnswer(false)}
         >
           Nee

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { getCurrentProfile, logOut } from '../data/auth'
-import { useLoad } from './useLoad'
+import { logOut } from '../data/auth'
+import { lists } from '../data/expenses'
+import { useStore } from './useStore'
 
 /** The profile icon, which opens a small menu with your name and the way to log out. */
 export function ProfileMenu() {
@@ -45,19 +46,14 @@ export function ProfileMenu() {
 }
 
 function Profile() {
-  const profile = useLoad(getCurrentProfile, 'profile')
+  const { data, failed } = useStore(lists)
+  const name = data?.people.find((person) => person.id === data.currentPersonId)?.name
 
   return (
     <div className="profile-menu">
       <p>
-        <strong>
-          {profile.status === 'ready'
-            ? profile.data.name
-            : profile.status === 'loading'
-              ? 'Laden…'
-              : 'Je naam kon niet worden geladen.'}
-        </strong>
-        {profile.status === 'ready' && profile.data.isAdmin && <small>Admin</small>}
+        <strong>{name ?? (failed ? 'Je naam kon niet worden geladen.' : 'Laden…')}</strong>
+        {data?.isAdmin && <small>Admin</small>}
       </p>
       <button className="button secondary" type="button" onClick={logOut}>
         Uitloggen

@@ -1,6 +1,5 @@
 import { AuthClient } from '@supabase/auth-js'
 import { PostgrestClient } from '@supabase/postgrest-js'
-import { clearCache } from './cache'
 
 // Both values are public: the security rules in the database protect the data.
 // Never put the secret key here. The variables are only for testing.
@@ -29,10 +28,7 @@ async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) 
   const headers = new Headers(init?.headers)
   headers.set('apikey', publishableKey)
   headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
-  const response = await fetch(input, { ...init, headers })
-  // Everything that is not a plain read can change what other pages show.
-  if (init?.method !== 'GET' && init?.method !== 'HEAD') clearCache()
-  return response
+  return fetch(input, { ...init, headers })
 }
 
 /** Whether someone logged in on this device before. Does not wait for the server. */
@@ -41,5 +37,31 @@ export function hasStoredLogin(): boolean {
     return localStorage.getItem(storageKey) !== null
   } catch {
     return false
+  }
+}
+
+/** Runs one of the functions in the database, which make all changes. */
+export async function call<Result = void>(
+  name: string,
+  parameters: Record<string, unknown>,
+): Promise<Result> {
+  const { data } = await db.rpc(name, parameters).throwOnError()
+  return data as Result
+}
+
+// The server never sends more rows than this at once.
+const pageSize = 1000
+
+/** Reads all rows of a query, also if there are more than the server sends at once. */
+export async function readAll<Row>(
+  readPage: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
+): Promise<Row[]> {
+  const rows: Row[] = []
+  while (true) {
+    const { data, error } = await readPage(rows.length, rows.length + pageSize - 1)
+    if (error) throw error
+    const page = data as Row[]
+    rows.push(...page)
+    if (page.length < pageSize) return rows
   }
 }

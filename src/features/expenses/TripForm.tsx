@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ErrorText } from '../../components/ErrorText'
 import { isTooManyTrips } from '../../data/expenses'
 import { maxOpenTrips, type Person, type Trip } from './types'
 
@@ -11,7 +12,6 @@ interface TripFormProps {
   peopleWithExpenses?: Set<string>
   /** Only an admin can make a list without being on it. */
   isAdmin?: boolean
-  submitLabel: string
   onSave: (name: string, memberIds: string[]) => Promise<void>
 }
 
@@ -21,7 +21,6 @@ export function TripForm({
   trip,
   peopleWithExpenses,
   isAdmin = false,
-  submitLabel,
   onSave,
 }: TripFormProps) {
   const [name, setName] = useState(trip?.name ?? '')
@@ -123,14 +122,10 @@ export function TripForm({
           )
         })}
       </fieldset>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText text={error} />
       {!trip?.locked && (
         <button className="button" type="submit" disabled={saving}>
-          {submitLabel}
+          Opslaan
         </button>
       )}
     </form>
