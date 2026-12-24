@@ -2,8 +2,9 @@ import { Link } from 'react-router'
 import { formatDay } from '../../components/days'
 import { formatCents } from './money'
 import { formatPercent } from './percent'
-import { personName } from './personName'
-import type { Expense, ExpenseShare, Person } from './types'
+import { personName } from '../groups/personName'
+import type { Person } from '../groups/types'
+import type { Expense, ExpenseShare } from './types'
 
 interface ExpenseListProps {
   expenses: Expense[]

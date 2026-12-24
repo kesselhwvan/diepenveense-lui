@@ -1,63 +1,37 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
-import { addPoll } from '../../data/polls'
+import { useStore } from '../../components/useStore'
+import { addPoll, polls } from '../../data/polls'
+import { GroupForm } from '../groups/GroupForm'
 import { Calendar } from './Calendar'
 
 export function NewPollPage() {
   const navigate = useNavigate()
-  const [name, setName] = useState('')
+  const { data, failed } = useStore(polls)
   const [days, setDays] = useState<string[]>([])
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function save(event: FormEvent) {
-    event.preventDefault()
-    if (!name.trim()) return setError('Vul een naam in.')
-    if (days.length === 0) return setError('Kies minstens één datum.')
-
-    setSaving(true)
-    try {
-      const pollId = await addPoll(name.trim(), days)
-      navigate(`/dates/${pollId}`, { replace: true })
-    } catch {
-      setError('De datumprikker kon niet worden opgeslagen. Probeer het opnieuw.')
-      setSaving(false)
-    }
-  }
 
   return (
-    <Page title="Nieuwe datumprikker" back="/dates">
-      <form className="form" onSubmit={save} noValidate>
-        <label>
-          Naam
-          <input
-            autoFocus
-            autoComplete="off"
-            maxLength={60}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-              setError('')
-            }}
-          />
-        </label>
-        <fieldset>
-          <legend>Welke datums?</legend>
-          <Calendar
-            selected={days}
-            onChange={(changed) => {
-              setDays(changed)
-              setError('')
-            }}
-          />
-        </fieldset>
-        <ErrorText text={error} />
-        <button className="button" type="submit" disabled={saving}>
-          Opslaan
-        </button>
-      </form>
+    <Page title="Nieuwe datumprikker" back="/dates" loading={!data && !failed}>
+      {failed && <p>Je vrienden konden niet worden geladen.</p>}
+      {data && (
+        <GroupForm
+          noun="datumprikker"
+          people={data.people}
+          currentPersonId={data.currentPersonId}
+          isAdmin={data.isAdmin}
+          findMissing={() => (days.length === 0 ? 'Kies minstens één datum.' : undefined)}
+          onSave={async (name, memberIds) => {
+            const pollId = await addPoll(name, days, memberIds)
+            navigate(`/dates/${pollId}`, { replace: true })
+          }}
+        >
+          <fieldset>
+            <legend>Welke datums?</legend>
+            <Calendar selected={days} onChange={setDays} />
+          </fieldset>
+        </GroupForm>
+      )}
     </Page>
   )
 }

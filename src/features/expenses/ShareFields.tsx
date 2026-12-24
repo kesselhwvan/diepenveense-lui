@@ -1,6 +1,6 @@
 import { equalPercents, formatPercent, parsePercent, percentToInput, wholePercent } from './percent'
 import { TimesStepper } from './TimesStepper'
-import type { Person } from './types'
+import type { Person } from '../groups/types'
 import type { ExpenseDraft } from './useExpenseDraft'
 
 interface ShareFieldsProps {

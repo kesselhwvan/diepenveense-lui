@@ -1,19 +1,21 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { ErrorText } from '../../components/ErrorText'
 import { formatDay } from '../../components/days'
+import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePollDate, polls, renamePoll } from '../../data/polls'
+import { deletePollDate, polls, updatePoll } from '../../data/polls'
+import { GroupForm } from '../groups/GroupForm'
+import { canOpen } from '../groups/types'
 import type { Poll } from './types'
 
-/** Only for admins. */
 export function EditPollPage() {
   const { pollId = '' } = useParams()
   const { data, failed, isLatest } = useStore(polls)
-  const title = 'Datumprikker bewerken (admin)'
+  const title = 'Datumprikker wijzigen'
   const back = `/dates/${pollId}`
+  const goBack = useGoBack(back)
 
   if (failed) {
     return (
@@ -23,75 +25,66 @@ export function EditPollPage() {
     )
   }
   const poll = data?.polls.find((other) => other.id === pollId)
-  if (!poll || !data?.isAdmin) {
+  if (!data || !poll || poll.deleted || !canOpen(poll, data.currentPersonId)) {
     if (!isLatest) return <Page title={title} back={back} loading />
     return <Navigate to={back} replace />
   }
 
+  const answered = new Set(
+    poll.dates.flatMap((date) => date.answers.map((answer) => answer.personId)),
+  )
+
   return (
     <Page title={title} back={back}>
-      <EditPollForm poll={poll} />
+      <GroupForm
+        noun="datumprikker"
+        people={data.people}
+        currentPersonId={data.currentPersonId}
+        group={poll}
+        note={(id) => (answered.has(id) ? 'heeft geantwoord' : undefined)}
+        onSave={async (name, chosenIds, idsBefore) => {
+          await updatePoll(pollId, name, chosenIds, idsBefore)
+          goBack()
+        }}
+      />
+      {poll.canManage && !poll.locked && <DeleteDates poll={poll} />}
     </Page>
   )
 }
 
-function EditPollForm({ poll }: { poll: Poll }) {
-  const goBack = useGoBack(`/dates/${poll.id}`)
-  const [name, setName] = useState(poll.name)
-  const days = poll.dates.map((date) => date.day)
+/** Only for admins. */
+function DeleteDates({ poll }: { poll: Poll }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function run(change: Promise<void>, done?: () => void) {
+  async function remove(day: string, label: string) {
+    if (!window.confirm(`${label} verwijderen, met alle antwoorden?`)) return
     setSaving(true)
     setError('')
     try {
-      await change
-      done?.()
+      await deletePollDate(poll.id, day)
     } catch {
       setError('Dat is niet gelukt. Probeer het opnieuw.')
     }
     setSaving(false)
   }
 
-  function save(event: FormEvent) {
-    event.preventDefault()
-    if (!name.trim()) return setError('Vul een naam in.')
-    run(renamePoll(poll.id, name.trim()), goBack)
-  }
-
-  function removeDate(day: string, label: string) {
-    if (!window.confirm(`${label} verwijderen, met alle antwoorden?`)) return
-    run(deletePollDate(poll.id, day))
-  }
-
   return (
-    <form className="form" onSubmit={save} noValidate>
-      <label>
-        Naam
-        <input
-          autoComplete="off"
-          maxLength={60}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
-      <button className="button" type="submit" disabled={saving}>
-        Opslaan
-      </button>
+    <>
+      <h2>Datums verwijderen (admin)</h2>
       <ul className="list">
-        {days.map((day) => {
+        {poll.dates.map(({ day }) => {
           const label = formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
           return (
             <li key={day} className="list-row">
               <span>{label}</span>
-              {days.length > 1 && (
+              {poll.dates.length > 1 && (
                 <button
                   className="text-link"
                   type="button"
                   aria-label={`${label} verwijderen`}
                   disabled={saving}
-                  onClick={() => removeDate(day, label)}
+                  onClick={() => remove(day, label)}
                 >
                   Verwijderen
                 </button>
@@ -101,6 +94,6 @@ function EditPollForm({ poll }: { poll: Poll }) {
         })}
       </ul>
       <ErrorText text={error} />
-    </form>
+    </>
   )
 }

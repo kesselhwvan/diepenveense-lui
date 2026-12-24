@@ -1,3 +1,5 @@
+import type { Group } from '../groups/types'
+
 export interface PollAnswer {
   personId: string
   name: string
@@ -10,9 +12,8 @@ export interface PollDate {
   answers: PollAnswer[]
 }
 
-export interface Poll {
-  id: string
-  name: string
-  /** Earliest first. */
+/** Shown to the user as a "datumprikker". */
+export interface Poll extends Group {
+  /** Earliest first. Empty for someone who is not on the poll. */
   dates: PollDate[]
 }

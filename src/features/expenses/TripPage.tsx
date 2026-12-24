@@ -13,24 +13,20 @@ import {
   lists,
   reopenTrip,
   restoreTrip,
+  setTripLocked,
   settleTrip,
 } from '../../data/expenses'
+import { DeleteGroupButton } from '../groups/DeleteGroupButton'
+import { GroupButtons } from '../groups/GroupButtons'
+import { JoinPage } from '../groups/JoinPage'
+import { participants } from '../groups/personName'
+import { canOpen, isMember, memberIds, type Person } from '../groups/types'
 import { BalanceList } from './BalanceList'
 import { calculateBalances, settle } from './balances'
 import { ExpenseList } from './ExpenseList'
 import { formatLogbook, logbookFileName } from './logbook'
 import { PaymentList } from './PaymentList'
-import { participants } from './personName'
-import { TripButtons } from './TripButtons'
-import {
-  canOpen,
-  isMember,
-  isOpen,
-  maxOpenTrips,
-  memberIds,
-  type Person,
-  type Trip,
-} from './types'
+import { isOpen, maxOpenTrips, type Trip } from './types'
 
 const back = '/expenses'
 
@@ -49,12 +45,34 @@ export function TripPage() {
   if (!data || (!trip && !isLatest)) return <Page title="Lijst" back={back} loading />
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
 
-  if (!canOpen(trip, data.currentPersonId)) return <JoinPage trip={trip} />
+  if (!canOpen(trip, data.currentPersonId)) {
+    return (
+      <JoinPage
+        group={trip}
+        noun="lijst"
+        back={back}
+        closedText={trip.settled ? 'Deze lijst is verrekend. Je deed niet mee.' : undefined}
+        invitation="Je doet nog niet mee. Doe mee om uitgaven te zien en toe te voegen."
+        onJoin={() => joinTrip(tripId)}
+      />
+    )
+  }
   if (!isOpen(trip)) return <ClosedTripPage trip={trip} people={data.people} />
 
   const expenses = data.expenses.filter((expense) => expense.tripId === tripId)
   return (
-    <Page title={trip.name} back={back} action={<TripButtons trip={trip} />}>
+    <Page
+      title={trip.name}
+      back={back}
+      action={
+        <GroupButtons
+          group={trip}
+          noun="Lijst"
+          editPage={`/expenses/${tripId}/edit`}
+          onLock={(locked) => setTripLocked(tripId, locked)}
+        />
+      }
+    >
       {!isMember(trip, data.currentPersonId) && (
         <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
       )}
@@ -78,32 +96,7 @@ export function TripPage() {
           errorText="De lijst kon niet worden verrekend. Probeer het opnieuw."
         />
       )}
-      {trip.canManage && <DeleteTripButton tripId={tripId} />}
-    </Page>
-  )
-}
-
-/** For someone who is not on the list. */
-function JoinPage({ trip }: { trip: Trip }) {
-  const canJoin = isOpen(trip) && !trip.locked
-  return (
-    <Page title={trip.name} subtitle={participants(trip)} back={back}>
-      <p>
-        {trip.deleted
-          ? 'Deze lijst staat in de prullenbak.'
-          : trip.settled
-            ? 'Deze lijst is verrekend. Je deed niet mee.'
-            : trip.locked
-              ? 'Deze lijst is gesloten. Wil je meedoen? Vraag een deelnemer om de lijst te openen.'
-              : 'Je doet nog niet mee. Doe mee om uitgaven te zien en toe te voegen.'}
-      </p>
-      {canJoin && (
-        <ActionButton
-          label="Meedoen"
-          action={() => joinTrip(trip.id)}
-          errorText="Meedoen is niet gelukt. Probeer het opnieuw."
-        />
-      )}
+      {trip.canManage && <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(tripId)} />}
     </Page>
   )
 }
@@ -171,26 +164,10 @@ function ClosedTripPage({ trip, people }: { trip: Trip; people: Person[] }) {
             }}
             errorText={(error) => describe(error, 'heropend')}
           />
-          <DeleteTripButton tripId={trip.id} />
+          <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(trip.id)} />
         </>
       )}
     </Page>
-  )
-}
-
-function DeleteTripButton({ tripId }: { tripId: string }) {
-  const goBack = useGoBack(back)
-  return (
-    <ActionButton
-      label="Lijst verwijderen (admin)"
-      look="danger"
-      question="Deze lijst naar de prullenbak verplaatsen?"
-      action={async () => {
-        await deleteTrip(tripId)
-        goBack()
-      }}
-      errorText="De lijst kon niet worden verwijderd. Probeer het opnieuw."
-    />
   )
 }
 

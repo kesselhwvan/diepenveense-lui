@@ -1,6 +1,7 @@
 import type { LogLine } from '../features/expenses/logbook'
-import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
-import { loadPeople, type People } from './people'
+import type { Expense, NewExpense, Trip } from '../features/expenses/types'
+import type { Person } from '../features/groups/types'
+import { changedPeople, loadPeople, type People } from './people'
 import { createStore, type Store } from './store'
 import { call, db, readAll } from './supabase'
 
@@ -133,16 +134,11 @@ export function joinTrip(tripId: string): Promise<void> {
 export function updateTrip(
   tripId: string,
   name: string,
-  addIds: string[],
-  removeIds: string[],
+  chosenIds: string[],
+  idsBefore: string[],
 ): Promise<void> {
   return lists.change(() =>
-    call('update_trip', {
-      p_trip_id: tripId,
-      p_name: name,
-      p_add_ids: addIds,
-      p_remove_ids: removeIds,
-    }),
+    call('update_trip', { p_trip_id: tripId, p_name: name, ...changedPeople(chosenIds, idsBefore) }),
   )
 }
 
