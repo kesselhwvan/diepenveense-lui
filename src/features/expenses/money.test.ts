@@ -8,11 +8,14 @@ it.each([
   ['0,05', 5],
   [' 19.99 ', 1999],
   ['7,', 700],
+  ['1.234', 123400],
+  ['1.234,50', 123450],
+  ['1.000.000', 100000000],
 ])('reads %j as %i cents', (text, cents) => {
   expect(parseCents(text)).toBe(cents)
 })
 
-it.each(['', '0', '-5', 'abc', '1.234', '1.234,50', ',50'])('refuses %j', (text) => {
+it.each(['', '0', '-5', 'abc', '1.23.456', '1.2345', '1,234', ',50'])('refuses %j', (text) => {
   expect(parseCents(text)).toBeNull()
 })
 
