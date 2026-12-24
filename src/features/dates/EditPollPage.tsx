@@ -1,31 +1,32 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useParams } from 'react-router'
+import { ErrorText } from '../../components/ErrorText'
 import { formatDay } from '../../components/days'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
-import { useLoad } from '../../components/useLoad'
-import { isCurrentUserAdmin } from '../../data/auth'
-import { deletePollDate, getPoll, renamePoll } from '../../data/polls'
+import { useStore } from '../../components/useStore'
+import { deletePollDate, polls, renamePoll } from '../../data/polls'
 import type { Poll } from './types'
 
 /** Only for admins. */
 export function EditPollPage() {
   const { pollId = '' } = useParams()
-  const loaded = useLoad(() => Promise.all([getPoll(pollId), isCurrentUserAdmin()]), pollId)
+  const { data, failed, isLatest } = useStore(polls)
   const title = 'Datumprikker bewerken (admin)'
   const back = `/dates/${pollId}`
 
-  if (loaded.status === 'loading') return <Page title={title} back={back} loading />
-  if (loaded.status === 'error') {
+  if (failed) {
     return (
       <Page title={title} back={back}>
         <p>Deze datumprikker kon niet worden geladen.</p>
       </Page>
     )
   }
-
-  const [poll, isAdmin] = loaded.data
-  if (!poll || !isAdmin) return <Navigate to={back} replace />
+  const poll = data?.polls.find((other) => other.id === pollId)
+  if (!poll || !data?.isAdmin) {
+    if (!isLatest) return <Page title={title} back={back} loading />
+    return <Navigate to={back} replace />
+  }
 
   return (
     <Page title={title} back={back}>
@@ -37,16 +38,16 @@ export function EditPollPage() {
 function EditPollForm({ poll }: { poll: Poll }) {
   const goBack = useGoBack(`/dates/${poll.id}`)
   const [name, setName] = useState(poll.name)
-  const [days, setDays] = useState(poll.dates.map((date) => date.day))
+  const days = poll.dates.map((date) => date.day)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function run(change: () => Promise<void>, done: () => void) {
+  async function run(change: Promise<void>, done?: () => void) {
     setSaving(true)
     setError('')
     try {
-      await change()
-      done()
+      await change
+      done?.()
     } catch {
       setError('Dat is niet gelukt. Probeer het opnieuw.')
     }
@@ -56,14 +57,12 @@ function EditPollForm({ poll }: { poll: Poll }) {
   function save(event: FormEvent) {
     event.preventDefault()
     if (!name.trim()) return setError('Vul een naam in.')
-    run(() => renamePoll(poll.id, name.trim()), goBack)
+    run(renamePoll(poll.id, name.trim()), goBack)
   }
 
   function removeDate(day: string, label: string) {
     if (!window.confirm(`${label} verwijderen, met alle antwoorden?`)) return
-    run(() => deletePollDate(poll.id, day), () =>
-      setDays(days.filter((other) => other !== day)),
-    )
+    run(deletePollDate(poll.id, day))
   }
 
   return (
@@ -101,11 +100,7 @@ function EditPollForm({ poll }: { poll: Poll }) {
           )
         })}
       </ul>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText text={error} />
     </form>
   )
 }

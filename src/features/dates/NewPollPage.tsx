@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { addPoll } from '../../data/polls'
 import { Calendar } from './Calendar'
@@ -52,11 +53,7 @@ export function NewPollPage() {
             }}
           />
         </fieldset>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorText text={error} />
         <button className="button" type="submit" disabled={saving}>
           Opslaan
         </button>

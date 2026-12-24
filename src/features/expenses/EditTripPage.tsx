@@ -1,65 +1,61 @@
+import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
-import { useLoad } from '../../components/useLoad'
-import {
-  getCurrentPersonId,
-  getTrip,
-  listExpenses,
-  listPeople,
-  updateTrip,
-} from '../../data/expenses'
+import { useStore } from '../../components/useStore'
+import { lists, updateTrip, type Lists } from '../../data/expenses'
 import { peopleInExpenses } from './balances'
 import { TripForm } from './TripForm'
-import { canOpen } from './types'
+import { canOpen, isOpen, memberIds, type Trip } from './types'
 
 export function EditTripPage() {
   const { tripId = '' } = useParams()
-  const goBack = useGoBack(`/expenses/${tripId}`)
-  const loaded = useLoad(
-    () =>
-      Promise.all([getTrip(tripId), listExpenses(tripId), listPeople(), getCurrentPersonId()]),
-    tripId,
-  )
+  const { data, failed, isLatest } = useStore(lists)
   const title = 'Lijst wijzigen'
   const back = `/expenses/${tripId}`
 
-  if (loaded.status === 'loading') return <Page title={title} back={back} loading />
-  if (loaded.status === 'error') {
+  if (failed) {
     return (
       <Page title={title} back={back}>
         <p>Deze lijst kon niet worden geladen.</p>
       </Page>
     )
   }
-
-  const [trip, expenses, people, currentPersonId] = loaded.data
-  if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (trip.deleted || !canOpen(trip, currentPersonId)) return <Navigate to={back} replace />
+  const trip = data?.trips.find((other) => other.id === tripId)
+  if (!data || !trip || !isOpen(trip) || !canOpen(trip, data.currentPersonId)) {
+    if (!isLatest) return <Page title={title} back={back} loading />
+    return <Navigate to={back} replace />
+  }
 
   return (
     <Page title={title} back={back}>
-      {trip.settled ? (
-        <p>Deze lijst is verrekend. Alleen een admin kan hem heropenen.</p>
-      ) : (
-        <TripForm
-          people={people}
-          currentPersonId={currentPersonId}
-          trip={trip}
-          peopleWithExpenses={peopleInExpenses(expenses)}
-          submitLabel="Opslaan"
-          onSave={async (name, memberIds) => {
-            const before = trip.members.map((member) => member.id)
-            await updateTrip(
-              trip.id,
-              name,
-              memberIds.filter((id) => !before.includes(id)),
-              before.filter((id) => !memberIds.includes(id)),
-            )
-            goBack()
-          }}
-        />
-      )}
+      <EditTrip trip={trip} data={data} />
     </Page>
+  )
+}
+
+function EditTrip({ trip, data }: { trip: Trip; data: Lists }) {
+  const goBack = useGoBack(`/expenses/${trip.id}`)
+  // Compared with when the form opened, so someone who joins in the meantime stays.
+  const [before] = useState(memberIds(trip))
+
+  return (
+    <TripForm
+      people={data.people}
+      currentPersonId={data.currentPersonId}
+      trip={trip}
+      peopleWithExpenses={peopleInExpenses(
+        data.expenses.filter((expense) => expense.tripId === trip.id),
+      )}
+      onSave={async (name, chosenIds) => {
+        await updateTrip(
+          trip.id,
+          name,
+          chosenIds.filter((id) => !before.includes(id)),
+          before.filter((id) => !chosenIds.includes(id)),
+        )
+        goBack()
+      }}
+    />
   )
 }

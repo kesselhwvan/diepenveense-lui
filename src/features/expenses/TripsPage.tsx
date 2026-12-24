@@ -1,39 +1,25 @@
-import { useState } from 'react'
+import { ActionButton } from '../../components/ActionButton'
 import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
-import { useCachedLoad } from '../../components/useCachedLoad'
-import { EmptyTrashButton } from './EmptyTrashButton'
+import { useStore } from '../../components/useStore'
+import { eraseTrips, lists } from '../../data/expenses'
 import { LockIcon } from './LockIcon'
-import { loadTripsPage, tripsPageKey } from './loadPages'
 import { participants } from './personName'
 import { isMember, isOpen, maxOpenTrips, type Trip } from './types'
 
 export function TripsPage() {
-  const [timesEmptied, setTimesEmptied] = useState(0)
-  const loaded = useCachedLoad(loadTripsPage, tripsPageKey, timesEmptied)
+  const { data, failed } = useStore(lists)
 
   return (
-    <Page title="Wie betaalt wat" hideTitle back="/" loading={loaded.status === 'loading'}>
-      {loaded.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
-      {loaded.status === 'ready' && (
-        <TripsByStatus
-          trips={loaded.data[0]}
-          currentPersonId={loaded.data[1]}
-          onTrashEmptied={() => setTimesEmptied(timesEmptied + 1)}
-        />
-      )}
+    <Page title="Wie betaalt wat" hideTitle back="/" loading={!data && !failed}>
+      {failed && <p>De lijsten konden niet worden geladen.</p>}
+      {data && <TripsByStatus trips={data.trips} currentPersonId={data.currentPersonId} />}
     </Page>
   )
 }
 
-interface TripsByStatusProps {
-  trips: Trip[]
-  currentPersonId: string
-  onTrashEmptied: () => void
-}
-
-function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatusProps) {
+function TripsByStatus({ trips, currentPersonId }: { trips: Trip[]; currentPersonId: string }) {
   const isMine = (trip: Trip) => isMember(trip, currentPersonId)
   const open = trips.filter(isOpen)
   const current = open.filter(isMine)
@@ -74,7 +60,15 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
       <details className="archive">
         <summary>Prullenbak ({deleted.length})</summary>
         <TripList trips={deleted} emptyText="Verwijderde lijsten komen hier te staan." />
-        {erasable.length > 0 && <EmptyTrashButton trips={erasable} onEmptied={onTrashEmptied} />}
+        {erasable.length > 0 && (
+          <ActionButton
+            label="Prullenbak leegmaken (admin)"
+            look="danger"
+            question={`Voor altijd verwijderen: ${erasable.map((trip) => trip.name).join(', ')}? Dit kun je niet ongedaan maken.`}
+            action={() => eraseTrips(erasable.map((trip) => trip.id))}
+            errorText="De prullenbak kon niet worden geleegd. Probeer het opnieuw."
+          />
+        )}
       </details>
     </>
   )

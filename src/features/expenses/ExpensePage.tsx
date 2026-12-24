@@ -1,71 +1,62 @@
+import { useRef } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
-import { useLoad } from '../../components/useLoad'
-import {
-  addExpense,
-  deleteExpense,
-  getCurrentPersonId,
-  getTrip,
-  listExpenses,
-  updateExpense,
-} from '../../data/expenses'
+import { useStore } from '../../components/useStore'
+import { deleteExpense, lists, saveExpense } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
-import { canOpen, isMember } from './types'
+import { canOpen, isMember, type Expense } from './types'
 
 /** Adds an expense, or edits one if the address contains an expense. */
 export function ExpensePage() {
   const { tripId = '', expenseId } = useParams()
-  const goBack = useGoBack(`/expenses/${tripId}`)
-  const loaded = useLoad(
-    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
-    `${tripId}/${expenseId}`,
-  )
-  const title = expenseId ? 'Uitgave bewerken' : 'Uitgave toevoegen'
   const back = `/expenses/${tripId}`
+  const goBack = useGoBack(back)
+  const { data, failed, isLatest } = useStore(lists)
+  const title = expenseId ? 'Uitgave bewerken' : 'Uitgave toevoegen'
 
-  if (loaded.status === 'loading') return <Page title={title} back={back} loading />
-  if (loaded.status === 'error') {
+  const trip = data?.trips.find((other) => other.id === tripId)
+  // Stays on the screen while it is being deleted.
+  const shown = useRef<Expense>(undefined)
+  shown.current = data?.expenses.find((other) => other.id === expenseId) ?? shown.current
+  const expense = shown.current
+  const isFound = trip && canOpen(trip, data!.currentPersonId) && (!expenseId || expense)
+
+  if (failed) {
     return (
       <Page title={title} back={back}>
         <p>Deze lijst kon niet worden geladen.</p>
       </Page>
     )
   }
-
-  const [trip, expenses, currentPersonId] = loaded.data
-  const expense = expenses.find((other) => other.id === expenseId)
-  if (!trip) return <Page title="Lijst niet gevonden" back={back} />
-  if (trip.deleted || !canOpen(trip, currentPersonId)) return <Navigate to={back} replace />
-  if (expenseId && !expense) return <Page title="Uitgave niet gevonden" back={back} />
+  if (!isFound || trip.settled || trip.deleted) {
+    if (!isLatest) return <Page title={title} back={back} loading />
+    // The page of the list tells what is going on.
+    return <Navigate to={back} replace />
+  }
 
   // Only an admin gets this far without being on the list.
-  const asAdmin = !isMember(trip, currentPersonId)
+  const asAdmin = !isMember(trip, data!.currentPersonId)
 
   return (
     <Page title={asAdmin ? `${title} (admin)` : title} back={back}>
-      {trip.settled ? (
-        <p>Deze lijst is verrekend. Alleen een admin kan hem heropenen.</p>
-      ) : (
-        <ExpenseForm
-          trip={trip}
-          currentPersonId={currentPersonId}
-          expense={expense}
-          asAdmin={asAdmin}
-          onSave={async (changed) => {
-            if (expense) await updateExpense(expense.id, changed)
-            else await addExpense(changed)
+      <ExpenseForm
+        trip={trip}
+        currentPersonId={data!.currentPersonId}
+        expense={expense}
+        asAdmin={asAdmin}
+        onSave={async (changed) => {
+          await saveExpense(changed, expenseId)
+          goBack()
+        }}
+        onDelete={
+          expense &&
+          (async () => {
+            await deleteExpense(expense.id)
             goBack()
-          }}
-          onDelete={
-            expense &&
-            (async () => {
-              await deleteExpense(expense.id)
-              goBack()
-            })
-          }
-        />
-      )}
+          })
+        }
+      />
     </Page>
   )
 }

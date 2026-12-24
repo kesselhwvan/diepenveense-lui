@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { addPollDates, answerPoll, answerPollFor, getPoll } from '../../data/polls'
+import { ErrorText } from '../../components/ErrorText'
+import { addPollDates, answerPoll } from '../../data/polls'
 import { AddDates } from './AddDates'
 import { PollDateRow } from './PollDateRow'
 import { bestDays } from './polls'
@@ -7,32 +8,26 @@ import type { Person } from '../expenses/types'
 import type { Poll } from './types'
 
 interface PollViewProps {
-  loadedPoll: Poll
+  poll: Poll
   currentPersonId: string
   /** An admin can correct the answers of these people. Empty for everyone else. */
   peopleToAnswerFor: Person[]
 }
 
-export function PollView({ loadedPoll, currentPersonId, peopleToAnswerFor }: PollViewProps) {
-  const [poll, setPoll] = useState(loadedPoll)
+export function PollView({ poll, currentPersonId, peopleToAnswerFor }: PollViewProps) {
   const [personId, setPersonId] = useState(currentPersonId)
-  const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const best = bestDays(poll.dates)
 
-  /** Saves a change and shows the poll as it is now, including others' answers. */
-  async function change(save: () => Promise<void>): Promise<boolean> {
-    setSaving(true)
+  /** Returns whether the change was saved. */
+  async function change(save: Promise<void>): Promise<boolean> {
     setError('')
     try {
-      await save()
-      setPoll((await getPoll(poll.id)) ?? poll)
+      await save
       return true
     } catch {
       setError('Opslaan is niet gelukt. Probeer het opnieuw.')
       return false
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -58,26 +53,14 @@ export function PollView({ loadedPoll, currentPersonId, peopleToAnswerFor }: Pol
             date={date}
             isBest={best.includes(date.day)}
             personId={personId}
-            disabled={saving}
-            onAnswer={(available) =>
-              change(() =>
-                personId === currentPersonId
-                  ? answerPoll(poll.id, date.day, available)
-                  : answerPollFor(poll.id, date.day, personId, available),
-              )
-            }
+            onAnswer={(available) => change(answerPoll(poll.id, date.day, personId, available))}
           />
         ))}
       </ul>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText text={error} />
       <AddDates
         taken={poll.dates.map((date) => date.day)}
-        disabled={saving}
-        onAdd={(days) => change(() => addPollDates(poll.id, days))}
+        onAdd={(days) => change(addPollDates(poll.id, days))}
       />
     </>
   )

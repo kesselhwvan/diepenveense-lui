@@ -1,6 +1,6 @@
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
-import { clearCache } from './cache'
-import { auth, db, hasStoredLogin } from './supabase'
+import { clearStores } from './store'
+import { auth, hasStoredLogin } from './supabase'
 
 /**
  * Emails a login code if the address is known. Never tells whether it is, so
@@ -34,7 +34,7 @@ export function watchLogin(onChange: (loggedIn: boolean) => void): () => void {
     // Without a connection an old login cannot be renewed yet, but it is kept.
     const waiting = event === 'INITIAL_SESSION' && hasStoredLogin()
     const loggedIn = session !== null || waiting
-    if (!loggedIn) clearCache()
+    if (!loggedIn) clearStores()
     onChange(loggedIn)
   })
   return () => data.subscription.unsubscribe()
@@ -44,26 +44,4 @@ export async function getCurrentUserId(): Promise<string> {
   const { data } = await auth.getSession()
   if (!data.session) throw new Error('Not logged in.')
   return data.session.user.id
-}
-
-/** Admins can change everything. The database checks this again for every change. */
-export async function isCurrentUserAdmin(): Promise<boolean> {
-  const { data } = await db
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', await getCurrentUserId())
-    .overrideTypes<{ is_admin: boolean }[], { merge: false }>()
-    .throwOnError()
-  return data[0]?.is_admin ?? false
-}
-
-export async function getCurrentProfile(): Promise<{ name: string; isAdmin: boolean }> {
-  const { data } = await db
-    .from('profiles')
-    .select('display_name, is_admin')
-    .eq('id', await getCurrentUserId())
-    .single()
-    .overrideTypes<{ display_name: string; is_admin: boolean }, { merge: false }>()
-    .throwOnError()
-  return { name: data.display_name, isAdmin: data.is_admin }
 }

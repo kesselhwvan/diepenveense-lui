@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ErrorText } from '../components/ErrorText'
 import { requestCode } from '../data/auth'
 
 export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
@@ -36,11 +37,7 @@ export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
       <button className="button" type="submit" disabled={sending}>
         Stuur code
       </button>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText text={error} />
     </form>
   )
 }

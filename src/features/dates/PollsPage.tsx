@@ -2,22 +2,22 @@ import { formatDay, today } from '../../components/days'
 import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
-import { useCachedLoad } from '../../components/useCachedLoad'
-import { listPolls } from '../../data/polls'
-import { bestDays, isPast, pollsPageKey } from './polls'
+import { useStore } from '../../components/useStore'
+import { polls } from '../../data/polls'
+import { bestDays, isPast } from './polls'
 import type { Poll } from './types'
 
 export function PollsPage() {
-  const polls = useCachedLoad(listPolls, pollsPageKey)
+  const { data, failed } = useStore(polls)
 
   return (
-    <Page title="Datumprikker" hideTitle back="/" loading={polls.status === 'loading'}>
+    <Page title="Datumprikker" hideTitle back="/" loading={!data && !failed}>
       <div className="heading-row">
         <h2>Datumprikkers</h2>
         <NewButton to="/dates/new" label="Nieuwe datumprikker" />
       </div>
-      {polls.status === 'error' && <p>De datumprikkers konden niet worden geladen.</p>}
-      {polls.status === 'ready' && <CurrentAndPastPolls polls={polls.data} />}
+      {failed && <p>De datumprikkers konden niet worden geladen.</p>}
+      {data && <CurrentAndPastPolls polls={data.polls} />}
     </Page>
   )
 }

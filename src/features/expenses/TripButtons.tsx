@@ -3,20 +3,13 @@ import { setTripLocked } from '../../data/expenses'
 import { LockIcon } from './LockIcon'
 import type { Trip } from './types'
 
-interface TripButtonsProps {
-  trip: Trip
-  onChanged: () => void
-  onError: (message: string) => void
-}
-
 /** Two square buttons: one to edit the list, one that shows and changes the lock. */
-export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
+export function TripButtons({ trip }: { trip: Trip }) {
   async function toggleLock() {
     try {
       await setTripLocked(trip.id, !trip.locked)
-      onChanged()
     } catch {
-      onError('Dat is niet gelukt. Probeer het opnieuw.')
+      window.alert('Dat is niet gelukt. Probeer het opnieuw.')
     }
   }
 

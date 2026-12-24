@@ -15,7 +15,7 @@ Private web app for a group of friends. Friends log in with a code sent by email
 - `src/features/expenses`: the cost splitting screens and calculations
 - `src/features/dates`: the date picker
 - `src/login`: the login screen
-- `src/data`: the data layer, the only code that talks to Supabase
+- `src/data`: the data layer, the only code that talks to Supabase. `store.ts` keeps the data ready, so pages show at once and are then brought up to date. The phone remembers it until logging out.
 - `src/styles/theme.css`: colors, fonts and spacing
 - `vite.config.ts`: the base path (`/` on a custom domain), app name and icons
 

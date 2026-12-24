@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
+import { refreshOnReturn } from './data/store'
 import { startPressFeedback } from './press'
 import './styles/theme.css'
 import './styles/app.css'
@@ -12,6 +13,7 @@ import './styles/app.css'
 registerSW({ immediate: true })
 
 startPressFeedback()
+refreshOnReturn()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

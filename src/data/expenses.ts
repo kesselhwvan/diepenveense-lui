@@ -1,12 +1,8 @@
 import type { LogLine } from '../features/expenses/logbook'
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
-import { getCurrentUserId } from './auth'
-import { db } from './supabase'
-
-interface ProfileRow {
-  id: string
-  display_name: string
-}
+import { loadPeople, type People } from './people'
+import { createStore, type Store } from './store'
+import { call, db, readAll } from './supabase'
 
 interface TripRow {
   id: string
@@ -14,9 +10,8 @@ interface TripRow {
   settled: boolean
   locked: boolean
   deleted: boolean
-  can_delete: boolean
   created_by: string | null
-  trip_members: { profiles: ProfileRow }[]
+  trip_members: { user_id: string }[]
 }
 
 interface ExpenseRow {
@@ -30,151 +25,6 @@ interface ExpenseRow {
   expense_shares: { user_id: string; times: number; cents: number }[]
 }
 
-const tripColumns =
-  'id, name, settled, locked, deleted, can_delete, created_by, trip_members (profiles (id, display_name))'
-const expenseColumns =
-  'id, trip_id, payer_id, created_by, cents, description, expense_date, expense_shares (user_id, times, cents)'
-
-export async function getCurrentPersonId(): Promise<string> {
-  return getCurrentUserId()
-}
-
-export async function listPeople(): Promise<Person[]> {
-  const { data } = await db
-    .from('profiles')
-    .select('id, display_name')
-    .overrideTypes<ProfileRow[], { merge: false }>()
-    .throwOnError()
-  return data.map(toPerson).sort(byName)
-}
-
-/** Every list, newest first, including lists the current person is not on. */
-export async function listTrips(): Promise<Trip[]> {
-  const { data } = await db
-    .from('trips')
-    .select(tripColumns)
-    .order('created_at', { ascending: false })
-    .overrideTypes<TripRow[], { merge: false }>()
-    .throwOnError()
-  return data.map(toTrip)
-}
-
-export async function getTrip(tripId: string): Promise<Trip | undefined> {
-  const { data } = await db
-    .from('trips')
-    .select(tripColumns)
-    .eq('id', tripId)
-    .overrideTypes<TripRow[], { merge: false }>()
-    .throwOnError()
-  return data.map(toTrip)[0]
-}
-
-/** Whether a change failed because the person who made the list has too many open ones. */
-export function isTooManyTrips(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === 'DL001'
-}
-
-/** Returns the new list's id. Unless they are an admin, the current person is always on it. */
-export async function addTrip(name: string, memberIds: string[]): Promise<string> {
-  const { data } = await db
-    .rpc('create_trip', { p_name: name, p_member_ids: memberIds })
-    .throwOnError()
-  return data
-}
-
-/** Puts the current person on the list. */
-export async function joinTrip(tripId: string): Promise<void> {
-  await db.rpc('join_trip', { p_trip_id: tripId }).throwOnError()
-}
-
-export async function updateTrip(
-  tripId: string,
-  name: string,
-  addIds: string[],
-  removeIds: string[],
-): Promise<void> {
-  await db
-    .rpc('update_trip', {
-      p_trip_id: tripId,
-      p_name: name,
-      p_add_ids: addIds,
-      p_remove_ids: removeIds,
-    })
-    .throwOnError()
-}
-
-/** Nobody can be added to a locked list or join it. */
-export async function setTripLocked(tripId: string, locked: boolean): Promise<void> {
-  await db.rpc('set_trip_locked', { p_trip_id: tripId, p_locked: locked }).throwOnError()
-}
-
-/** Closes the list: its people and expenses can no longer change. */
-export async function settleTrip(tripId: string): Promise<void> {
-  await db.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
-}
-
-/** Only an admin can do this. */
-export async function reopenTrip(tripId: string): Promise<void> {
-  await db.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
-}
-
-/** Moves the list to the trash. Its people and expenses are kept. */
-export async function deleteTrip(tripId: string): Promise<void> {
-  await db.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }).throwOnError()
-}
-
-export async function restoreTrip(tripId: string): Promise<void> {
-  await db.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }).throwOnError()
-}
-
-/** Deletes lists that are in the trash for good, with their expenses. */
-export async function eraseTrips(tripIds: string[]): Promise<void> {
-  await db.rpc('erase_trips', { p_trip_ids: tripIds }).throwOnError()
-}
-
-/** Newest first. Empty if the current person may not see them. */
-export async function listExpenses(tripId: string): Promise<Expense[]> {
-  const { data } = await db
-    .from('expenses')
-    .select(expenseColumns)
-    .eq('trip_id', tripId)
-    .order('expense_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .overrideTypes<ExpenseRow[], { merge: false }>()
-    .throwOnError()
-  return data.map(toExpense)
-}
-
-export async function addExpense(expense: NewExpense): Promise<void> {
-  await saveExpense(null, expense)
-}
-
-export async function updateExpense(expenseId: string, changed: NewExpense): Promise<void> {
-  await saveExpense(expenseId, changed)
-}
-
-export async function deleteExpense(expenseId: string): Promise<void> {
-  await db.rpc('delete_expense', { p_expense_id: expenseId }).throwOnError()
-}
-
-async function saveExpense(expenseId: string | null, expense: NewExpense): Promise<void> {
-  await db
-    .rpc('save_expense', {
-      p_expense_id: expenseId,
-      p_trip_id: expense.tripId,
-      p_payer_id: expense.payerId,
-      p_cents: expense.cents,
-      p_description: expense.description,
-      p_expense_date: expense.date,
-      p_shares: expense.shares.map((share) => ({
-        user_id: share.personId,
-        times: share.times,
-        cents: share.cents,
-      })),
-    })
-    .throwOnError()
-}
-
 interface LogRow {
   expense_id: string | null
   at: string
@@ -183,52 +33,221 @@ interface LogRow {
   value: unknown
 }
 
-// The server never sends more rows than this at once.
-const logPageSize = 1000
+export interface Lists extends People {
+  /** Every list, newest first, including lists the current person is not on. */
+  trips: Trip[]
+  /** Newest first. Only of open lists; `closedExpenses` has the others. */
+  expenses: Expense[]
+}
+
+const expenseColumns =
+  'id, trip_id, payer_id, created_by, cents, description, expense_date, expense_shares (user_id, times, cents)'
+
+export const lists = createStore<Lists>('lists', async () => {
+  const [people, trips, expenses] = await Promise.all([
+    loadPeople(),
+    readAll<TripRow>((from, to) =>
+      db
+        .from('trips')
+        .select('id, name, settled, locked, deleted, created_by, trip_members (user_id)')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    ),
+    readAll<ExpenseRow>((from, to) =>
+      db
+        .from('expenses')
+        .select(`${expenseColumns}, trips!inner()`)
+        .eq('trips.settled', false)
+        .eq('trips.deleted', false)
+        .order('expense_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    ),
+  ])
+  return {
+    ...people,
+    trips: trips.map((row) => toTrip(row, people)),
+    expenses: expenses.map((row) => toExpense(row, people.people)),
+  }
+})
+
+const closed = new Map<string, Store<Expense[]>>()
+
+/** The expenses of one settled or deleted list, which are only loaded when needed. */
+export function closedExpenses(tripId: string): Store<Expense[]> {
+  let store = closed.get(tripId)
+  if (!store) {
+    store = createStore<Expense[]>(null, async () => {
+      const rows = await readAll<ExpenseRow>((from, to) =>
+        db
+          .from('expenses')
+          .select(expenseColumns)
+          .eq('trip_id', tripId)
+          .order('expense_date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
+      )
+      const { people } = await loadPeople()
+      return rows.map((row) => toExpense(row, people))
+    })
+    closed.set(tripId, store)
+  }
+  return store
+}
+
+/** Whether a change failed because the person who made the list has too many open ones. */
+export function isTooManyTrips(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'DL001'
+}
+
+/** Returns the new list's id. Unless they are an admin, the current person is always on it. */
+export function addTrip(name: string, memberIds: string[]): Promise<string> {
+  return lists.change(() => call('create_trip', { p_name: name, p_member_ids: memberIds }))
+}
+
+/** Puts the current person on the list. */
+export function joinTrip(tripId: string): Promise<void> {
+  return lists.change(() => call('join_trip', { p_trip_id: tripId }))
+}
+
+export function updateTrip(
+  tripId: string,
+  name: string,
+  addIds: string[],
+  removeIds: string[],
+): Promise<void> {
+  return lists.change(() =>
+    call('update_trip', {
+      p_trip_id: tripId,
+      p_name: name,
+      p_add_ids: addIds,
+      p_remove_ids: removeIds,
+    }),
+  )
+}
+
+/** Nobody can be added to a locked list or join it. */
+export function setTripLocked(tripId: string, locked: boolean): Promise<void> {
+  return lists.changeAtOnce(
+    () => call('set_trip_locked', { p_trip_id: tripId, p_locked: locked }),
+    (data) => withTrip(data, tripId, { locked }),
+  )
+}
+
+/** Closes the list: its people and expenses can no longer change. */
+export function settleTrip(tripId: string): Promise<void> {
+  return lists.change(
+    () => call('set_trip_settled', { p_trip_id: tripId, p_settled: true }),
+    (data) => {
+      closedExpenses(tripId).set(data.expenses.filter((expense) => expense.tripId === tripId))
+      return withTrip(data, tripId, { settled: true })
+    },
+  )
+}
+
+/** Only an admin can do this. */
+export function reopenTrip(tripId: string): Promise<void> {
+  return lists.change(() => call('set_trip_settled', { p_trip_id: tripId, p_settled: false }))
+}
+
+/** Moves the list to the trash. Its people and expenses are kept. */
+export function deleteTrip(tripId: string): Promise<void> {
+  return lists.change(
+    () => call('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }),
+    (data) => withTrip(data, tripId, { deleted: true }),
+  )
+}
+
+export function restoreTrip(tripId: string): Promise<void> {
+  return lists.change(() => call('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }))
+}
+
+/** Deletes lists that are in the trash for good, with their expenses. */
+export function eraseTrips(tripIds: string[]): Promise<void> {
+  return lists.change(
+    () => call('erase_trips', { p_trip_ids: tripIds }),
+    (data) => ({ ...data, trips: data.trips.filter((trip) => !tripIds.includes(trip.id)) }),
+  )
+}
+
+/** Adds an expense, or changes the one with this id. */
+export async function saveExpense(expense: NewExpense, expenseId?: string): Promise<void> {
+  await lists.change(
+    () =>
+      call<string>('save_expense', {
+        p_expense_id: expenseId ?? null,
+        p_trip_id: expense.tripId,
+        p_payer_id: expense.payerId,
+        p_cents: expense.cents,
+        p_description: expense.description,
+        p_expense_date: expense.date,
+        p_shares: expense.shares.map((share) => ({
+          user_id: share.personId,
+          times: share.times,
+          cents: share.cents,
+        })),
+      }),
+    (data, id) => ({
+      ...data,
+      expenses: expenseId
+        ? data.expenses.map((old) => (old.id === id ? { ...old, ...expense } : old))
+        : [{ ...expense, id, enteredById: data.currentPersonId }, ...data.expenses],
+    }),
+  )
+}
+
+export function deleteExpense(expenseId: string): Promise<void> {
+  return lists.change(
+    () => call('delete_expense', { p_expense_id: expenseId }),
+    (data) => ({ ...data, expenses: data.expenses.filter((other) => other.id !== expenseId) }),
+  )
+}
 
 /** Every saved change to a list, oldest first. */
 export async function listLog(tripId: string): Promise<LogLine[]> {
-  const lines: LogLine[] = []
-  while (true) {
-    const { data } = await db
+  const rows = await readAll<LogRow>((from, to) =>
+    db
       .from('trip_log')
       .select('expense_id, at, user_id, kind, value')
       .eq('trip_id', tripId)
       .order('id')
-      .range(lines.length, lines.length + logPageSize - 1)
-      .overrideTypes<LogRow[], { merge: false }>()
-      .throwOnError()
-    lines.push(
-      ...data.map((row) => ({
-        expenseId: row.expense_id,
-        at: row.at,
-        personId: row.user_id,
-        kind: row.kind,
-        value: row.value,
-      })),
-    )
-    if (data.length < logPageSize) return lines
+      .range(from, to),
+  )
+  return rows.map((row) => ({
+    expenseId: row.expense_id,
+    at: row.at,
+    personId: row.user_id,
+    kind: row.kind,
+    value: row.value,
+  }))
+}
+
+function withTrip(data: Lists, tripId: string, changed: Partial<Trip>): Lists {
+  return {
+    ...data,
+    trips: data.trips.map((trip) => (trip.id === tripId ? { ...trip, ...changed } : trip)),
   }
 }
 
-function toPerson(row: ProfileRow): Person {
-  return { id: row.id, name: row.display_name }
-}
-
-function toTrip(row: TripRow): Trip {
+function toTrip(row: TripRow, { people, isAdmin }: People): Trip {
+  const memberIds = new Set(row.trip_members.map((member) => member.user_id))
   return {
     id: row.id,
     name: row.name,
     settled: row.settled,
     locked: row.locked,
     deleted: row.deleted,
-    canManage: row.can_delete,
+    canManage: isAdmin,
     createdById: row.created_by,
-    members: row.trip_members.map((member) => toPerson(member.profiles)).sort(byName),
+    members: people.filter((person) => memberIds.has(person.id)),
   }
 }
 
-function toExpense(row: ExpenseRow): Expense {
+function toExpense(row: ExpenseRow, people: Person[]): Expense {
+  const position = (id: string) => people.findIndex((person) => person.id === id)
   return {
     id: row.id,
     tripId: row.trip_id,
@@ -237,14 +256,8 @@ function toExpense(row: ExpenseRow): Expense {
     cents: row.cents,
     description: row.description,
     date: row.expense_date,
-    shares: row.expense_shares.map((share) => ({
-      personId: share.user_id,
-      times: share.times,
-      cents: share.cents,
-    })),
+    shares: row.expense_shares
+      .map((share) => ({ personId: share.user_id, times: share.times, cents: share.cents }))
+      .sort((a, b) => position(a.personId) - position(b.personId)),
   }
-}
-
-function byName(a: Person, b: Person): number {
-  return a.name.localeCompare(b.name, 'nl')
 }

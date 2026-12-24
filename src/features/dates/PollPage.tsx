@@ -1,31 +1,27 @@
 import { Link, useParams } from 'react-router'
+import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
-import { useLoad } from '../../components/useLoad'
-import { getCurrentUserId, isCurrentUserAdmin } from '../../data/auth'
-import { listPeople } from '../../data/expenses'
-import { getPoll } from '../../data/polls'
-import { DeletePollButton } from './DeletePollButton'
+import { useGoBack } from '../../components/useGoBack'
+import { useStore } from '../../components/useStore'
+import { deletePoll, polls } from '../../data/polls'
 import { PollView } from './PollView'
+
+const back = '/dates'
 
 export function PollPage() {
   const { pollId = '' } = useParams()
-  const loaded = useLoad(
-    () =>
-      Promise.all([getPoll(pollId), getCurrentUserId(), isCurrentUserAdmin(), listPeople()]),
-    pollId,
-  )
-  const back = '/dates'
+  const goBack = useGoBack(back)
+  const { data, failed, isLatest } = useStore(polls)
 
-  if (loaded.status === 'loading') return <Page title="Datumprikker" back={back} loading />
-  if (loaded.status === 'error') {
+  if (failed) {
     return (
       <Page title="Datumprikker" back={back}>
         <p>Deze datumprikker kon niet worden geladen.</p>
       </Page>
     )
   }
-
-  const [poll, currentPersonId, isAdmin, people] = loaded.data
+  const poll = data?.polls.find((other) => other.id === pollId)
+  if (!data || (!poll && !isLatest)) return <Page title="Datumprikker" back={back} loading />
   if (!poll) return <Page title="Datumprikker niet gevonden" back={back} />
 
   return (
@@ -33,7 +29,7 @@ export function PollPage() {
       title={poll.name}
       back={back}
       action={
-        isAdmin && (
+        data.isAdmin && (
           <Link className="text-link" to={`/dates/${poll.id}/edit`}>
             Bewerken (admin)
           </Link>
@@ -41,11 +37,22 @@ export function PollPage() {
       }
     >
       <PollView
-        loadedPoll={poll}
-        currentPersonId={currentPersonId}
-        peopleToAnswerFor={isAdmin ? people : []}
+        poll={poll}
+        currentPersonId={data.currentPersonId}
+        peopleToAnswerFor={data.isAdmin ? data.people : []}
       />
-      {isAdmin && <DeletePollButton poll={poll} />}
+      {data.isAdmin && (
+        <ActionButton
+          label="Datumprikker verwijderen (admin)"
+          look="danger"
+          question={`${poll.name} voor altijd verwijderen? Dit kun je niet ongedaan maken.`}
+          action={async () => {
+            await deletePoll(poll.id)
+            goBack()
+          }}
+          errorText="De datumprikker kon niet worden verwijderd. Probeer het opnieuw."
+        />
+      )}
     </Page>
   )
 }
