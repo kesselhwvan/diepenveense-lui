@@ -41,8 +41,6 @@ export interface Expense {
   payerId: string
   /** Unknown if that person no longer uses the app. */
   enteredById: string | null
-  /** Whether the current person entered this expense or is an admin. */
-  canEdit: boolean
   /** Whole cents. The shares always add up to this amount. */
   cents: number
   description: string
@@ -51,7 +49,7 @@ export interface Expense {
   shares: ExpenseShare[]
 }
 
-export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'canEdit'>
+export type NewExpense = Omit<Expense, 'id' | 'enteredById'>
 
 export function isMember(trip: Trip, personId: string): boolean {
   return trip.members.some((member) => member.id === personId)
