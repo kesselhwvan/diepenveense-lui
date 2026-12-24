@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(9);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a6', 'anna@example.com'),
@@ -33,6 +33,15 @@ select lives_ok($$ select pg_temp.remove('{d}') $$, 'an admin can leave a list')
 select throws_ok($$ select pg_temp.remove('{a,b}') $$, 'P0001', null, 'a list cannot become empty');
 
 select pg_temp.log_in('b');
+select set_trip_locked(pg_temp.trip(), true);
+select throws_ok($$ select pg_temp.remove('{b}') $$, 'P0001', null, 'nobody can leave a locked list');
+select throws_ok($$ select pg_temp.remove('{a}') $$, 'P0001', null, 'nor remove someone else');
+select lives_ok($$ select update_trip(pg_temp.trip(), 'Vakantie', '{}', '{}') $$,
+  'the name of a locked list can change');
+select pg_temp.log_in('d');
+select throws_ok($$ select pg_temp.remove('{b}') $$, 'P0001', null, 'an admin cannot remove either');
+select pg_temp.log_in('b');
+select set_trip_locked(pg_temp.trip(), false);
 select lives_ok($$ select pg_temp.remove('{b}') $$, 'a member can leave a list');
 select throws_ok($$ select pg_temp.remove('{a}') $$, '42501', null,
   'someone who left cannot change the list');

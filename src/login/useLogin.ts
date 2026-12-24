@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { watchLogin } from '../data/auth'
+import { hasStoredLogin, watchLogin } from '../data/auth'
 
-export type LoginState = 'checking' | 'loggedIn' | 'loggedOut'
-
-export function useLogin(): LoginState {
-  const [state, setState] = useState<LoginState>('checking')
-  useEffect(() => watchLogin((loggedIn) => setState(loggedIn ? 'loggedIn' : 'loggedOut')), [])
-  return state
+/**
+ * Starts with what this device remembers, so the app shows at once. Renewing a
+ * login takes a moment; if that is refused, the login page follows.
+ */
+export function useLogin(): boolean {
+  const [loggedIn, setLoggedIn] = useState(hasStoredLogin)
+  useEffect(() => watchLogin(setLoggedIn), [])
+  return loggedIn
 }

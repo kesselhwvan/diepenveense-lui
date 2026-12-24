@@ -2,13 +2,13 @@ import { formatDay, today } from '../../components/days'
 import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
-import { useLoad } from '../../components/useLoad'
+import { useCachedLoad } from '../../components/useCachedLoad'
 import { listPolls } from '../../data/polls'
-import { bestDays, isPast } from './polls'
+import { bestDays, isPast, pollsPageKey } from './polls'
 import type { Poll } from './types'
 
 export function PollsPage() {
-  const polls = useLoad(listPolls, 'polls')
+  const polls = useCachedLoad(listPolls, pollsPageKey)
 
   return (
     <Page title="Datumprikker" hideTitle back="/" loading={polls.status === 'loading'}>

@@ -2,20 +2,16 @@ import { useState } from 'react'
 import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
-import { useLoad } from '../../components/useLoad'
-import { getCurrentPersonId, listTrips } from '../../data/expenses'
+import { useCachedLoad } from '../../components/useCachedLoad'
 import { EmptyTrashButton } from './EmptyTrashButton'
 import { LockIcon } from './LockIcon'
+import { loadTripsPage, tripsPageKey } from './loadPages'
 import { participants } from './personName'
 import { isMember, isOpen, maxOpenTrips, type Trip } from './types'
 
 export function TripsPage() {
   const [timesEmptied, setTimesEmptied] = useState(0)
-  const loaded = useLoad(
-    () => Promise.all([listTrips(), getCurrentPersonId()]),
-    'trips',
-    timesEmptied,
-  )
+  const loaded = useCachedLoad(loadTripsPage, tripsPageKey, timesEmptied)
 
   return (
     <Page title="Wie betaalt wat" hideTitle back="/" loading={loaded.status === 'loading'}>

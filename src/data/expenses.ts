@@ -1,6 +1,6 @@
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
 import { getCurrentUserId } from './auth'
-import { supabase } from './supabase'
+import { db } from './supabase'
 
 interface ProfileRow {
   id: string
@@ -40,7 +40,7 @@ export async function getCurrentPersonId(): Promise<string> {
 }
 
 export async function listPeople(): Promise<Person[]> {
-  const { data } = await supabase
+  const { data } = await db
     .from('profiles')
     .select('id, display_name')
     .overrideTypes<ProfileRow[], { merge: false }>()
@@ -50,7 +50,7 @@ export async function listPeople(): Promise<Person[]> {
 
 /** Every list, newest first, including lists the current person is not on. */
 export async function listTrips(): Promise<Trip[]> {
-  const { data } = await supabase
+  const { data } = await db
     .from('trips')
     .select(tripColumns)
     .order('created_at', { ascending: false })
@@ -60,7 +60,7 @@ export async function listTrips(): Promise<Trip[]> {
 }
 
 export async function getTrip(tripId: string): Promise<Trip | undefined> {
-  const { data } = await supabase
+  const { data } = await db
     .from('trips')
     .select(tripColumns)
     .eq('id', tripId)
@@ -76,7 +76,7 @@ export function isTooManyTrips(error: unknown): boolean {
 
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
 export async function addTrip(name: string, memberIds: string[]): Promise<string> {
-  const { data } = await supabase
+  const { data } = await db
     .rpc('create_trip', { p_name: name, p_member_ids: memberIds })
     .throwOnError()
   return data
@@ -84,7 +84,7 @@ export async function addTrip(name: string, memberIds: string[]): Promise<string
 
 /** Puts the current person on the list. */
 export async function joinTrip(tripId: string): Promise<void> {
-  await supabase.rpc('join_trip', { p_trip_id: tripId }).throwOnError()
+  await db.rpc('join_trip', { p_trip_id: tripId }).throwOnError()
 }
 
 export async function updateTrip(
@@ -93,7 +93,7 @@ export async function updateTrip(
   addIds: string[],
   removeIds: string[],
 ): Promise<void> {
-  await supabase
+  await db
     .rpc('update_trip', {
       p_trip_id: tripId,
       p_name: name,
@@ -105,36 +105,36 @@ export async function updateTrip(
 
 /** Nobody can be added to a locked list or join it. */
 export async function setTripLocked(tripId: string, locked: boolean): Promise<void> {
-  await supabase.rpc('set_trip_locked', { p_trip_id: tripId, p_locked: locked }).throwOnError()
+  await db.rpc('set_trip_locked', { p_trip_id: tripId, p_locked: locked }).throwOnError()
 }
 
 /** Closes the list: its people and expenses can no longer change. */
 export async function settleTrip(tripId: string): Promise<void> {
-  await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
+  await db.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: true }).throwOnError()
 }
 
 /** Only an admin can do this. */
 export async function reopenTrip(tripId: string): Promise<void> {
-  await supabase.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
+  await db.rpc('set_trip_settled', { p_trip_id: tripId, p_settled: false }).throwOnError()
 }
 
 /** Moves the list to the trash. Its people and expenses are kept. */
 export async function deleteTrip(tripId: string): Promise<void> {
-  await supabase.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }).throwOnError()
+  await db.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }).throwOnError()
 }
 
 export async function restoreTrip(tripId: string): Promise<void> {
-  await supabase.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }).throwOnError()
+  await db.rpc('set_trip_deleted', { p_trip_id: tripId, p_deleted: false }).throwOnError()
 }
 
 /** Deletes lists that are in the trash for good, with their expenses. */
 export async function eraseTrips(tripIds: string[]): Promise<void> {
-  await supabase.rpc('erase_trips', { p_trip_ids: tripIds }).throwOnError()
+  await db.rpc('erase_trips', { p_trip_ids: tripIds }).throwOnError()
 }
 
 /** Newest first. Empty if the current person may not see them. */
 export async function listExpenses(tripId: string): Promise<Expense[]> {
-  const { data } = await supabase
+  const { data } = await db
     .from('expenses')
     .select(expenseColumns)
     .eq('trip_id', tripId)
@@ -154,11 +154,11 @@ export async function updateExpense(expenseId: string, changed: NewExpense): Pro
 }
 
 export async function deleteExpense(expenseId: string): Promise<void> {
-  await supabase.rpc('delete_expense', { p_expense_id: expenseId }).throwOnError()
+  await db.rpc('delete_expense', { p_expense_id: expenseId }).throwOnError()
 }
 
 async function saveExpense(expenseId: string | null, expense: NewExpense): Promise<void> {
-  await supabase
+  await db
     .rpc('save_expense', {
       p_expense_id: expenseId,
       p_trip_id: expense.tripId,

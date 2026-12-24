@@ -1,5 +1,5 @@
 import type { Poll } from '../features/dates/types'
-import { supabase } from './supabase'
+import { db } from './supabase'
 
 interface PollRow {
   id: string
@@ -19,7 +19,7 @@ const pollColumns =
 
 /** Newest first. */
 export async function listPolls(): Promise<Poll[]> {
-  const { data } = await supabase
+  const { data } = await db
     .from('polls')
     .select(pollColumns)
     .order('created_at', { ascending: false })
@@ -29,7 +29,7 @@ export async function listPolls(): Promise<Poll[]> {
 }
 
 export async function getPoll(pollId: string): Promise<Poll | undefined> {
-  const { data } = await supabase
+  const { data } = await db
     .from('polls')
     .select(pollColumns)
     .eq('id', pollId)
@@ -40,19 +40,19 @@ export async function getPoll(pollId: string): Promise<Poll | undefined> {
 
 /** Returns the new poll's id. */
 export async function addPoll(name: string, days: string[]): Promise<string> {
-  const { data } = await supabase
+  const { data } = await db
     .rpc('create_poll', { p_name: name, p_days: days })
     .throwOnError()
   return data
 }
 
 export async function addPollDates(pollId: string, days: string[]): Promise<void> {
-  await supabase.rpc('add_poll_dates', { p_poll_id: pollId, p_days: days }).throwOnError()
+  await db.rpc('add_poll_dates', { p_poll_id: pollId, p_days: days }).throwOnError()
 }
 
 /** Saves the current person's own answer. */
 export async function answerPoll(pollId: string, day: string, available: boolean): Promise<void> {
-  await supabase
+  await db
     .rpc('answer_poll', { p_poll_id: pollId, p_day: day, p_available: available })
     .throwOnError()
 }
@@ -64,7 +64,7 @@ export async function answerPollFor(
   personId: string,
   available: boolean,
 ): Promise<void> {
-  await supabase
+  await db
     .rpc('answer_poll_for', {
       p_poll_id: pollId,
       p_day: day,
@@ -76,17 +76,17 @@ export async function answerPollFor(
 
 /** Admins only. */
 export async function renamePoll(pollId: string, name: string): Promise<void> {
-  await supabase.rpc('rename_poll', { p_poll_id: pollId, p_name: name }).throwOnError()
+  await db.rpc('rename_poll', { p_poll_id: pollId, p_name: name }).throwOnError()
 }
 
 /** Admins only. Also deletes the answers for that day. The last date has to stay. */
 export async function deletePollDate(pollId: string, day: string): Promise<void> {
-  await supabase.rpc('delete_poll_date', { p_poll_id: pollId, p_day: day }).throwOnError()
+  await db.rpc('delete_poll_date', { p_poll_id: pollId, p_day: day }).throwOnError()
 }
 
 /** Admins only. Deletes the poll for good. */
 export async function deletePoll(pollId: string): Promise<void> {
-  await supabase.rpc('delete_poll', { p_poll_id: pollId }).throwOnError()
+  await db.rpc('delete_poll', { p_poll_id: pollId }).throwOnError()
 }
 
 function toPoll(row: PollRow): Poll {
