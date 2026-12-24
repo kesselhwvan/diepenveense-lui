@@ -1,4 +1,7 @@
 import { expect, it, vi } from 'vitest'
+import type { Poll, PollAnswer, PollDate } from '../features/dates/types'
+import type { Expense, ExpenseShare, Person, Trip } from '../features/expenses/types'
+import type { People } from './people'
 import { clearStores, createStore, isOffline } from './store'
 
 /** A server whose answers the test gives one by one. */
@@ -114,4 +117,38 @@ it('forgets everything after logging out, also an answer that comes later', asyn
   expect(store.read().data).toBeUndefined()
   await server.answer('of the second person')
   expect(store.read().data).toBe('of the second person')
+})
+
+// The phone keeps data between versions of the app. If this test fails, the data
+// got another shape: change it here and raise `dataFormat` in store.ts.
+it('still stores data in the format that the last version can read', () => {
+  const person: Record<keyof Person, true> = { id: true, name: true }
+  const people: Record<keyof People, true> = { people: true, currentPersonId: true, isAdmin: true }
+  const trip: Record<keyof Trip, true> = {
+    id: true,
+    name: true,
+    members: true,
+    settled: true,
+    locked: true,
+    deleted: true,
+    canManage: true,
+    createdById: true,
+  }
+  const expense: Record<keyof Expense, true> = {
+    id: true,
+    tripId: true,
+    payerId: true,
+    enteredById: true,
+    cents: true,
+    description: true,
+    date: true,
+    shares: true,
+  }
+  const share: Record<keyof ExpenseShare, true> = { personId: true, times: true, cents: true }
+  const poll: Record<keyof Poll, true> = { id: true, name: true, dates: true }
+  const date: Record<keyof PollDate, true> = { day: true, answers: true }
+  const answer: Record<keyof PollAnswer, true> = { personId: true, name: true, available: true }
+  expect([person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
+    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,shares personId,times,cents id,name,dates day,answers personId,name,available',
+  )
 })

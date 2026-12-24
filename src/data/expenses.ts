@@ -79,23 +79,39 @@ const closed = new Map<string, Store<Expense[]>>()
 export function closedExpenses(tripId: string): Store<Expense[]> {
   let store = closed.get(tripId)
   if (!store) {
-    store = createStore<Expense[]>(null, async () => {
-      const rows = await readAll<ExpenseRow>((from, to) =>
-        db
-          .from('expenses')
-          .select(expenseColumns)
-          .eq('trip_id', tripId)
-          .order('expense_date', { ascending: false })
-          .order('created_at', { ascending: false })
-          .order('id')
-          .range(from, to),
-      )
-      const { people } = await loadPeople()
-      return rows.map((row) => toExpense(row, people))
-    })
+    store = createStore<Expense[]>(null, () => readClosedExpenses([tripId]))
     closed.set(tripId, store)
   }
   return store
+}
+
+/** Loads the expenses of closed lists ahead in one go, so these also open at once. */
+export async function preloadClosedExpenses(tripIds: string[]): Promise<void> {
+  const missing = tripIds.filter((id) => closedExpenses(id).read().data === undefined)
+  if (missing.length === 0) return
+  try {
+    const expenses = await readClosedExpenses(missing)
+    for (const id of missing) {
+      closedExpenses(id).set(expenses.filter((expense) => expense.tripId === id))
+    }
+  } catch {
+    // The page of the list tries again and tells what went wrong.
+  }
+}
+
+async function readClosedExpenses(tripIds: string[]): Promise<Expense[]> {
+  const people = lists.read().data?.people ?? (await loadPeople()).people
+  const rows = await readAll<ExpenseRow>((from, to) =>
+    db
+      .from('expenses')
+      .select(expenseColumns)
+      .in('trip_id', tripIds)
+      .order('expense_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  )
+  return rows.map((row) => toExpense(row, people))
 }
 
 /** Whether a change failed because the person who made the list has too many open ones. */

@@ -1,10 +1,14 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { services } from '../services'
+import { saveSnapshot } from '../snapshot'
 import { Page } from './Page'
 
 export function ServicesPage() {
-  useEffect(() => services.forEach((service) => void service.preload()), [])
+  useEffect(() => {
+    services.forEach((service) => void service.preload())
+    saveSnapshot()
+  }, [])
 
   return (
     <Page title="Start" hideTitle>

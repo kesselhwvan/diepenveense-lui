@@ -12,8 +12,15 @@
     <title>Diepenveense Lui</title>
   </head>
   <body>
-    <!-- The yellow bar shows at once; the app replaces it when it has loaded. -->
+    <!-- Until the app has started: the yellow bar, or a picture of this page from last time. -->
     <div id="root"><div class="app-bar"><div></div></div></div>
+    <script>
+      // See src/snapshot.ts. Only for someone who is logged in on this device.
+      try {
+        var page = JSON.parse(localStorage.getItem('data:snapshots'))[location.hash || '#/']
+        if (page) document.getElementById('root').innerHTML = page
+      } catch (error) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

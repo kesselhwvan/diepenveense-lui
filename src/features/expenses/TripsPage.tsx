@@ -1,9 +1,10 @@
+import { useEffect } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
-import { eraseTrips, lists } from '../../data/expenses'
+import { eraseTrips, lists, preloadClosedExpenses } from '../../data/expenses'
 import { LockIcon } from './LockIcon'
 import { participants } from './personName'
 import { isMember, isOpen, maxOpenTrips, type Trip } from './types'
@@ -30,6 +31,11 @@ function TripsByStatus({ trips, currentPersonId }: { trips: Trip[]; currentPerso
   const deleted = closed.filter((trip) => trip.deleted)
   const isFull =
     open.filter((trip) => trip.createdById === currentPersonId).length >= maxOpenTrips
+  const likelyNext = settled.slice(0, 10).map((trip) => trip.id).join()
+  useEffect(() => {
+    if (likelyNext) void preloadClosedExpenses(likelyNext.split(','))
+  }, [likelyNext])
+
   const erasable = deleted.filter((trip) => trip.canManage)
 
   return (
