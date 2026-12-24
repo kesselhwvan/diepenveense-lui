@@ -28,7 +28,6 @@ export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
           <circle cx="12" cy="12" r="2" />
           <circle cx="19" cy="12" r="2" />
         </svg>
-        Bewerken
       </Link>
       <button
         type="button"
@@ -36,7 +35,6 @@ export function TripButtons({ trip, onChanged, onError }: TripButtonsProps) {
         onClick={toggleLock}
       >
         <LockIcon locked={trip.locked} />
-        {trip.locked ? 'Gesloten' : 'Open'}
       </button>
     </div>
   )

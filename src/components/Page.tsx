@@ -36,11 +36,11 @@ export function Page({
     <>
       <main className={hasBottomBar ? 'page above-bottom-bar' : 'page'}>
         <header className={hideTitle ? 'visually-hidden' : 'page-header'}>
-          <div className="page-title">
+          <div className="title-row">
             <h1>{title}</h1>
-            {subtitle && <p>{subtitle}</p>}
+            {action}
           </div>
-          {action}
+          {subtitle && <p>{subtitle}</p>}
         </header>
         {loading && <p>Laden…</p>}
         {children}

@@ -68,49 +68,49 @@ h2 {
 }
 
 .page-header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-medium);
   margin-bottom: var(--space-medium);
 }
 
-.page-title {
-  flex: 1;
-  min-width: 0;
+/* A short title is in the middle of the buttons. A long one starts level with them. */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
 }
 
-.page-title h1 {
+.title-row h1 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
 }
 
-.page-title p {
+.title-row > :not(h1) {
+  flex: none;
+  align-self: flex-start;
+}
+
+.page-header p {
   margin: var(--space-small) 0 0;
   color: var(--color-muted);
 }
 
-/* Square buttons with an icon and one word. */
+/* Square buttons with only an icon. */
 .square-buttons {
   display: flex;
-  flex: none;
   gap: var(--space-small);
 }
 
 .square-buttons > * {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
-  width: 4rem;
-  height: 4rem;
+  width: 3.25rem;
+  height: 3.25rem;
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: inherit;
-  font: inherit;
-  font-size: var(--font-size-tiny);
-  text-decoration: none;
   touch-action: manipulation;
 }
 
@@ -458,6 +458,20 @@ button.text-link {
   margin: 0 calc(var(--touch-size) + var(--space-medium)) var(--space-small) 0;
   padding: 0;
   line-height: var(--touch-size);
+}
+
+/* Centres the capitals instead of the whole line, so the text is level with the plus. */
+@supports (text-box: trim-both cap alphabetic) {
+  .with-new-button summary {
+    min-height: 0;
+    padding: calc((var(--touch-size) - 1cap) / 2) 0;
+    line-height: normal;
+    text-box: trim-both cap alphabetic;
+  }
+
+  .heading-row h2 {
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .with-new-button .round-button {
