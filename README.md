@@ -71,4 +71,4 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 
 ## Logo
 
-`public/logo.webp` is adapted from the [Go Ahead Eagles logo](https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_logo_2015-heden.png) by Go Ahead Eagles, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Change made: the text at the top now reads "Diepenveense Lui". The adapted logo is also licensed under CC BY-SA 4.0. Keep the credit on the start screen (`src/components/LogoCredit.tsx`) as long as the logo is used.
+`public/logo.webp` is adapted from the [Go Ahead Eagles logo](https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_logo_2015-heden.png) by Go Ahead Eagles, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Change made: the text at the top now reads "Diepenveense Lui". The adapted logo is also licensed under CC BY-SA 4.0. Keep the credit on the login screen (`src/login/LogoCredit.tsx`) as long as the logo is used.
