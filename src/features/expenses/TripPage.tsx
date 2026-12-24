@@ -110,7 +110,6 @@ export function TripPage() {
   return (
     <Page
       title={trip.name}
-      subtitle={participants(trip)}
       back={back}
       action={
         !trip.settled && (
