@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'anna@example.com'),
@@ -67,10 +67,12 @@ select lives_ok('select set_trip_locked(pg_temp.trip(), false)', 'another member
 select pg_temp.log_in('c');
 select lives_ok('select join_trip(pg_temp.trip())', 'then a friend can join');
 select lives_ok('select set_trip_settled(pg_temp.trip(), true)', 'every member can settle');
-select set_trip_settled(pg_temp.trip(), false);
+select throws_ok('select set_trip_settled(pg_temp.trip(), false)', '42501', null,
+  'a member cannot reopen');
 
 -- The admin, who is not on the list.
 select pg_temp.log_in('d');
+select lives_ok('select set_trip_settled(pg_temp.trip(), false)', 'an admin can reopen any list');
 select is((select count(*)::int from expenses), 2, 'an admin sees all expenses');
 select is((select count(*)::int from expense_shares), 2, 'an admin sees all shares');
 select lives_ok('select pg_temp.save(pg_temp.expense(), 400)', 'an admin can change any expense');

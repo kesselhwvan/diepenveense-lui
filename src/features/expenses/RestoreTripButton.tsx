@@ -14,7 +14,7 @@ export function RestoreTripButton({ tripId }: { tripId: string }) {
     } catch (failure) {
       setError(
         isTooManyTrips(failure)
-          ? `Er zijn al ${maxOpenTrips} open lijsten. Verreken er eerst een.`
+          ? `Wie deze lijst maakte, heeft al ${maxOpenTrips} open lijsten.`
           : 'De lijst kon niet worden teruggezet. Probeer het opnieuw.',
       )
     }

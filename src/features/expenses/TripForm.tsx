@@ -44,7 +44,7 @@ export function TripForm({
     } catch (failure) {
       setError(
         isTooManyTrips(failure)
-          ? `Er zijn al ${maxOpenTrips} open lijsten. Verreken er eerst een.`
+          ? `Je hebt al ${maxOpenTrips} open lijsten gemaakt. Verreken er eerst een.`
           : 'De lijst kon niet worden opgeslagen. Probeer het opnieuw.',
       )
       setSaving(false)

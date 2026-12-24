@@ -16,21 +16,8 @@ export function TripsPage() {
     `trips/${timesEmptied}`,
   )
 
-  const isFull =
-    loaded.status === 'ready' && loaded.data[0].filter(isOpen).length >= maxOpenTrips
-
   return (
     <Page title="Wie betaalt wat" hideTitle back="/" loading={loaded.status === 'loading'}>
-      <div className="heading-row">
-        <h2>Lijsten</h2>
-        {!isFull && <NewButton to="/expenses/new" label="Nieuwe lijst" />}
-      </div>
-      {isFull && (
-        <p>
-          Er zijn al {maxOpenTrips} open lijsten, het maximum voor de hele groep. Verreken er een om
-          een nieuwe te kunnen maken.
-        </p>
-      )}
       {loaded.status === 'error' && <p>De lijsten konden niet worden geladen.</p>}
       {loaded.status === 'ready' && (
         <TripsByStatus
@@ -58,16 +45,30 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
   const closed = trips.filter((trip) => isMine(trip) || trip.canManage)
   const settled = closed.filter((trip) => !trip.deleted && trip.settled)
   const deleted = closed.filter((trip) => trip.deleted)
+  const isFull =
+    open.filter((trip) => trip.createdById === currentPersonId).length >= maxOpenTrips
   const erasable = deleted.filter((trip) => trip.canManage)
 
   return (
     <>
-      <TripList trips={current} emptyText="Je staat nog op geen enkele open lijst." />
+      <div className="with-new-button">
+        <details className="archive" open>
+          <summary>Lijsten ({current.length})</summary>
+          {isFull && (
+            <p>
+              Je hebt {maxOpenTrips} open lijsten gemaakt, het maximum per persoon. Verreken er een om
+              een nieuwe te kunnen maken.
+            </p>
+          )}
+          <TripList trips={current} emptyText="Nog geen lijsten. Maak er een met de plusknop." />
+        </details>
+        {!isFull && <NewButton to="/expenses/new" label="Nieuwe lijst" />}
+      </div>
       {joinable.length > 0 && (
-        <>
-          <h2>Lijsten waar je niet op staat</h2>
+        <details className="archive" open>
+          <summary>Lijsten waar je niet op staat ({joinable.length})</summary>
           <TripList trips={joinable} />
-        </>
+        </details>
       )}
       <details className="archive">
         <summary>Verrekend ({settled.length})</summary>

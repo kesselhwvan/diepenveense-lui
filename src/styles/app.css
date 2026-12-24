@@ -392,6 +392,28 @@ button.text-link {
   cursor: pointer;
 }
 
+/* The plus button sits next to the summary, not in it: tapping it must not fold the section. */
+.with-new-button {
+  position: relative;
+}
+
+.with-new-button .archive {
+  margin-top: 0;
+}
+
+/* As high as the button, with the text in the middle. */
+.with-new-button summary {
+  margin-bottom: var(--space-small);
+  padding: 0;
+  line-height: var(--touch-size);
+}
+
+.with-new-button .round-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 .button:disabled {
   opacity: 0.5;
 }

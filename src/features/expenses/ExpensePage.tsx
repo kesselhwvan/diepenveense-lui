@@ -46,7 +46,7 @@ export function ExpensePage() {
   return (
     <Page title={asAdmin ? `${title} (admin)` : title} back={back}>
       {trip.settled ? (
-        <p>Deze lijst is verrekend. Heropen de lijst om iets te wijzigen.</p>
+        <p>Deze lijst is verrekend. Alleen een admin kan hem heropenen.</p>
       ) : (
         <ExpenseForm
           trip={trip}
