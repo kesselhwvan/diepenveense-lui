@@ -8,6 +8,7 @@ import { calculateBalances, settle } from './balances'
 import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
 import { loadTripPage, tripPageKey } from './loadPages'
+import { LogbookButton } from './LogbookButton'
 import { PaymentList } from './PaymentList'
 import { participants } from './personName'
 import { ReopenTripButton } from './ReopenTripButton'
@@ -152,6 +153,7 @@ export function TripPage() {
           Verrekenen
         </button>
       )}
+      {trip.settled && <LogbookButton trip={trip} />}
       {trip.settled && trip.canManage && (
         <ReopenTripButton tripId={trip.id} onReopened={reload} />
       )}

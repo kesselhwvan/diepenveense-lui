@@ -63,6 +63,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
 - Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.
 - Table Editor, `profiles`: `is_admin` makes someone an admin, who can see, change and delete everything. Others can change every expense on the lists they are on, but only their own answers in a date poll. Buttons that only an admin sees say "(admin)".
+- Every saved change to a list is recorded in `trip_log`, by triggers in the database. The people on a settled list can download this record as a text file ("Logboek"). Emptying the trash deletes it.
 - Everyone can have at most ten open lists that they made. Only an admin can reopen a settled list. To change that, change `max_open_trips` in a new migration and `maxOpenTrips` in `src/features/expenses/types.ts`.
 
 ## Keeping everything running
