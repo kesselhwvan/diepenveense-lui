@@ -28,7 +28,7 @@ function CurrentAndPastPolls({ polls }: { polls: Poll[] }) {
 
   return (
     <>
-      <PollList polls={current} emptyText="Start een nieuwe datumprikker met de plusknop." />
+      <PollList polls={current} emptyText="Start een datumprikker met de plusknop." />
       <details className="archive">
         <summary>Archief ({past.length})</summary>
         <PollList polls={past} emptyText="Hier komen datumprikkers waarvan alle datums voorbij zijn." />

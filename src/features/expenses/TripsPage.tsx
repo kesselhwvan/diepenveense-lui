@@ -49,7 +49,7 @@ function TripsByStatus({ trips, currentPersonId }: { trips: Trip[]; currentPerso
               een nieuwe te kunnen maken.
             </p>
           )}
-          <TripList trips={current} emptyText="Start een nieuwe lijst met de plusknop." />
+          <TripList trips={current} emptyText="Start een lijst met de plusknop." />
         </details>
         {!isFull && <NewButton to="/expenses/new" label="Nieuwe lijst" />}
       </div>
