@@ -1,3 +1,4 @@
+import type { LogLine } from '../features/expenses/logbook'
 import type { Expense, NewExpense, Person, Trip } from '../features/expenses/types'
 import { getCurrentUserId } from './auth'
 import { db } from './supabase'
@@ -172,6 +173,42 @@ async function saveExpense(expenseId: string | null, expense: NewExpense): Promi
       })),
     })
     .throwOnError()
+}
+
+interface LogRow {
+  expense_id: string | null
+  at: string
+  user_id: string | null
+  kind: string
+  value: unknown
+}
+
+// The server never sends more rows than this at once.
+const logPageSize = 1000
+
+/** Every saved change to a list, oldest first. */
+export async function listLog(tripId: string): Promise<LogLine[]> {
+  const lines: LogLine[] = []
+  while (true) {
+    const { data } = await db
+      .from('trip_log')
+      .select('expense_id, at, user_id, kind, value')
+      .eq('trip_id', tripId)
+      .order('id')
+      .range(lines.length, lines.length + logPageSize - 1)
+      .overrideTypes<LogRow[], { merge: false }>()
+      .throwOnError()
+    lines.push(
+      ...data.map((row) => ({
+        expenseId: row.expense_id,
+        at: row.at,
+        personId: row.user_id,
+        kind: row.kind,
+        value: row.value,
+      })),
+    )
+    if (data.length < logPageSize) return lines
+  }
 }
 
 function toPerson(row: ProfileRow): Person {
