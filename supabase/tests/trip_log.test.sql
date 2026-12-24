@@ -72,7 +72,8 @@ select is((select value from trip_log order by id desc limit 1),
 select update_trip(pg_temp.trip(), 'Reis', '{}', array[pg_temp.person('c')]);
 select pg_temp.log_in('a');
 select set_trip_locked(pg_temp.trip(), true);
-select is(pg_temp.new_lines(), 'added,removed,locked', 'joining, leaving and locking');
+select set_trip_locked(pg_temp.trip(), false);
+select is(pg_temp.new_lines(), 'added,removed,locked,locked', 'joining, leaving, locking and unlocking');
 select delete_expense(pg_temp.expense());
 select is(pg_temp.new_lines(), 'deleted', 'a deleted expense');
 select is((select count(*)::int from trip_log where expense_id = pg_temp.expense()), 8,

@@ -63,8 +63,8 @@ select lives_ok('select set_trip_locked(pg_temp.trip(), true)', 'any member can 
 select lives_ok('select pg_temp.save(null, 50)', 'members can still add expenses');
 select throws_ok($$ select update_trip(pg_temp.trip(), 'Vakantie', array[pg_temp.person('c')], '{}') $$,
   'P0001', null, 'nobody can be added to a locked list');
-select lives_ok($$ select update_trip(pg_temp.trip(), 'Zomer', '{}', '{}') $$,
-  'a locked list can still be renamed');
+select throws_ok($$ select update_trip(pg_temp.trip(), 'Zomer', '{}', '{}') $$, 'P0001', null,
+  'a locked list cannot be renamed');
 select pg_temp.log_in('c');
 select throws_ok('select join_trip(pg_temp.trip())', 'P0001', null, 'nobody can join a locked list');
 select throws_ok('select set_trip_locked(pg_temp.trip(), false)', '42501', null,

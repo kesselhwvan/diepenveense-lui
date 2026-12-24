@@ -36,8 +36,8 @@ select pg_temp.log_in('b');
 select set_trip_locked(pg_temp.trip(), true);
 select throws_ok($$ select pg_temp.remove('{b}') $$, 'P0001', null, 'nobody can leave a locked list');
 select throws_ok($$ select pg_temp.remove('{a}') $$, 'P0001', null, 'nor remove someone else');
-select lives_ok($$ select update_trip(pg_temp.trip(), 'Vakantie', '{}', '{}') $$,
-  'the name of a locked list can change');
+select throws_ok($$ select update_trip(pg_temp.trip(), 'Reis', '{}', '{}') $$, 'P0001', null,
+  'nor change its name');
 select pg_temp.log_in('d');
 select throws_ok($$ select pg_temp.remove('{b}') $$, 'P0001', null, 'an admin cannot remove either');
 select pg_temp.log_in('b');

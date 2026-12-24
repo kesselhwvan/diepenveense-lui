@@ -79,12 +79,14 @@ export function TripForm({
 
   return (
     <form className="form" onSubmit={save} noValidate>
+      {trip?.locked && <p>De lijst is gesloten. Open hem eerst om iets te wijzigen.</p>}
       <label>
         Naam (verplicht)
         <input
           autoFocus={!trip}
           autoComplete="off"
           maxLength={60}
+          disabled={trip?.locked}
           value={name}
           onChange={(event) => {
             setName(event.target.value)
@@ -94,7 +96,6 @@ export function TripForm({
       </label>
       <fieldset>
         <legend>Wie doen er mee?</legend>
-        {trip?.locked && <p>De lijst is gesloten. Open hem eerst om te wijzigen wie er meedoen.</p>}
         {!trip?.locked && (
           <label className="checkbox everyone">
             <input type="checkbox" checked={everyone} onChange={toggleEveryone} />
@@ -127,9 +128,11 @@ export function TripForm({
           {error}
         </p>
       )}
-      <button className="button" type="submit" disabled={saving}>
-        {submitLabel}
-      </button>
+      {!trip?.locked && (
+        <button className="button" type="submit" disabled={saving}>
+          {submitLabel}
+        </button>
+      )}
     </form>
   )
 }
