@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { today } from '../../components/days'
 import { splitByTimes } from './balances'
-import { centsToInput, parseCents } from './money'
+import { centsToInput, maxExpenseCents, parseCents } from './money'
 import { TimesStepper } from './TimesStepper'
 import type { Expense, NewExpense, Trip } from './types'
 import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
@@ -56,6 +56,7 @@ export function ExpenseForm({
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
+    if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan € 10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
@@ -104,7 +105,7 @@ export function ExpenseForm({
         />
       </label>
       <label>
-        Omschrijving
+        Omschrijving (verplicht)
         <input
           value={draft.description}
           maxLength={200}
