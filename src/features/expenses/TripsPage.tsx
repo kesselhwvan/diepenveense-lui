@@ -65,7 +65,7 @@ function TripsByStatus({ trips, currentPersonId, onTrashEmptied }: TripsByStatus
         {!isFull && <NewButton to="/expenses/new" label="Nieuwe lijst" />}
       </div>
       {joinable.length > 0 && (
-        <details className="archive" open>
+        <details className="archive">
           <summary>Lijsten waar je niet op staat ({joinable.length})</summary>
           <TripList trips={joinable} />
         </details>
