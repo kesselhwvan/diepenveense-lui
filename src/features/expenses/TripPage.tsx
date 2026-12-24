@@ -69,12 +69,6 @@ export function TripPage() {
     )
   }
 
-  const joinButton = (
-    <button className="button" type="button" onClick={join}>
-      Meedoen
-    </button>
-  )
-
   if (!canOpen(trip, currentPersonId)) {
     return (
       <Page title={trip.name} subtitle={participants(trip)} back={back}>
@@ -87,7 +81,9 @@ export function TripPage() {
         ) : (
           <>
             <p>Je doet nog niet mee. Doe mee om uitgaven te zien en toe te voegen.</p>
-            {joinButton}
+            <button className="button" type="button" onClick={join}>
+              Meedoen
+            </button>
           </>
         )}
         {error && (
@@ -166,7 +162,6 @@ export function TripPage() {
           Verrekenen
         </button>
       )}
-      {!isMember(trip, currentPersonId) && !trip.settled && !trip.locked && joinButton}
       {trip.settled && trip.canManage && (
         <ReopenTripButton tripId={trip.id} onReopened={reload} />
       )}
