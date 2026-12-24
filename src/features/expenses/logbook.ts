@@ -116,10 +116,14 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
-/** Such as "19 dec 2026 11:30", always equally long, in the time zone of the phone. */
+/** Such as "19 dec 2026 11:30:05", always equally long, in the time zone of the phone. */
 function formatMoment(at: string): string {
   const moment = new Date(at)
   const day = moment.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' })
-  const time = moment.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+  const time = moment.toLocaleTimeString('nl-NL', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
   return `${day.replace('.', '')} ${time}`
 }
