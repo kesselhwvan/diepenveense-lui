@@ -22,6 +22,7 @@ export function LoginPage() {
           <CodeForm
             email={email}
             onLoggedIn={clearPendingEmail}
+            onNewCode={() => savePendingEmail(email)}
             onStartOver={() => {
               clearPendingEmail()
               setEmail(null)

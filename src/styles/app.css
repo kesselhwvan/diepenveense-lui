@@ -74,10 +74,9 @@ h2 {
 
 .logo {
   display: block;
-  width: 12rem;
-  max-width: 100%;
+  width: min(100%, 20rem, 40svh);
   height: auto;
-  margin: calc(2 * var(--space-large)) auto 0;
+  margin: var(--space-large) auto 0;
 }
 
 .logo-credit {
@@ -124,6 +123,16 @@ h2 {
   min-height: var(--touch-size);
   color: var(--color-accent);
   text-decoration: none;
+}
+
+/* A button that looks like a link inside a sentence. */
+.inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
 }
 
 button.text-link {
