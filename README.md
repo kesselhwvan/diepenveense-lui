@@ -31,6 +31,8 @@ To release, get the latest `main` and raise the version:
 
 `npm version patch` turns 0.0.1 into 0.0.2. Use `minor` for 0.1.0 or `major` for 1.0.0. It first runs the tests and a build, then changes the version, commits, tags and pushes. The push publishes the site.
 
+Afterwards, GitHub's list of deployments is cleaned up: only the current and the previous one stay. Every version keeps its tag.
+
 This needs two settings, made once on GitHub:
 
 - Settings, Pages: set Source to "GitHub Actions".

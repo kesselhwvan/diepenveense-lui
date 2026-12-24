@@ -39,3 +39,33 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Keeps the current and the previous deployment in the list on GitHub. This
+  # removes only the records; the website and the version tags stay.
+  clean-up:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      deployments: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENTS: repos/${{ github.repository }}/deployments
+        run: |
+          kept=0
+          # Newest first.
+          for id in $(gh api --paginate "$DEPLOYMENTS?environment=github-pages&per_page=100" --jq '.[].id'); do
+            state=$(gh api "$DEPLOYMENTS/$id/statuses" --jq '.[0].state')
+            case "$state" in
+              success | inactive) worked=yes ;;
+              failure | error) worked=no ;;
+              *) continue ;;
+            esac
+            if [ "$worked" = yes ] && [ "$kept" -lt 2 ]; then
+              kept=$((kept + 1))
+            else
+              gh api --method DELETE "$DEPLOYMENTS/$id"
+              echo "Deleted $id ($state)"
+            fi
+          done
