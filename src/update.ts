@@ -5,7 +5,6 @@
  * also looks for a new version when someone returns to the app.
  */
 
-const checkEvery = 30 * 60 * 1000
 const longestDownload = 30 * 1000
 
 let registration: ServiceWorkerRegistration | undefined
@@ -22,11 +21,9 @@ export async function startUpdates() {
     isFirst = false
   })
 
-  const check = () => {
+  document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') registration?.update().catch(() => {})
-  }
-  document.addEventListener('visibilitychange', check)
-  window.setInterval(check, checkEvery)
+  })
 
   try {
     registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
