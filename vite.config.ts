@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'logo.webp'],
       manifest: {
-        name: 'Vriendenapp',
-        short_name: 'Vrienden',
+        name: 'Diepenveense Lui',
+        short_name: 'Diepenveense Lui',
         description: 'Privé-app voor een groep vrienden',
         lang: 'nl',
         display: 'standalone',
