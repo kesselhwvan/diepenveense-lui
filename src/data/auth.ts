@@ -1,4 +1,5 @@
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
+import { clearSnapshots } from '../snapshot'
 import { clearStores } from './store'
 import { auth, hasStoredLogin } from './supabase'
 
@@ -34,7 +35,10 @@ export function watchLogin(onChange: (loggedIn: boolean) => void): () => void {
     // Without a connection an old login cannot be renewed yet, but it is kept.
     const waiting = event === 'INITIAL_SESSION' && hasStoredLogin()
     const loggedIn = session !== null || waiting
-    if (!loggedIn) clearStores()
+    if (!loggedIn) {
+      clearStores()
+      clearSnapshots()
+    }
     onChange(loggedIn)
   })
   return () => data.subscription.unsubscribe()

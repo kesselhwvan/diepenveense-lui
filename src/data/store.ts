@@ -27,8 +27,10 @@ export interface Store<T> {
   changeAtOnce: (save: () => Promise<void>, apply: (data: T) => T) => Promise<void>
 }
 
-// Data that another version of the app stored can have another shape.
-const prefix = `data:${__APP_VERSION__}:`
+// Raise this when the data gets another shape, so the app does not use old data
+// that it cannot read. A test in store.test.ts notices when that is needed.
+const dataFormat = 1
+const prefix = `data:${dataFormat}:`
 const clearers = new Set<() => void>()
 const refreshers = new Map<() => void, number>()
 
