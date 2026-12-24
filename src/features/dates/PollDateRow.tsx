@@ -1,43 +1,38 @@
-import { formatDay } from '../../components/days'
+import { formatDay, formatShortDay } from '../../components/days'
 import type { PollDate } from './types'
 
 interface PollDateRowProps {
   date: PollDate
-  /** Whether no other date suits more people. */
-  isBest: boolean
-  /** Whose answer the buttons show and change. */
-  personId: string
+  /** Whose answer the buttons show and change. Without it, there are no buttons. */
+  answererId?: string
   onAnswer: (available: boolean) => void
 }
 
-export function PollDateRow({ date, isBest, personId, onAnswer }: PollDateRowProps) {
-  const givenAnswer = date.answers.find((answer) => answer.personId === personId)?.available
+export function PollDateRow({ date, answererId, onAnswer }: PollDateRowProps) {
+  const givenAnswer = date.answers.find((answer) => answer.personId === answererId)?.available
   const label = formatDay(date.day, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <li className="poll-date">
       <div className="poll-date-text">
-        <strong>{label}</strong>
-        {isBest && <span className="badge">Meeste ja</span>}
+        <strong>{formatShortDay(date.day)}</strong>
         <Names label="Ja" date={date} available />
         <Names label="Nee" date={date} available={false} />
       </div>
-      <div className="answer" role="group" aria-label={label}>
-        <button
-          type="button"
-          aria-pressed={givenAnswer === true}
-          onClick={() => onAnswer(true)}
-        >
-          Ja
-        </button>
-        <button
-          type="button"
-          aria-pressed={givenAnswer === false}
-          onClick={() => onAnswer(false)}
-        >
-          Nee
-        </button>
-      </div>
+      {answererId && (
+        <div className="answer" role="group" aria-label={label}>
+          <button type="button" aria-pressed={givenAnswer === true} onClick={() => onAnswer(true)}>
+            Ja
+          </button>
+          <button
+            type="button"
+            aria-pressed={givenAnswer === false}
+            onClick={() => onAnswer(false)}
+          >
+            Nee
+          </button>
+        </div>
+      )}
     </li>
   )
 }

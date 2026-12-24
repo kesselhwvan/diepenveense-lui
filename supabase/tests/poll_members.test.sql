@@ -91,8 +91,7 @@ select erase_polls(array[pg_temp.poll()]);
 select is((select count(*)::int from polls where id = pg_temp.poll()), 1,
   'only polls in the trash can be erased');
 select set_poll_deleted(pg_temp.poll(), true);
-select throws_ok($$ select answer_poll_for(pg_temp.poll(), '2027-01-09', pg_temp.person('c'), true) $$,
-  '23503', null, 'only people on the poll can have answers');
+select hasnt_function('public', 'answer_poll_for', 'nobody can answer for someone else');
 select pg_temp.log_in('a');
 select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-09', false) $$, 'P0001', null,
   'nothing changes in the trash');

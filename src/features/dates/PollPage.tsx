@@ -62,7 +62,6 @@ export function PollPage() {
   return (
     <Page
       title={poll.name}
-      subtitle={participants(poll)}
       back={back}
       action={
         <GroupButtons
@@ -78,8 +77,7 @@ export function PollPage() {
       )}
       <PollView
         poll={poll}
-        currentPersonId={data.currentPersonId}
-        peopleToAnswerFor={poll.canManage ? poll.members : []}
+        answererId={isMember(poll, data.currentPersonId) ? data.currentPersonId : undefined}
       />
       {poll.canManage && (
         <DeleteGroupButton noun="datumprikker" back={back} onDelete={() => deletePoll(pollId)} />

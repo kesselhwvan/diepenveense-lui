@@ -1,4 +1,4 @@
-import { formatDay, today } from '../../components/days'
+import { formatShortDay, today } from '../../components/days'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { erasePolls, polls } from '../../data/polls'
@@ -36,6 +36,5 @@ export function PollsPage() {
 function describeBest(poll: Poll): string | undefined {
   const best = bestDays(poll.dates)
   if (best.length === 0) return undefined
-  const days = best.map((day) => formatDay(day, { weekday: 'short', day: 'numeric', month: 'short' }))
-  return `Meeste ja: ${days.join(', ')}`
+  return `Favoriet: ${best.map(formatShortDay).join(', ')}`
 }

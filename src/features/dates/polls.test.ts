@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from './month'
-import { bestDays, isPast, withAnswer } from './polls'
+import { bestDays, isPast, progress, withAnswer } from './polls'
 import type { Poll, PollDate } from './types'
 
 function date(day: string, yes: number, no = 0): PollDate {
@@ -54,6 +54,17 @@ it('adds or changes one answer, in the order of the people', () => {
     { personId: 'b', name: 'Bram', available: false },
   ])
   expect(twice.dates[1]).toBe(start.dates[1])
+})
+
+it('tells who has answered every date', () => {
+  let current = poll({ day: '2027-01-09', answers: [] }, { day: '2027-01-16', answers: [] })
+  current = withAnswer(current, '2027-01-09', 'a', true)
+  current = withAnswer(current, '2027-01-16', 'a', false)
+  current = withAnswer(current, '2027-01-16', 'b', true)
+  expect(progress(current)).toEqual({
+    done: [{ id: 'a', name: 'Anna' }],
+    waiting: [{ person: { id: 'b', name: 'Bram' }, answered: 1 }],
+  })
 })
 
 describe('daysInMonth', () => {

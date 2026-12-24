@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(38);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'anna@example.com'),
@@ -94,16 +94,14 @@ select pg_temp.log_in('a');
 select set_config('test.poll', create_poll('Borrel', '{2027-01-01,2027-01-02}')::text, true);
 select answer_poll(pg_temp.poll(), '2027-01-01', true);
 select pg_temp.log_in('b');
-select throws_ok($$ select answer_poll_for(pg_temp.poll(), '2027-01-01', pg_temp.person('a'), false) $$,
-  '42501', null, 'nobody can answer for someone else');
 select throws_ok($$ select update_poll(pg_temp.poll(), 'x', '{}', '{}') $$, '42501', null, 'nor rename a poll');
 select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, '42501', null,
   'nor delete a date');
 select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null, 'nor delete a poll');
 select pg_temp.log_in('d');
-select lives_ok($$ select answer_poll_for(pg_temp.poll(), '2027-01-01', pg_temp.person('a'), false) $$,
-  'an admin can correct an answer');
-select ok(not (select available from poll_answers), 'the answer is corrected');
+select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-01', false) $$, '23503', null,
+  'an admin who is not on the poll has no answer');
+select ok((select available from poll_answers), 'the answer of someone else stays');
 select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', '{}') $$, 'an admin can rename a poll');
 select lives_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, 'an admin can delete a date');
 select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-02') $$, 'P0001', null,
