@@ -73,7 +73,7 @@ export function TripForm({
       </label>
       <fieldset>
         <legend>Wie doen er mee?</legend>
-        {trip?.locked && <p>De lijst is op slot. Haal hem van het slot om iemand toe te voegen.</p>}
+        {trip?.locked && <p>De lijst is gesloten. Open hem eerst om iemand toe te voegen.</p>}
         {people.map((person) => {
           const isCurrentPerson = person.id === currentPersonId
           const hasExpenses = peopleWithExpenses?.has(person.id) ?? false

@@ -13,16 +13,17 @@ import { BalanceList } from './BalanceList'
 import { calculateBalances, settle } from './balances'
 import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
-import { LockTrip } from './LockTrip'
 import { PaymentList } from './PaymentList'
 import { participants } from './personName'
 import { ReopenTripButton } from './ReopenTripButton'
 import { RestoreTripButton } from './RestoreTripButton'
+import { TripButtons } from './TripButtons'
 import { canOpen, isMember } from './types'
 
 export function TripPage() {
   const { tripId = '' } = useParams()
   const [error, setError] = useState('')
+  const [lockError, setLockError] = useState('')
   const [changes, setChanges] = useState(0)
   const loaded = useLoad(
     () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
@@ -54,8 +55,7 @@ export function TripPage() {
 
   if (trip.deleted) {
     return (
-      <Page title={trip.name} back={back}>
-        <p className="participants">{participants(trip)}</p>
+      <Page title={trip.name} subtitle={participants(trip)} back={back}>
         <p>Deze lijst staat in de prullenbak.</p>
         {trip.canManage && <RestoreTripButton tripId={trip.id} />}
         {canOpen(trip, currentPersonId) && (
@@ -76,14 +76,12 @@ export function TripPage() {
 
   if (!canOpen(trip, currentPersonId)) {
     return (
-      <Page title={trip.name} back={back}>
-        <p className="participants">{participants(trip)}</p>
+      <Page title={trip.name} subtitle={participants(trip)} back={back}>
         {trip.settled ? (
           <p>Deze lijst is verrekend. Je deed niet mee.</p>
         ) : trip.locked ? (
           <p>
-            Deze lijst is op slot. Wil je meedoen? Vraag een deelnemer om de lijst van het slot te
-            halen.
+            Deze lijst is gesloten. Wil je meedoen? Vraag een deelnemer om de lijst te openen.
           </p>
         ) : (
           <>
@@ -124,20 +122,29 @@ export function TripPage() {
   return (
     <Page
       title={trip.name}
+      subtitle={participants(trip)}
       back={back}
       action={
         !trip.settled && (
-          <Link className="text-link" to={`/expenses/${trip.id}/edit`}>
-            Lijst bewerken
-          </Link>
+          <TripButtons
+            trip={trip}
+            onChanged={() => {
+              setLockError('')
+              setChanges(changes + 1)
+            }}
+            onError={setLockError}
+          />
         )
       }
     >
-      <p className="participants">{participants(trip)}</p>
+      {lockError && (
+        <p className="error" role="alert">
+          {lockError}
+        </p>
+      )}
       {!isMember(trip, currentPersonId) && (
         <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
       )}
-      {!trip.settled && <LockTrip trip={trip} onChanged={() => setChanges(changes + 1)} />}
       {trip.settled ? (
         <>
           <p>Deze lijst is verrekend.</p>
