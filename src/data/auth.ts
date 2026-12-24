@@ -47,3 +47,14 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
     .throwOnError()
   return data[0]?.is_admin ?? false
 }
+
+export async function getCurrentProfile(): Promise<{ name: string; isAdmin: boolean }> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('display_name, is_admin')
+    .eq('id', await getCurrentUserId())
+    .single()
+    .overrideTypes<{ display_name: string; is_admin: boolean }, { merge: false }>()
+    .throwOnError()
+  return { name: data.display_name, isAdmin: data.is_admin }
+}

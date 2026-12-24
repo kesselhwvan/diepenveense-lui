@@ -19,7 +19,7 @@ export default defineConfig({
         lang: 'nl',
         display: 'standalone',
         // Keep these two in step with src/styles/theme.css.
-        theme_color: '#c10230',
+        theme_color: '#ffd600',
         background_color: '#faf9f7',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

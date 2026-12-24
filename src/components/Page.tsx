@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
-import { useGoBack } from './useGoBack'
+import { AppBar } from './AppBar'
 
 interface PageProps {
   title: string
@@ -12,8 +11,8 @@ interface PageProps {
   back?: string
   /** Links or buttons at the top right, next to the title. */
   action?: ReactNode
-  /** A button in the middle of the bottom of the screen. */
-  bottomAction?: ReactNode
+  /** Leaves out the bar at the top, for when nobody is logged in. */
+  hideBar?: boolean
   /** Shows that the content is on its way. */
   loading?: boolean
   children?: ReactNode
@@ -25,27 +24,14 @@ export function Page({
   subtitle,
   back,
   action,
-  bottomAction,
+  hideBar,
   loading,
   children,
 }: PageProps) {
-  const goBack = useGoBack(back ?? '/')
-
   return (
     <>
-      <main className={bottomAction ? 'page above-bottom-bar' : 'page'}>
-        {back && (
-          <Link
-            className="text-link back-link"
-            to={back}
-            onClick={(event) => {
-              event.preventDefault()
-              goBack()
-            }}
-          >
-            ‹ Terug
-          </Link>
-        )}
+      {!hideBar && <AppBar back={back} />}
+      <main className="page">
         <header className={hideTitle ? 'visually-hidden' : 'page-header'}>
           <div className="title-row">
             <h1>{title}</h1>
@@ -56,7 +42,6 @@ export function Page({
         {loading && <p>Laden…</p>}
         {children}
       </main>
-      {bottomAction && <div className="bottom-bar">{bottomAction}</div>}
     </>
   )
 }
