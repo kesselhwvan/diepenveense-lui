@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import type { Poll, PollAnswer, PollDate } from '../features/dates/types'
-import type { Expense, ExpenseShare, Person, Trip } from '../features/expenses/types'
+import type { Expense, ExpenseShare, Trip } from '../features/expenses/types'
+import type { Person } from '../features/groups/types'
 import type { People } from './people'
 import { clearStores, createStore, isOffline } from './store'
 
@@ -146,10 +147,18 @@ it('still stores data in the format that the last version can read', () => {
     shares: true,
   }
   const share: Record<keyof ExpenseShare, true> = { personId: true, times: true, cents: true }
-  const poll: Record<keyof Poll, true> = { id: true, name: true, dates: true }
+  const poll: Record<keyof Poll, true> = {
+    id: true,
+    name: true,
+    members: true,
+    locked: true,
+    deleted: true,
+    canManage: true,
+    dates: true,
+  }
   const date: Record<keyof PollDate, true> = { day: true, answers: true }
   const answer: Record<keyof PollAnswer, true> = { personId: true, name: true, available: true }
   expect([person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
-    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,dates day,answers personId,name,available',
+    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,members,locked,deleted,canManage,dates day,answers personId,name,available',
   )
 })

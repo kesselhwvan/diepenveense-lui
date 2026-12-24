@@ -1,7 +1,7 @@
 import type { Payment } from './balances'
 import { formatCents } from './money'
-import { personName } from './personName'
-import type { Person } from './types'
+import { personName } from '../groups/personName'
+import type { Person } from '../groups/types'
 
 export function PaymentList({ payments, members }: { payments: Payment[]; members: Person[] }) {
   if (payments.length === 0) return <p>Iedereen staat quitte.</p>

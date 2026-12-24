@@ -5,7 +5,8 @@ import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
 import { deleteExpense, lists, saveExpense } from '../../data/expenses'
 import { ExpenseForm } from './ExpenseForm'
-import { canOpen, isMember, type Expense } from './types'
+import { canOpen, isMember } from '../groups/types'
+import { type Expense } from './types'
 
 /** Adds an expense, or edits one if the address contains an expense. */
 export function ExpensePage() {

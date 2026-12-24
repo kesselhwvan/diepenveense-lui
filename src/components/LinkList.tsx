@@ -5,6 +5,8 @@ export interface LinkListItem {
   to: string
   title: string
   subtitle: string
+  /** A second line below the subtitle. */
+  detail?: string
   icon?: ReactNode
 }
 
@@ -17,6 +19,7 @@ export function LinkList({ items }: { items: LinkListItem[] }) {
             <span className="list-row-text">
               <strong>{item.title}</strong>
               <small>{item.subtitle}</small>
+              {item.detail && <small>{item.detail}</small>}
             </span>
             {item.icon}
             <span aria-hidden="true">›</span>

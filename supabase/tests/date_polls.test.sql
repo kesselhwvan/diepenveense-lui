@@ -25,8 +25,9 @@ select lives_ok($$ select answer_poll(pg_temp.poll(), '2027-01-09', true) $$, 'a
 
 select pg_temp.log_in('b');
 select is((select count(*)::int from polls), 1, 'every friend can see the poll');
+select join_poll(pg_temp.poll());
 select lives_ok($$ select add_poll_dates(pg_temp.poll(), '{2027-01-09,2027-01-16}') $$,
-  'every friend can add dates');
+  'everyone on it can add dates');
 select is((select count(*)::int from poll_dates), 3, 'an existing date is not added twice');
 select is((select count(*)::int from poll_answers), 1, 'its answers are kept');
 select answer_poll(pg_temp.poll(), '2027-01-09', true);

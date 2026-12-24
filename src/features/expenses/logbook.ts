@@ -1,7 +1,7 @@
 import { formatCents } from './money'
 import { formatPercent } from './percent'
-import { personName } from './personName'
-import type { Person } from './types'
+import { personName } from '../groups/personName'
+import type { Person } from '../groups/types'
 
 /** One saved change. See `trip_log` in the database for the kinds and their values. */
 export interface LogLine {

@@ -1,58 +1,41 @@
 import { formatDay, today } from '../../components/days'
-import { LinkList } from '../../components/LinkList'
-import { NewButton } from '../../components/NewButton'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
-import { polls } from '../../data/polls'
+import { erasePolls, polls } from '../../data/polls'
+import { Overview } from '../groups/Overview'
 import { bestDays, isPast } from './polls'
 import type { Poll } from './types'
 
 export function PollsPage() {
   const { data, failed } = useStore(polls)
+  const current = data?.polls.filter((poll) => !poll.deleted) ?? []
 
   return (
     <Page title="Datumprikker" hideTitle back="/" loading={!data && !failed}>
-      <div className="heading-row">
-        <h2>Datumprikkers</h2>
-        <NewButton to="/dates/new" label="Nieuwe datumprikker" />
-      </div>
       {failed && <p>De datumprikkers konden niet worden geladen.</p>}
-      {data && <CurrentAndPastPolls polls={data.polls} />}
+      {data && (
+        <Overview
+          noun="datumprikker"
+          plural="datumprikkers"
+          path="/dates"
+          // Those of which all dates have passed come last.
+          open={[...current].sort(
+            (a, b) => Number(isPast(a, today())) - Number(isPast(b, today())),
+          )}
+          deleted={data.polls.filter((poll) => poll.deleted)}
+          currentPersonId={data.currentPersonId}
+          isAdmin={data.isAdmin}
+          detail={describeBest}
+          onErase={erasePolls}
+        />
+      )}
     </Page>
   )
 }
 
-function CurrentAndPastPolls({ polls }: { polls: Poll[] }) {
-  const past = polls.filter((poll) => isPast(poll, today()))
-  const current = polls.filter((poll) => !past.includes(poll))
-
-  return (
-    <>
-      <PollList polls={current} emptyText="Start een datumprikker met de plusknop." />
-      <details className="archive">
-        <summary>Archief ({past.length})</summary>
-        <PollList polls={past} emptyText="Hier komen datumprikkers waarvan alle datums voorbij zijn." />
-      </details>
-    </>
-  )
-}
-
-function PollList({ polls, emptyText }: { polls: Poll[]; emptyText: string }) {
-  if (polls.length === 0) return <p>{emptyText}</p>
-  return (
-    <LinkList
-      items={polls.map((poll) => ({
-        to: `/dates/${poll.id}`,
-        title: poll.name,
-        subtitle: summary(poll),
-      }))}
-    />
-  )
-}
-
-function summary(poll: Poll): string {
+function describeBest(poll: Poll): string | undefined {
   const best = bestDays(poll.dates)
-  if (best.length === 0) return 'Nog niemand kan'
+  if (best.length === 0) return undefined
   const days = best.map((day) => formatDay(day, { weekday: 'short', day: 'numeric', month: 'short' }))
   return `Meeste ja: ${days.join(', ')}`
 }

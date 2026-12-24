@@ -1,4 +1,3 @@
-import type { Person } from '../expenses/types'
 import type { Poll, PollDate } from './types'
 
 export function countYes(date: PollDate): number {
@@ -11,9 +10,9 @@ export function bestDays(dates: PollDate[]): string[] {
   return most === 0 ? [] : dates.filter((date) => countYes(date) === most).map((date) => date.day)
 }
 
-/** Whether every date in the poll is before today. */
+/** Whether every date in the poll is before today. Unknown, so false, without dates. */
 export function isPast(poll: Poll, today: string): boolean {
-  return poll.dates.every((date) => date.day < today)
+  return poll.dates.length > 0 && poll.dates.every((date) => date.day < today)
 }
 
 /** The poll with one answer added or changed. */
@@ -22,10 +21,9 @@ export function withAnswer(
   day: string,
   personId: string,
   available: boolean,
-  people: Person[],
 ): Poll {
   const answers = (date: PollDate) =>
-    people.flatMap((person) => {
+    poll.members.flatMap((person) => {
       if (person.id === personId) return { personId, name: person.name, available }
       return date.answers.find((answer) => answer.personId === person.id) ?? []
     })

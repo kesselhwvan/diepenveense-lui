@@ -1,7 +1,7 @@
 import type { Balance } from './balances'
 import { formatBalance } from './money'
-import { personName } from './personName'
-import type { Person } from './types'
+import { personName } from '../groups/personName'
+import type { Person } from '../groups/types'
 
 export function BalanceList({ balances, members }: { balances: Balance[]; members: Person[] }) {
   return (

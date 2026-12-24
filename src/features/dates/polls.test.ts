@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from './month'
 import { bestDays, isPast, withAnswer } from './polls'
-import type { PollDate } from './types'
+import type { Poll, PollDate } from './types'
 
 function date(day: string, yes: number, no = 0): PollDate {
   const answer = (available: boolean) => (_: unknown, index: number) => ({
@@ -18,6 +18,14 @@ function date(day: string, yes: number, no = 0): PollDate {
   }
 }
 
+function poll(...dates: PollDate[]): Poll {
+  const members = [
+    { id: 'a', name: 'Anna' },
+    { id: 'b', name: 'Bram' },
+  ]
+  return { id: 'p', name: 'x', members, locked: false, deleted: false, canManage: false, dates }
+}
+
 describe('bestDays', () => {
   it('finds the days with the most yes answers', () => {
     const dates = [date('2027-01-09', 2), date('2027-01-10', 1, 5), date('2027-01-16', 2)]
@@ -31,24 +39,21 @@ describe('bestDays', () => {
 })
 
 it('keeps a poll current until its last date has passed', () => {
-  const poll = { id: 'p', name: 'x', dates: [date('2027-01-09', 0), date('2027-01-16', 0)] }
-  expect(isPast(poll, '2027-01-16')).toBe(false)
-  expect(isPast(poll, '2027-01-17')).toBe(true)
+  const dated = poll(date('2027-01-09', 0), date('2027-01-16', 0))
+  expect(isPast(dated, '2027-01-16')).toBe(false)
+  expect(isPast(dated, '2027-01-17')).toBe(true)
+  expect(isPast(poll(), '2027-01-17')).toBe(false)
 })
 
 it('adds or changes one answer, in the order of the people', () => {
-  const people = [
-    { id: 'a', name: 'Anna' },
-    { id: 'b', name: 'Bram' },
-  ]
-  const poll = { id: 'p', name: 'x', dates: [{ day: '2027-01-09', answers: [] }, date('2027-01-16', 1)] }
-  const once = withAnswer(poll, '2027-01-09', 'b', true, people)
-  const twice = withAnswer(once, '2027-01-09', 'a', false, people)
-  expect(withAnswer(twice, '2027-01-09', 'b', false, people).dates[0]!.answers).toEqual([
+  const start = poll({ day: '2027-01-09', answers: [] }, date('2027-01-16', 1))
+  const once = withAnswer(start, '2027-01-09', 'b', true)
+  const twice = withAnswer(once, '2027-01-09', 'a', false)
+  expect(withAnswer(twice, '2027-01-09', 'b', false).dates[0]!.answers).toEqual([
     { personId: 'a', name: 'Anna', available: false },
     { personId: 'b', name: 'Bram', available: false },
   ])
-  expect(twice.dates[1]).toBe(poll.dates[1])
+  expect(twice.dates[1]).toBe(start.dates[1])
 })
 
 describe('daysInMonth', () => {

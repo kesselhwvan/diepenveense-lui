@@ -96,24 +96,24 @@ select answer_poll(pg_temp.poll(), '2027-01-01', true);
 select pg_temp.log_in('b');
 select throws_ok($$ select answer_poll_for(pg_temp.poll(), '2027-01-01', pg_temp.person('a'), false) $$,
   '42501', null, 'nobody can answer for someone else');
-select throws_ok($$ select rename_poll(pg_temp.poll(), 'x') $$, '42501', null, 'nor rename a poll');
+select throws_ok($$ select update_poll(pg_temp.poll(), 'x', '{}', '{}') $$, '42501', null, 'nor rename a poll');
 select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, '42501', null,
   'nor delete a date');
-select throws_ok('select delete_poll(pg_temp.poll())', '42501', null, 'nor delete a poll');
+select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null, 'nor delete a poll');
 select pg_temp.log_in('d');
 select lives_ok($$ select answer_poll_for(pg_temp.poll(), '2027-01-01', pg_temp.person('a'), false) $$,
   'an admin can correct an answer');
 select ok(not (select available from poll_answers), 'the answer is corrected');
-select lives_ok($$ select rename_poll(pg_temp.poll(), 'Feest') $$, 'an admin can rename a poll');
+select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', '{}') $$, 'an admin can rename a poll');
 select lives_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, 'an admin can delete a date');
 select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-02') $$, 'P0001', null,
   'the last date stays');
-select lives_ok('select delete_poll(pg_temp.poll())', 'an admin can delete a poll');
+select lives_ok('select set_poll_deleted(pg_temp.poll(), true)', 'an admin can delete a poll');
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok('select set_trip_locked(pg_temp.trip(), true)', '42501', null, 'a visitor cannot lock');
-select throws_ok('select delete_poll(pg_temp.poll())', '42501', null, 'a visitor cannot delete a poll');
+select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null, 'a visitor cannot delete a poll');
 
 select * from finish();
 rollback;

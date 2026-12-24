@@ -1,0 +1,148 @@
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { ErrorText } from '../../components/ErrorText'
+import { memberIds, type Group, type Person } from './types'
+
+interface GroupFormProps {
+  /** What the user calls it, such as "lijst". */
+  noun: string
+  people: Person[]
+  currentPersonId: string
+  /** What to edit. Leave out for something new. */
+  group?: Group
+  /** These people cannot be removed. */
+  fixedIds?: Set<string>
+  /** Something to know about a person, shown behind the name. */
+  note?: (personId: string) => string | undefined
+  /** Only an admin can make something without being on it. */
+  isAdmin?: boolean
+  /** Extra fields, below the people. */
+  children?: ReactNode
+  /** Returns what is still missing in the extra fields. */
+  findMissing?: () => string | undefined
+  /** The people are those chosen, and those who were on it when the form opened. */
+  onSave: (name: string, chosenIds: string[], idsBefore: string[]) => Promise<void>
+  /** What to say if saving fails, if there is something special to say. */
+  describeError?: (error: unknown) => string | undefined
+}
+
+/** The name and the people of a list or a date poll. */
+export function GroupForm({
+  noun,
+  people,
+  currentPersonId,
+  group,
+  fixedIds,
+  note,
+  isAdmin = false,
+  children,
+  findMissing,
+  onSave,
+  describeError,
+}: GroupFormProps) {
+  const [name, setName] = useState(group?.name ?? '')
+  // Compared with when the form opened, so someone who joins in the meantime stays.
+  const [idsBefore] = useState(group ? memberIds(group) : [currentPersonId])
+  const [chosenIds, setChosenIds] = useState(idsBefore)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const isLocked = group?.locked ?? false
+
+  function togglePerson(id: string) {
+    setError('')
+    setChosenIds(
+      chosenIds.includes(id) ? chosenIds.filter((other) => other !== id) : [...chosenIds, id],
+    )
+  }
+
+  function isFixed(id: string): boolean {
+    const mustBeOnNew = id === currentPersonId && !group && !isAdmin
+    return isLocked || mustBeOnNew || (fixedIds?.has(id) ?? false)
+  }
+
+  const everyone = people.every((person) => chosenIds.includes(person.id))
+
+  /** Ticks everyone, or everyone but you off again. */
+  function toggleEveryone() {
+    setError('')
+    setChosenIds(
+      people
+        .map((person) => person.id)
+        .filter((id) => !everyone || id === currentPersonId || isFixed(id)),
+    )
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    if (!name.trim()) return setError('Vul een naam in.')
+    if (chosenIds.length === 0) return setError('Kies wie er meedoen.')
+    const missing = findMissing?.()
+    if (missing) return setError(missing)
+
+    setSaving(true)
+    try {
+      await onSave(name.trim(), chosenIds, idsBefore)
+    } catch (failure) {
+      setError(
+        describeError?.(failure) ??
+          `De ${noun} kon niet worden opgeslagen. Probeer het opnieuw.`,
+      )
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="form" onSubmit={save} noValidate>
+      {isLocked && <p>De {noun} is gesloten. Open hem eerst om iets te wijzigen.</p>}
+      <label>
+        Naam (verplicht)
+        <input
+          autoFocus={!group}
+          autoComplete="off"
+          maxLength={60}
+          disabled={isLocked}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value)
+            setError('')
+          }}
+        />
+      </label>
+      <fieldset>
+        <legend>Wie doen er mee?</legend>
+        {!isLocked && (
+          <label className="checkbox everyone">
+            <input type="checkbox" checked={everyone} onChange={toggleEveryone} />
+            <strong>Iedereen</strong>
+          </label>
+        )}
+        {people.map(({ id, name }) => {
+          const isYou = id === currentPersonId
+          const remark = isLocked ? undefined : note?.(id)
+          return (
+            <label key={id} className="checkbox">
+              <input
+                type="checkbox"
+                checked={chosenIds.includes(id)}
+                disabled={isFixed(id)}
+                onChange={() => togglePerson(id)}
+              />
+              <span>
+                {name}
+                {isYou && ' (jij)'}
+                {isYou && !group && isAdmin && <small> uitvinken kan (admin)</small>}
+                {remark && <small> {remark}</small>}
+              </span>
+            </label>
+          )
+        })}
+      </fieldset>
+      {children}
+      <ErrorText text={error} />
+      {!isLocked && (
+        <button className="button" type="submit" disabled={saving}>
+          Opslaan
+        </button>
+      )}
+    </form>
+  )
+}

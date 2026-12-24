@@ -1,21 +1,9 @@
-export interface Person {
-  id: string
-  name: string
-}
+import type { Group } from '../groups/types'
 
 /** Shown to the user as a "lijst": a holiday, a dinner or anything else. */
-export interface Trip {
-  id: string
-  name: string
-  members: Person[]
+export interface Trip extends Group {
   /** Settled lists show who pays whom and cannot be changed until an admin reopens them. */
   settled: boolean
-  /** Nobody can be added to a locked list or join it. */
-  locked: boolean
-  /** In the trash ("prullenbak"). Cannot be changed until it is put back. */
-  deleted: boolean
-  /** Whether the current person is an admin, who may see, change and delete every list. */
-  canManage: boolean
   /** Who made the list. Empty if that person no longer exists. */
   createdById: string | null
 }
@@ -55,16 +43,3 @@ export interface Expense {
 }
 
 export type NewExpense = Omit<Expense, 'id' | 'enteredById'>
-
-export function memberIds(trip: Trip): string[] {
-  return trip.members.map((member) => member.id)
-}
-
-export function isMember(trip: Trip, personId: string): boolean {
-  return trip.members.some((member) => member.id === personId)
-}
-
-/** Whether this person may see the expenses and change the list. */
-export function canOpen(trip: Trip, personId: string): boolean {
-  return trip.canManage || isMember(trip, personId)
-}

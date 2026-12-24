@@ -1,4 +1,4 @@
-import type { Person } from '../features/expenses/types'
+import type { Person } from '../features/groups/types'
 import { getCurrentUserId } from './auth'
 import { db } from './supabase'
 
@@ -25,5 +25,13 @@ export async function loadPeople(): Promise<People> {
       .sort((a, b) => a.name.localeCompare(b.name, 'nl')),
     currentPersonId,
     isAdmin: data.find((row) => row.id === currentPersonId)?.is_admin ?? false,
+  }
+}
+
+/** Only what the user changed, so others who joined or left in the meantime are not undone. */
+export function changedPeople(chosenIds: string[], idsBefore: string[]) {
+  return {
+    p_add_ids: chosenIds.filter((id) => !idsBefore.includes(id)),
+    p_remove_ids: idsBefore.filter((id) => !chosenIds.includes(id)),
   }
 }

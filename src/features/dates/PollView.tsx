@@ -4,7 +4,7 @@ import { addPollDates, answerPoll } from '../../data/polls'
 import { AddDates } from './AddDates'
 import { PollDateRow } from './PollDateRow'
 import { bestDays } from './polls'
-import type { Person } from '../expenses/types'
+import type { Person } from '../groups/types'
 import type { Poll } from './types'
 
 interface PollViewProps {
@@ -15,7 +15,10 @@ interface PollViewProps {
 }
 
 export function PollView({ poll, currentPersonId, peopleToAnswerFor }: PollViewProps) {
-  const [personId, setPersonId] = useState(currentPersonId)
+  const [chosenId, setPersonId] = useState(currentPersonId)
+  // An admin who is not on the poll only answers for others.
+  const canChoose = peopleToAnswerFor.some((person) => person.id === chosenId)
+  const personId = canChoose ? chosenId : (peopleToAnswerFor[0]?.id ?? currentPersonId)
   const [error, setError] = useState('')
   const best = bestDays(poll.dates)
 

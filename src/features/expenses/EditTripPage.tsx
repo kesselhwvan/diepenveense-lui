@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
 import { lists, updateTrip, type Lists } from '../../data/expenses'
+import { GroupForm } from '../groups/GroupForm'
+import { canOpen } from '../groups/types'
 import { peopleInExpenses } from './balances'
-import { TripForm } from './TripForm'
-import { canOpen, isOpen, memberIds, type Trip } from './types'
+import { isOpen, type Trip } from './types'
 
 export function EditTripPage() {
   const { tripId = '' } = useParams()
@@ -36,24 +36,19 @@ export function EditTripPage() {
 
 function EditTrip({ trip, data }: { trip: Trip; data: Lists }) {
   const goBack = useGoBack(`/expenses/${trip.id}`)
-  // Compared with when the form opened, so someone who joins in the meantime stays.
-  const [before] = useState(memberIds(trip))
+  // Without these people, the balances would no longer add up.
+  const fixedIds = peopleInExpenses(data.expenses.filter((expense) => expense.tripId === trip.id))
 
   return (
-    <TripForm
+    <GroupForm
+      noun="lijst"
       people={data.people}
       currentPersonId={data.currentPersonId}
-      trip={trip}
-      peopleWithExpenses={peopleInExpenses(
-        data.expenses.filter((expense) => expense.tripId === trip.id),
-      )}
-      onSave={async (name, chosenIds) => {
-        await updateTrip(
-          trip.id,
-          name,
-          chosenIds.filter((id) => !before.includes(id)),
-          before.filter((id) => !chosenIds.includes(id)),
-        )
+      group={trip}
+      fixedIds={fixedIds}
+      note={(id) => (fixedIds.has(id) ? 'staat in een uitgave' : undefined)}
+      onSave={async (name, chosenIds, idsBefore) => {
+        await updateTrip(trip.id, name, chosenIds, idsBefore)
         goBack()
       }}
     />
