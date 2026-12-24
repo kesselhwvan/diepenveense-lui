@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { logOut } from '../data/auth'
 import { lists } from '../data/expenses'
+import { updateNow } from '../update'
 import { useStore } from './useStore'
 
 /** The profile icon, which opens a small menu with your name and the way to log out. */
@@ -55,9 +56,37 @@ function Profile() {
         <strong>{name ?? (failed ? 'Je naam kon niet worden geladen.' : 'Laden…')}</strong>
         {data?.isAdmin && <small>Admin</small>}
       </p>
+      <UpdateButton />
       <button className="button secondary" type="button" onClick={logOut}>
         Uitloggen
       </button>
     </div>
+  )
+}
+
+/** Shows the version and looks for a newer one. */
+function UpdateButton() {
+  const [status, setStatus] = useState(`Versie ${__APP_VERSION__}`)
+  const [busy, setBusy] = useState(false)
+
+  async function check() {
+    setBusy(true)
+    setStatus('Zoeken naar een nieuwe versie…')
+    try {
+      await updateNow()
+      setStatus(`Versie ${__APP_VERSION__} is de nieuwste.`)
+    } catch {
+      setStatus('Zoeken is niet gelukt. Probeer het opnieuw.')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <button className="button secondary" type="button" disabled={busy} onClick={check}>
+        App bijwerken
+      </button>
+      <small role="status">{status}</small>
+    </>
   )
 }
