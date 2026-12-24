@@ -1,4 +1,4 @@
-import { equalPercents, formatPercent, parsePercent, percentToInput, wholePercent } from './percent'
+import { formatPercent, parsePercent, percentsFromTimes, wholePercent } from './percent'
 import { TimesStepper } from './TimesStepper'
 import type { Person } from '../groups/types'
 import type { ExpenseDraft } from './useExpenseDraft'
@@ -13,13 +13,21 @@ interface ShareFieldsProps {
 export function ShareFields({ members, draft, onChange }: ShareFieldsProps) {
   const { times, inPercent, percents } = draft
 
+  const memberIds = members.map((member) => member.id)
+
   function shareEqually() {
-    const equal = equalPercents(members.length)
-    onChange(
-      inPercent
-        ? { percents: perPerson(members, (index) => percentToInput(equal[index]!)) }
-        : { times: perPerson(members, () => 1) },
-    )
+    const once = Object.fromEntries(memberIds.map((id) => [id, 1]))
+    onChange(inPercent ? { percents: percentsFromTimes(memberIds, once) } : { times: once })
+  }
+
+  /** The percentages follow the parts, unless nothing changed there since the last time. */
+  function switchToPercent() {
+    const from = draft.percentsFrom
+    const isSame = from && memberIds.every((id) => (from[id] ?? 0) === (times[id] ?? 0))
+    onChange({
+      inPercent: true,
+      ...(!isSame && { percents: percentsFromTimes(memberIds, times), percentsFrom: times }),
+    })
   }
 
   return (
@@ -43,7 +51,7 @@ export function ShareFields({ members, draft, onChange }: ShareFieldsProps) {
             type="button"
             aria-label="In procenten"
             aria-pressed={inPercent}
-            onClick={() => onChange({ inPercent: true })}
+            onClick={switchToPercent}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="7" cy="7" r="3" />
@@ -103,8 +111,4 @@ export function percentLeft(members: Person[], percents: Record<string, string>)
     (left, member) => left - (parsePercent(percents[member.id] ?? '') ?? 0),
     wholePercent,
   )
-}
-
-function perPerson<Value>(members: Person[], value: (index: number) => Value) {
-  return Object.fromEntries(members.map((member, index) => [member.id, value(index)]))
 }

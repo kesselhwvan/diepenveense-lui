@@ -6,10 +6,15 @@ export interface ExpenseDraft {
   payerId: string
   /** How many times each person counts. People not listed do not count. */
   times: Record<string, number>
-  /** Whether the percentages are used instead. Both are kept, so switching loses nothing. */
+  /** Whether the percentages are used instead. */
   inPercent: boolean
   /** What was typed for each person, such as "33,34". */
   percents: Record<string, string>
+  /**
+   * The `times` that the percentages were last made from. As long as these stay the same,
+   * switching back and forth keeps the percentages that someone typed.
+   */
+  percentsFrom?: Record<string, number>
 }
 
 /**
