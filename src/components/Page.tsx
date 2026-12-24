@@ -12,7 +12,7 @@ interface PageProps {
   back?: string
   /** Links or buttons at the top right, next to the title. */
   action?: ReactNode
-  /** A button at the bottom left, for pages without a way back. */
+  /** A button in the middle of the bottom of the screen. */
   bottomAction?: ReactNode
   /** Shows that the content is on its way. */
   loading?: boolean
@@ -30,11 +30,22 @@ export function Page({
   children,
 }: PageProps) {
   const goBack = useGoBack(back ?? '/')
-  const hasBottomBar = Boolean(back || bottomAction)
 
   return (
     <>
-      <main className={hasBottomBar ? 'page above-bottom-bar' : 'page'}>
+      <main className={bottomAction ? 'page above-bottom-bar' : 'page'}>
+        {back && (
+          <Link
+            className="text-link back-link"
+            to={back}
+            onClick={(event) => {
+              event.preventDefault()
+              goBack()
+            }}
+          >
+            ‹ Terug
+          </Link>
+        )}
         <header className={hideTitle ? 'visually-hidden' : 'page-header'}>
           <div className="title-row">
             <h1>{title}</h1>
@@ -45,25 +56,7 @@ export function Page({
         {loading && <p>Laden…</p>}
         {children}
       </main>
-      {hasBottomBar && (
-        <div className="bottom-bar">
-          <div>
-            {back && (
-              <Link
-                className="text-link"
-                to={back}
-                onClick={(event) => {
-                  event.preventDefault()
-                  goBack()
-                }}
-              >
-                ‹ Terug
-              </Link>
-            )}
-            {bottomAction}
-          </div>
-        </div>
-      )}
+      {bottomAction && <div className="bottom-bar">{bottomAction}</div>}
     </>
   )
 }
