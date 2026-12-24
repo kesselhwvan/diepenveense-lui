@@ -427,6 +427,14 @@ button.text-link {
   font: inherit;
 }
 
+/* The color is repeated for iPhones, which make it lighter by themselves. */
+.form input:disabled {
+  background: none;
+  color: var(--color-muted);
+  -webkit-text-fill-color: var(--color-muted);
+  opacity: 1;
+}
+
 .form .large-input:not([type='checkbox']) {
   font-size: var(--font-size-large);
 }
