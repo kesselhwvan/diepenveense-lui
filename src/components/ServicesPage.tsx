@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { services } from '../services'
 import { Page } from './Page'
 
 export function ServicesPage() {
+  useEffect(() => services.forEach((service) => service.preload()), [])
+
   return (
     <Page title="Start" hideTitle>
       <nav className="services">

@@ -1,4 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
+import { AuthClient } from '@supabase/auth-js'
+import { PostgrestClient } from '@supabase/postgrest-js'
+import { clearCache } from './cache'
 
 // Both values are public: the security rules in the database protect the data.
 // Never put the secret key here. The variables are only for testing.
@@ -6,7 +8,38 @@ const url = import.meta.env.VITE_SUPABASE_URL ?? 'https://rtzlznezfsqdtoqqriko.s
 const publishableKey =
   import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_yOGHlOpghgNV1GZUqjk5UA_ogvBmMxF'
 
-/** Only files in src/data may use this. */
-export const supabase = createClient(url, publishableKey, {
-  auth: { detectSessionInUrl: false },
+// Only the two parts of the Supabase library that the app needs. The complete
+// library (`@supabase/supabase-js`) makes the app a fifth larger to download.
+// Only files in src/data may use these.
+
+/** The name that the complete library uses too. Changing it logs everyone out. */
+const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
+
+export const auth = new AuthClient({
+  url: `${url}/auth/v1`,
+  headers: { apikey: publishableKey },
+  storageKey,
+  detectSessionInUrl: false,
 })
+
+export const db = new PostgrestClient(`${url}/rest/v1`, { fetch: fetchAsCurrentUser })
+
+async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) {
+  const { data } = await auth.getSession()
+  const headers = new Headers(init?.headers)
+  headers.set('apikey', publishableKey)
+  headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
+  const response = await fetch(input, { ...init, headers })
+  // Everything that is not a plain read can change what other pages show.
+  if (init?.method !== 'GET' && init?.method !== 'HEAD') clearCache()
+  return response
+}
+
+/** Whether someone logged in on this device before. Does not wait for the server. */
+export function hasStoredLogin(): boolean {
+  try {
+    return localStorage.getItem(storageKey) !== null
+  } catch {
+    return false
+  }
+}

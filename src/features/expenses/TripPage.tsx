@@ -1,18 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Page } from '../../components/Page'
-import { useLoad } from '../../components/useLoad'
-import {
-  getCurrentPersonId,
-  getTrip,
-  joinTrip,
-  listExpenses,
-  settleTrip,
-} from '../../data/expenses'
+import { useCachedLoad } from '../../components/useCachedLoad'
+import { joinTrip, settleTrip } from '../../data/expenses'
 import { BalanceList } from './BalanceList'
 import { calculateBalances, settle } from './balances'
 import { DeleteTripButton } from './DeleteTripButton'
 import { ExpenseList } from './ExpenseList'
+import { loadTripPage, tripPageKey } from './loadPages'
 import { PaymentList } from './PaymentList'
 import { participants } from './personName'
 import { ReopenTripButton } from './ReopenTripButton'
@@ -25,11 +20,7 @@ export function TripPage() {
   const [error, setError] = useState('')
   const [lockError, setLockError] = useState('')
   const [changes, setChanges] = useState(0)
-  const loaded = useLoad(
-    () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
-    tripId,
-    changes,
-  )
+  const loaded = useCachedLoad(() => loadTripPage(tripId), tripPageKey(tripId), changes)
   const back = '/expenses'
 
   if (loaded.status === 'loading') return <Page title="Lijst" back={back} loading />

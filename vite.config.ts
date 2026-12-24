@@ -11,7 +11,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'logo.webp'],
+      includeAssets: ['favicon.png', 'logo.webp'],
+      // Phones download these once, when installing the app. The app does not use them.
+      includeManifestIcons: false,
       manifest: {
         name: 'Diepenveense Lui',
         short_name: 'Diepenveense Lui',

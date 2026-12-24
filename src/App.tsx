@@ -6,9 +6,8 @@ import { useLogin } from './login/useLogin'
 import { services } from './services'
 
 export function App() {
-  const login = useLogin()
-  if (login === 'checking') return null
-  if (login === 'loggedOut') return <LoginPage />
+  const loggedIn = useLogin()
+  if (!loggedIn) return <LoginPage />
 
   return (
     <Routes>

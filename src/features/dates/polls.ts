@@ -14,3 +14,5 @@ export function bestDays(dates: PollDate[]): string[] {
 export function isPast(poll: Poll, today: string): boolean {
   return poll.dates.every((date) => date.day < today)
 }
+
+export const pollsPageKey = 'polls'

@@ -38,13 +38,12 @@ export function TripForm({
     )
   }
 
-  /** Some people must stay on the list, and nobody can be added to a closed one. */
+  /** Some people must stay on the list, and nobody can join or leave a closed one. */
   function isFixed(id: string): boolean {
-    const isNew = !trip?.members.some((member) => member.id === id)
     return (
+      (trip?.locked ?? false) ||
       (id === currentPersonId && !trip && !isAdmin) ||
-      (peopleWithExpenses?.has(id) ?? false) ||
-      (trip !== undefined && trip.locked && isNew)
+      (peopleWithExpenses?.has(id) ?? false)
     )
   }
 
@@ -81,7 +80,7 @@ export function TripForm({
   return (
     <form className="form" onSubmit={save} noValidate>
       <label>
-        Naam
+        Naam (verplicht)
         <input
           autoFocus={!trip}
           autoComplete="off"
@@ -95,7 +94,7 @@ export function TripForm({
       </label>
       <fieldset>
         <legend>Wie doen er mee?</legend>
-        {trip?.locked && <p>De lijst is gesloten. Open hem eerst om iemand toe te voegen.</p>}
+        {trip?.locked && <p>De lijst is gesloten. Open hem eerst om te wijzigen wie er meedoen.</p>}
         {!trip?.locked && (
           <label className="checkbox everyone">
             <input type="checkbox" checked={everyone} onChange={toggleEveryone} />
@@ -117,7 +116,7 @@ export function TripForm({
                 {person.name}
                 {isCurrentPerson && ' (jij)'}
                 {isCurrentPerson && !trip && isAdmin && <small> uitvinken kan (admin)</small>}
-                {hasExpenses && <small> staat in een uitgave</small>}
+                {hasExpenses && !trip?.locked && <small> staat in een uitgave</small>}
               </span>
             </label>
           )
