@@ -27,7 +27,8 @@ export function TripPage() {
   const [changes, setChanges] = useState(0)
   const loaded = useLoad(
     () => Promise.all([getTrip(tripId), listExpenses(tripId), getCurrentPersonId()]),
-    `${tripId}/${changes}`,
+    tripId,
+    changes,
   )
   const back = '/expenses'
 

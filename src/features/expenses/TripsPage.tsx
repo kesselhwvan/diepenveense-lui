@@ -13,7 +13,8 @@ export function TripsPage() {
   const [timesEmptied, setTimesEmptied] = useState(0)
   const loaded = useLoad(
     () => Promise.all([listTrips(), getCurrentPersonId()]),
-    `trips/${timesEmptied}`,
+    'trips',
+    timesEmptied,
   )
 
   return (

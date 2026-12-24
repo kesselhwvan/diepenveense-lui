@@ -23,7 +23,7 @@ export function NewTripPage() {
         <TripForm
           people={loaded.data[0]}
           currentPersonId={loaded.data[1]}
-          canLeaveOutSelf={loaded.data[2]}
+          isAdmin={loaded.data[2]}
           submitLabel="Opslaan"
           onSave={async (name, memberIds) => {
             const tripId = await addTrip(name, memberIds)

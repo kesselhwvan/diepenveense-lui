@@ -10,7 +10,7 @@ interface TripFormProps {
   /** These people cannot be removed, because the balances would no longer add up. */
   peopleWithExpenses?: Set<string>
   /** Only an admin can make a list without being on it. */
-  canLeaveOutSelf?: boolean
+  isAdmin?: boolean
   submitLabel: string
   onSave: (name: string, memberIds: string[]) => Promise<void>
 }
@@ -20,7 +20,7 @@ export function TripForm({
   currentPersonId,
   trip,
   peopleWithExpenses,
-  canLeaveOutSelf = false,
+  isAdmin = false,
   submitLabel,
   onSave,
 }: TripFormProps) {
@@ -84,15 +84,15 @@ export function TripForm({
                 type="checkbox"
                 checked={memberIds.includes(person.id)}
                 disabled={
-                  (isCurrentPerson && !canLeaveOutSelf) || hasExpenses || (trip?.locked && isNew)
+                  (isCurrentPerson && !trip && !isAdmin) || hasExpenses || (trip?.locked && isNew)
                 }
                 onChange={() => toggleMember(person.id)}
               />
               <span>
                 {person.name}
                 {isCurrentPerson && ' (jij)'}
-                {isCurrentPerson && canLeaveOutSelf && <small> uitvinken kan (admin)</small>}
-                {hasExpenses && !isCurrentPerson && <small> staat in een uitgave</small>}
+                {isCurrentPerson && !trip && isAdmin && <small> uitvinken kan (admin)</small>}
+                {hasExpenses && <small> staat in een uitgave</small>}
               </span>
             </label>
           )
