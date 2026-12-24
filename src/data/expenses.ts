@@ -22,6 +22,7 @@ interface ExpenseRow {
   cents: number
   description: string
   expense_date: string
+  in_percent: boolean
   expense_shares: { user_id: string; times: number; cents: number }[]
 }
 
@@ -41,7 +42,7 @@ export interface Lists extends People {
 }
 
 const expenseColumns =
-  'id, trip_id, payer_id, created_by, cents, description, expense_date, expense_shares (user_id, times, cents)'
+  'id, trip_id, payer_id, created_by, cents, description, expense_date, in_percent, expense_shares (user_id, times, cents)'
 
 export const lists = createStore<Lists>('lists', async () => {
   const [people, trips, expenses] = await Promise.all([
@@ -200,6 +201,7 @@ export async function saveExpense(expense: NewExpense, expenseId?: string): Prom
         p_cents: expense.cents,
         p_description: expense.description,
         p_expense_date: expense.date,
+        p_in_percent: expense.inPercent,
         p_shares: expense.shares.map((share) => ({
           user_id: share.personId,
           times: share.times,
@@ -272,6 +274,7 @@ function toExpense(row: ExpenseRow, people: Person[]): Expense {
     cents: row.cents,
     description: row.description,
     date: row.expense_date,
+    inPercent: row.in_percent,
     shares: row.expense_shares
       .map((share) => ({ personId: share.user_id, times: share.times, cents: share.cents }))
       .sort((a, b) => position(a.personId) - position(b.personId)),

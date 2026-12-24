@@ -30,7 +30,10 @@ export function isOpen(trip: Trip): boolean {
 
 export interface ExpenseShare {
   personId: string
-  /** How many times this person counts, such as 2 for two drinks. */
+  /**
+   * How many times this person counts, such as 2 for two drinks. If the expense is divided by
+   * percentage: hundredths of a percent, such as 3334 for 33,34%.
+   */
   times: number
   cents: number
 }
@@ -46,6 +49,8 @@ export interface Expense {
   description: string
   /** YYYY-MM-DD */
   date: string
+  /** Whether it is divided by percentage instead of by how many times each person counts. */
+  inPercent: boolean
   shares: ExpenseShare[]
 }
 

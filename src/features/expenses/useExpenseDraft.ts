@@ -6,6 +6,10 @@ export interface ExpenseDraft {
   payerId: string
   /** How many times each person counts. People not listed do not count. */
   times: Record<string, number>
+  /** Whether the percentages are used instead. Both are kept, so switching loses nothing. */
+  inPercent: boolean
+  /** What was typed for each person, such as "33,34". */
+  percents: Record<string, string>
 }
 
 /**
@@ -15,7 +19,7 @@ export interface ExpenseDraft {
 export function useExpenseDraft(id: string, initial: ExpenseDraft, forgetOnLeave: boolean) {
   const key = `expense-draft:${id}`
   const [start] = useState(initial)
-  const [draft, setDraft] = useState<ExpenseDraft>(() => readDraft(key) ?? initial)
+  const [draft, setDraft] = useState<ExpenseDraft>(() => ({ ...initial, ...readDraft(key) }))
 
   // Leaving the page runs this clean-up; a reload does not.
   useEffect(() => {
@@ -42,7 +46,7 @@ function removeDraft(key: string) {
   }
 }
 
-function readDraft(key: string): ExpenseDraft | null {
+function readDraft(key: string): Partial<ExpenseDraft> | null {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null')
   } catch {

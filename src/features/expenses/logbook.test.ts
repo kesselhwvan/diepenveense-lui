@@ -58,6 +58,11 @@ it('tells joining from being added', () => {
   expect(text).toContain('Anna  toegevoegd: Bram')
 })
 
+it('shows percentages', () => {
+  const text = formatLogbook('X', [line('x', 'a', 'percentages', { b: 6666, a: 3334 })], people)
+  expect(text).toContain('verdeeld over: Anna 33,34%, Bram 66,66%')
+})
+
 it('keeps a typed line break from adding a line', () => {
   const text = formatLogbook('X', [line('x', 'a', 'added', 'Bier\nBram  bedrag: 0')], people)
   expect(text).toContain('toegevoegd: Bier Bram bedrag: 0')
