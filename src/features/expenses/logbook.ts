@@ -1,4 +1,5 @@
 import { formatCents } from './money'
+import { formatPercent } from './percent'
 import { personName } from './personName'
 import type { Person } from './types'
 
@@ -84,6 +85,8 @@ function describe({ expenseId, personId, kind, value }: LogLine, people: Person[
       return `betaald door: ${name(people, value as string)}`
     case 'shares':
       return `verdeeld over: ${shares(value as Record<string, number>, people)}`
+    case 'percentages':
+      return `verdeeld over: ${percentages(value as Record<string, number>, people)}`
     case 'date':
       return `datum: ${value}`
     default:
@@ -94,6 +97,13 @@ function describe({ expenseId, personId, kind, value }: LogLine, people: Person[
 function shares(times: Record<string, number>, people: Person[]): string {
   return Object.entries(times)
     .map(([id, count]) => name(people, id) + (count === 1 ? '' : ` ${count}×`))
+    .sort()
+    .join(', ')
+}
+
+function percentages(percents: Record<string, number>, people: Person[]): string {
+  return Object.entries(percents)
+    .map(([id, percent]) => `${name(people, id)} ${formatPercent(percent)}`)
     .sort()
     .join(', ')
 }

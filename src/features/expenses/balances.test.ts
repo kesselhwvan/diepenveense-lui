@@ -12,6 +12,7 @@ function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
     tripId: 't',
     payerId,
     enteredById: payerId,
+    inPercent: false,
     cents,
     description: '',
     date: '2026-01-01',

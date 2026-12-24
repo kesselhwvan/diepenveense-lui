@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { formatDay } from '../../components/days'
 import { formatCents } from './money'
+import { formatPercent } from './percent'
 import { personName } from './personName'
 import type { Expense, ExpenseShare, Person } from './types'
 
@@ -44,7 +45,7 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
         <strong>{expense.description || 'Uitgave'}</strong>
         <small>
           {personName(members, expense.payerId)} betaalde voor{' '}
-          {expense.shares.map((share) => shareLabel(share, members)).join(', ')}
+          {expense.shares.map((share) => shareLabel(share, expense.inPercent, members)).join(', ')}
         </small>
         <small>
           {formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -56,7 +57,8 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
   )
 }
 
-function shareLabel(share: ExpenseShare, members: Person[]): string {
+function shareLabel(share: ExpenseShare, inPercent: boolean, members: Person[]): string {
   const name = personName(members, share.personId)
+  if (inPercent) return `${name} ${formatPercent(share.times)}`
   return share.times === 1 ? name : `${name} ${share.times}×`
 }

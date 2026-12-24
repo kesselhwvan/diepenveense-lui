@@ -475,8 +475,84 @@ button.text-link {
   accent-color: var(--color-accent);
 }
 
-.form fieldset > .button {
+.share-tools {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-medium);
   margin: var(--space-small) 0;
+}
+
+.share-tools > .button {
+  width: 50%;
+}
+
+/* Two joined buttons, of which one is on. */
+.switch {
+  display: flex;
+}
+
+.switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-size);
+  min-height: var(--touch-size);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.switch button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.switch button:last-child {
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.switch svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.percent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  padding: calc(var(--space-small) / 2) 0;
+}
+
+.percent-row span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.form .percent-row input:not([type='checkbox']) {
+  width: 6rem;
+  margin: 0;
+  text-align: right;
+}
+
+/* Stays in view below the yellow bar, because the list of people can be long. */
+.form .percent-left {
+  position: sticky;
+  top: calc(3.25rem + env(safe-area-inset-top));
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-small) 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
 }
 
 .stepper-row,

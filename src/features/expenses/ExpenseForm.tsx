@@ -3,7 +3,8 @@ import { ErrorText } from '../../components/ErrorText'
 import { today } from '../../components/days'
 import { splitByTimes } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
-import { TimesStepper } from './TimesStepper'
+import { formatPercent, parsePercent, percentToInput } from './percent'
+import { percentLeft, ShareFields } from './ShareFields'
 import type { Expense, NewExpense, Trip } from './types'
 import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 
@@ -34,8 +35,15 @@ export function ExpenseForm({
   const { draft, setDraft, clearDraft } = useExpenseDraft(
     expense?.id ?? trip.id,
     expense
-      ? draftFromExpense(expense, trip)
-      : { amount: '', description: '', payerId: defaultPayerId, times: {} },
+      ? draftFromExpense(expense)
+      : {
+          amount: '',
+          description: '',
+          payerId: defaultPayerId,
+          times: {},
+          inPercent: false,
+          percents: {},
+        },
     expense !== undefined,
   )
   const [error, setError] = useState('')
@@ -43,16 +51,6 @@ export function ExpenseForm({
 
   // A saved draft can name a payer who has since been removed from the list.
   const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
-  const people = trip.members.map((member) => ({
-    personId: member.id,
-    times: draft.times[member.id] ?? 0,
-  }))
-
-  function shareEqually() {
-    const times = Object.fromEntries(trip.members.map((member) => [member.id, 1]))
-    setDraft({ ...draft, times })
-  }
-
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
@@ -60,6 +58,16 @@ export function ExpenseForm({
     if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan € 10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
+    const people = trip.members.map(({ id }) => ({
+      personId: id,
+      times: draft.inPercent ? parsePercent(draft.percents[id] ?? '') : (draft.times[id] ?? 0),
+    }))
+    if (!everyoneFilledIn(people)) return setError('Vul percentages in, bijvoorbeeld 25 of 33,33.')
+    if (draft.inPercent) {
+      const left = percentLeft(trip.members, draft.percents)
+      if (left > 0) return setError(`Verdeel precies 100%. Er is nog ${formatPercent(left)} over.`)
+      if (left < 0) return setError(`Verdeel precies 100%. Nu is het ${formatPercent(-left)} te veel.`)
+    }
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
     setSaving(true)
@@ -70,6 +78,7 @@ export function ExpenseForm({
         cents,
         description,
         date: expense?.date ?? today(),
+        inPercent: draft.inPercent,
         shares: splitByTimes(cents, people),
       })
       clearDraft()
@@ -127,22 +136,11 @@ export function ExpenseForm({
           ))}
         </select>
       </label>
-      <fieldset>
-        <legend>Verdeeld over</legend>
-        <button className="button secondary" type="button" onClick={shareEqually}>
-          Iedereen 1 keer
-        </button>
-        {trip.members.map((member) => (
-          <TimesStepper
-            key={member.id}
-            name={member.name}
-            times={draft.times[member.id] ?? 0}
-            onChange={(times) =>
-              setDraft({ ...draft, times: { ...draft.times, [member.id]: times } })
-            }
-          />
-        ))}
-      </fieldset>
+      <ShareFields
+        members={trip.members}
+        draft={draft}
+        onChange={(changed) => setDraft({ ...draft, ...changed })}
+      />
       <ErrorText text={error} />
       <button className="button" type="submit" disabled={saving}>
         Uitgave opslaan
@@ -156,15 +154,22 @@ export function ExpenseForm({
   )
 }
 
-function draftFromExpense(expense: Expense, trip: Trip): ExpenseDraft {
-  const times = trip.members.map((member) => {
-    const share = expense.shares.find((other) => other.personId === member.id)
-    return [member.id, share?.times ?? 0]
-  })
+type Weighed = { personId: string; times: number }
+
+function everyoneFilledIn(people: { personId: string; times: number | null }[]): people is Weighed[] {
+  return people.every((person) => person.times !== null)
+}
+
+function draftFromExpense(expense: Expense): ExpenseDraft {
+  const { inPercent, shares } = expense
+  const filledIn = <Value,>(value: (times: number) => Value) =>
+    Object.fromEntries(shares.map((share) => [share.personId, value(share.times)]))
   return {
     amount: centsToInput(expense.cents),
     description: expense.description,
     payerId: expense.payerId,
-    times: Object.fromEntries(times),
+    times: inPercent ? {} : filledIn((times) => times),
+    inPercent,
+    percents: inPercent ? filledIn(percentToInput) : {},
   }
 }
