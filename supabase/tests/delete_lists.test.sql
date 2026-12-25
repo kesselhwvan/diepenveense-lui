@@ -24,11 +24,11 @@ select pg_temp.log_in('a');
 select set_config('test.trip',
   create_trip('Weekend', array['00000000-0000-0000-0000-0000000000b1'::uuid])::text, true);
 select ok(not (select can_delete(t) from trips t where id = pg_temp.trip()),
-  'the maker cannot delete');
-select throws_ok('select set_trip_deleted(pg_temp.trip(), true)', '42501', null,
-  'the maker is refused');
+  'the maker does not have the right of an admin');
 select save_expense(null, pg_temp.trip(), '00000000-0000-0000-0000-0000000000a1', 10, '', '2026-01-01',
   '[{"user_id":"00000000-0000-0000-0000-0000000000b1","times":1,"cents":10}]');
+select throws_ok('select set_trip_deleted(pg_temp.trip(), true)', '42501', null,
+  'the maker is refused, because there is an expense');
 
 select pg_temp.log_in('b');
 select ok(not (select can_delete(t) from trips t where id = pg_temp.trip()),

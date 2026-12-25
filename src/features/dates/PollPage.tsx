@@ -72,9 +72,14 @@ export function PollPage() {
         poll={poll}
         answererId={isMember(poll, data.currentPersonId) ? data.currentPersonId : undefined}
       />
-      {poll.canManage && (
-        <DeleteGroupButton noun="datumprikker" back={back} onDelete={() => deletePoll(pollId)} />
-      )}
+      <DeleteGroupButton
+        group={poll}
+        noun="datumprikker"
+        isEmpty={poll.dates.every((date) => date.answers.length === 0)}
+        currentPersonId={data.currentPersonId}
+        back={back}
+        onDelete={() => deletePoll(pollId)}
+      />
     </Page>
   )
 }

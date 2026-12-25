@@ -118,9 +118,14 @@ function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProp
         members={trip.members}
         currentPersonId={currentPersonId}
       />
-      {trip.canManage && (
-        <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(trip.id)} />
-      )}
+      <DeleteGroupButton
+        group={trip}
+        noun="lijst"
+        isEmpty={expenses.length === 0}
+        currentPersonId={currentPersonId}
+        back={back}
+        onDelete={() => deleteTrip(trip.id)}
+      />
     </>
   )
 }

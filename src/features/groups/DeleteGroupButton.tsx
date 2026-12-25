@@ -1,21 +1,37 @@
 import { ActionButton } from '../../components/ActionButton'
 import { useGoBack } from '../../components/useGoBack'
+import type { Group } from './types'
 
 interface DeleteGroupButtonProps {
+  group: Group
   /** What the user calls it, such as "lijst". */
   noun: string
+  /** Whether nobody has filled in anything yet. */
+  isEmpty: boolean
+  currentPersonId: string
   back: string
   onDelete: () => Promise<void>
 }
 
-/** Moves a list or date poll to the trash. Only for admins. */
-export function DeleteGroupButton({ noun, back, onDelete }: DeleteGroupButtonProps) {
+/** Moves a list or date poll to the trash: for who made it while it is empty, and for admins. */
+export function DeleteGroupButton({
+  group,
+  noun,
+  isEmpty,
+  currentPersonId,
+  back,
+  onDelete,
+}: DeleteGroupButtonProps) {
   const goBack = useGoBack(back)
+  const isOwn = isEmpty && group.createdById === currentPersonId
+  if (!isOwn && !group.canManage) return null
+
+  const label = `${noun[0]!.toUpperCase()}${noun.slice(1)} verwijderen`
   return (
     <ActionButton
-      label={`${noun[0]!.toUpperCase()}${noun.slice(1)} verwijderen (admin)`}
+      label={isOwn ? label : `${label} (admin)`}
       look="danger"
-      question={`Deze ${noun} naar de prullenbak verplaatsen?`}
+      question={isOwn ? `Deze ${noun} verwijderen?` : `Deze ${noun} naar de prullenbak verplaatsen?`}
       action={async () => {
         await onDelete()
         goBack()

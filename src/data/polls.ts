@@ -9,6 +9,7 @@ interface PollRow {
   name: string
   locked: boolean
   deleted: boolean
+  created_by: string | null
   poll_members: { user_id: string }[]
   poll_dates: { day: string; poll_answers: { user_id: string; available: boolean }[] }[]
 }
@@ -24,7 +25,7 @@ export const polls = createStore<Polls>('polls', async () => {
     db
       .from('polls')
       .select(
-        'id, name, locked, deleted, poll_members (user_id), poll_dates (day, poll_answers (user_id, available))',
+        'id, name, locked, deleted, created_by, poll_members (user_id), poll_dates (day, poll_answers (user_id, available))',
       )
       .order('created_at', { ascending: false })
       .overrideTypes<PollRow[], { merge: false }>()
@@ -88,7 +89,7 @@ export function deletePollDate(pollId: string, day: string): Promise<void> {
   return polls.change(() => call('delete_poll_date', { p_poll_id: pollId, p_day: day }))
 }
 
-/** Admins only. Moves the poll to the trash. */
+/** Moves the poll to the trash. Admins only, or who made it while nobody has answered. */
 export function deletePoll(pollId: string): Promise<void> {
   return polls.change(
     () => call('set_poll_deleted', { p_poll_id: pollId, p_deleted: true }),
@@ -126,6 +127,7 @@ function toPoll(row: PollRow, { people, isAdmin }: People): Poll {
     locked: row.locked,
     deleted: row.deleted,
     canManage: isAdmin,
+    createdById: row.created_by,
     dates: row.poll_dates
       .map((date) => ({
         day: date.day,

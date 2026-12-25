@@ -168,7 +168,7 @@ export function reopenTrip(tripId: string): Promise<void> {
   return lists.change(() => call('set_trip_settled', { p_trip_id: tripId, p_settled: false }))
 }
 
-/** Moves the list to the trash. Its people and expenses are kept. */
+/** Moves the list to the trash. Admins only, or who made it while it has no expenses. */
 export function deleteTrip(tripId: string): Promise<void> {
   return lists.change(
     () => call('set_trip_deleted', { p_trip_id: tripId, p_deleted: true }),

@@ -154,11 +154,12 @@ it('still stores data in the format that the last version can read', () => {
     locked: true,
     deleted: true,
     canManage: true,
+    createdById: true,
     dates: true,
   }
   const date: Record<keyof PollDate, true> = { day: true, answers: true }
   const answer: Record<keyof PollAnswer, true> = { personId: true, name: true, available: true }
   expect([person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
-    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,members,locked,deleted,canManage,dates day,answers personId,name,available',
+    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
   )
 })
