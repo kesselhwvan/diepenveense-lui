@@ -34,7 +34,7 @@ LIJST
 
 UITGAVE: Wijn
 19 dec 2026 09:05:07  Anna  toegevoegd: Bier
-19 dec 2026 09:05:07  Anna  bedrag: € 1.234,50
+19 dec 2026 09:05:07  Anna  bedrag: €1.234,50
 19 dec 2026 09:05:07  Bram  verdeeld over: Anna, Bram 2×
 19 dec 2026 09:05:07  Bram  omschrijving: Wijn
 
@@ -56,6 +56,11 @@ it('tells joining from being added', () => {
   const text = formatLogbook('X', [line(null, 'b', 'added', ['b']), line(null, 'a', 'added', ['b'])], people)
   expect(text).toContain('Bram  doet mee')
   expect(text).toContain('Anna  toegevoegd: Bram')
+})
+
+it('shows the date of an expense', () => {
+  const text = formatLogbook('X', [line('x', 'a', 'date', '2027-01-16')], people)
+  expect(text).toContain('datum: 16 januari 2027')
 })
 
 it('shows percentages', () => {

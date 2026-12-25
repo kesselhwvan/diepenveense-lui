@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateBalances, peopleInExpenses, settle, splitByTimes } from './balances'
+import { calculateBalances, effectOn, peopleInExpenses, settle, splitByTimes, totalsFor } from './balances'
 import type { Expense } from './types'
 
 function once(personIds: string[]) {
@@ -84,6 +84,26 @@ describe('calculateBalances', () => {
       { personId: 'b', cents: -500 },
     ])
   })
+})
+
+it('tells what an expense does to a balance', () => {
+  const beer = expense('a', 10000, ['a', 'b', 'c'])
+  expect(effectOn('a', beer)).toBe(6666)
+  expect(effectOn('b', beer)).toBe(-3333)
+  expect(effectOn('x', beer)).toBe(0)
+
+  // Together, these are exactly the balance.
+  const expenses = [beer, expense('b', 1000, ['a']), expense('c', 777, ['a', 'b', 'c'])]
+  for (const { personId, cents } of calculateBalances(['a', 'b', 'c'], expenses)) {
+    expect(expenses.reduce((sum, one) => sum + effectOn(personId, one), 0)).toBe(cents)
+  }
+})
+
+it('tells what someone paid and used', () => {
+  const expenses = [expense('a', 3000, ['a', 'b', 'c']), expense('b', 1000, ['b', 'c'])]
+  expect(totalsFor('a', expenses)).toEqual({ total: 4000, paid: 3000, share: 1000 })
+  expect(totalsFor('c', expenses)).toEqual({ total: 4000, paid: 0, share: 1500 })
+  expect(totalsFor('x', expenses)).toEqual({ total: 4000, paid: 0, share: 0 })
 })
 
 describe('settle', () => {

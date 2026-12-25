@@ -40,6 +40,7 @@ export function ExpenseForm({
           amount: '',
           description: '',
           payerId: defaultPayerId,
+          date: today(),
           times: {},
           inPercent: false,
           percents: {},
@@ -55,9 +56,11 @@ export function ExpenseForm({
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
-    if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan € 10.000.')
+    if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan €10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
+    // A year that is not completely typed is a year such as 0002.
+    if (draft.date < '2000') return setError('Kies een datum.')
     const people = trip.members.map(({ id }) => ({
       personId: id,
       times: draft.inPercent ? parsePercent(draft.percents[id] ?? '') : (draft.times[id] ?? 0),
@@ -77,7 +80,7 @@ export function ExpenseForm({
         payerId,
         cents,
         description,
-        date: expense?.date ?? today(),
+        date: draft.date,
         inPercent: draft.inPercent,
         shares: splitByTimes(cents, people),
       })
@@ -136,6 +139,14 @@ export function ExpenseForm({
           ))}
         </select>
       </label>
+      <label>
+        Datum
+        <input
+          type="date"
+          value={draft.date}
+          onChange={(event) => setDraft({ ...draft, date: event.target.value })}
+        />
+      </label>
       <ShareFields
         members={trip.members}
         draft={draft}
@@ -168,6 +179,7 @@ function draftFromExpense(expense: Expense): ExpenseDraft {
     amount: centsToInput(expense.cents),
     description: expense.description,
     payerId: expense.payerId,
+    date: expense.date,
     times: inPercent ? {} : filledIn((times) => times),
     inPercent,
     percents: inPercent ? filledIn(percentToInput) : {},

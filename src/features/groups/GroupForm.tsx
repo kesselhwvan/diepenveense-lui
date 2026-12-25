@@ -13,6 +13,8 @@ interface GroupFormProps {
   isLocked: boolean
   /** These people cannot be removed. */
   fixedIds?: Set<string>
+  /** Why not, in one sentence. */
+  fixedText?: string
   /** Something to know about a person, shown behind the name. */
   note?: (personId: string) => string | undefined
   /** Only an admin can make something without being on it. */
@@ -35,6 +37,7 @@ export function GroupForm({
   group,
   isLocked,
   fixedIds,
+  fixedText,
   note,
   isAdmin = false,
   children,
@@ -122,26 +125,29 @@ export function GroupForm({
             <strong>Iedereen</strong>
           </label>
         )}
-        {people.map(({ id, name }) => {
-          const isYou = id === currentPersonId
-          const remark = isLocked ? undefined : note?.(id)
-          return (
-            <label key={id} className="checkbox">
-              <input
-                type="checkbox"
-                checked={shownIds.includes(id)}
-                disabled={isFixed(id)}
-                onChange={() => togglePerson(id)}
-              />
-              <span>
-                {name}
-                {isYou && ' (jij)'}
-                {isYou && !group && isAdmin && <small> uitvinken kan (admin)</small>}
-                {remark && <small> {remark}</small>}
-              </span>
-            </label>
-          )
-        })}
+        {fixedText && !isLocked && <p className="hint">{fixedText}</p>}
+        <div className="people">
+          {people.map(({ id, name }) => {
+            const isYou = id === currentPersonId
+            const remark = isLocked ? undefined : note?.(id)
+            return (
+              <label key={id} className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={shownIds.includes(id)}
+                  disabled={isFixed(id)}
+                  onChange={() => togglePerson(id)}
+                />
+                <span>
+                  {name}
+                  {isYou && ' (jij)'}
+                  {isYou && !group && isAdmin && <small>uitvinken kan (admin)</small>}
+                  {remark && <small>{remark}</small>}
+                </span>
+              </label>
+            )
+          })}
+        </div>
       </fieldset>
       {children}
       <ErrorText text={error} />
