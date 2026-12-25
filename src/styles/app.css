@@ -949,10 +949,31 @@ summary {
   vertical-align: bottom;
 }
 
+/* These columns are as wide as their title; the names get the rest. */
 .access td,
 .access thead th:not(:first-child) {
-  width: 4.75rem;
+  width: 1%;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
   text-align: center;
+  white-space: nowrap;
+}
+
+.access td:last-child,
+.access thead th:last-child {
+  padding-right: 0;
+}
+
+@media (max-width: 23rem) {
+  .access tbody th {
+    font-size: var(--font-size-small);
+  }
+}
+
+@media (max-width: 22rem) {
+  .access thead th:not(:first-child) {
+    white-space: normal;
+  }
 }
 
 .access tbody tr {

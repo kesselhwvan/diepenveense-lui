@@ -26,6 +26,14 @@ export interface Access {
   people: PersonAccess[]
   /** The current person. */
   you?: PersonAccess
+  /** The services that are on. The others are off for everyone but the owner. */
+  enabled: ServicePath[]
+}
+
+/** Whether the current person can use a service. Unknown counts as yes, like for almost everyone. */
+export function canUse(data: Access | undefined, service: ServicePath): boolean {
+  if (!data?.you) return true
+  return data.you.isOwner || (data.you.rights[service] && data.enabled.includes(service))
 }
 
 interface ProfileRow {
@@ -67,14 +75,27 @@ export async function loadPeople(): Promise<People> {
 }
 
 export const access = createStore<Access>('access', async () => {
-  const [currentPersonId, rows] = await Promise.all([getCurrentUserId(), loadProfiles()])
+  const [currentPersonId, rows, { data: services }] = await Promise.all([
+    getCurrentUserId(),
+    loadProfiles(),
+    db
+      .from('services')
+      .select('name')
+      .eq('enabled', true)
+      .overrideTypes<{ name: ServicePath }[], { merge: false }>()
+      .throwOnError(),
+  ])
   const people = rows.map((row) => ({
     id: row.id,
     name: row.display_name,
     isOwner: row.is_owner,
     rights: { admin: row.is_admin, expenses: row.can_use_expenses, dates: row.can_use_dates },
   }))
-  return { people, you: people.find((person) => person.id === currentPersonId) }
+  return {
+    people,
+    you: people.find((person) => person.id === currentPersonId),
+    enabled: services.map((service) => service.name),
+  }
 })
 
 /** Admins only. Only the owner can make someone an admin. */
@@ -91,7 +112,18 @@ export function setAccess(personId: string, right: Right, allowed: boolean): Pro
           ? { ...person, rights: { ...person.rights, [right]: allowed } }
           : person,
       )
-      return { people, you: people.find((person) => person.id === data.you?.id) }
+      return { ...data, people, you: people.find((person) => person.id === data.you?.id) }
+    },
+  )
+}
+
+/** Admins only. Turns a service on or off for everyone but the owner. */
+export function setServiceEnabled(service: ServicePath, enabled: boolean): Promise<void> {
+  return access.changeAtOnce(
+    () => call('set_service_enabled', { p_service: service, p_enabled: enabled }),
+    (data) => {
+      const others = data.enabled.filter((other) => other !== service)
+      return { ...data, enabled: enabled ? [...others, service] : others }
     },
   )
 }

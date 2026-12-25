@@ -16,7 +16,8 @@ export interface Service {
 
 /**
  * To add a service, add one entry here and one folder in src/features. Its path is also a right
- * that an admin can turn off: see src/data/people.ts and `set_access` in the database.
+ * that an admin can turn off: see src/data/people.ts, and `services`, `private.can_use` and
+ * `set_access` in the database.
  */
 export const services: Service[] = [
   {
