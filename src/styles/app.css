@@ -497,6 +497,7 @@ button.text-link {
 .list + .button,
 .button + .list,
 .summary + .button,
+.form + .button,
 .add-dates + .button,
 .page > .button + .button {
   margin-top: var(--space-large);

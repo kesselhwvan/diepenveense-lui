@@ -118,14 +118,6 @@ function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProp
         members={trip.members}
         currentPersonId={currentPersonId}
       />
-      <DeleteGroupButton
-        group={trip}
-        noun="lijst"
-        isEmpty={expenses.length === 0}
-        currentPersonId={currentPersonId}
-        back={back}
-        onDelete={() => deleteTrip(trip.id)}
-      />
     </>
   )
 }
@@ -178,6 +170,15 @@ function Settlement({ trip, expenses, data: { people, currentPersonId } }: Conte
           errorText={(error) => describe(error, 'heropend')}
         />
       )}
+      <DeleteGroupButton
+        group={trip}
+        noun="lijst"
+        isEmpty={expenses.length === 0}
+        currentPersonId={currentPersonId}
+        overview={back}
+        steps={1}
+        onDelete={() => deleteTrip(trip.id)}
+      />
     </>
   )
 }
