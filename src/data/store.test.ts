@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import type { Poll, PollAnswer, PollDate } from '../features/dates/types'
 import type { Expense, ExpenseShare, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
-import type { People } from './people'
+import type { Access, People, PersonAccess } from './people'
 import { clearStores, createStore, isOffline } from './store'
 
 /** A server whose answers the test gives one by one. */
@@ -159,7 +159,14 @@ it('still stores data in the format that the last version can read', () => {
   }
   const date: Record<keyof PollDate, true> = { day: true, answers: true }
   const answer: Record<keyof PollAnswer, true> = { personId: true, name: true, available: true }
-  expect([person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
-    'id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
+  const access: Record<keyof Access, true> = { people: true, you: true, enabled: true }
+  const personAccess: Record<keyof PersonAccess, true> = {
+    id: true,
+    name: true,
+    rights: true,
+    isOwner: true,
+  }
+  expect([access, personAccess, person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
+    'people,you,enabled id,name,rights,isOwner id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
   )
 })

@@ -1,15 +1,14 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { access } from '../data/people'
+import { access, canUse } from '../data/people'
 import { services } from '../services'
 import { saveSnapshot } from '../snapshot'
 import { Page } from './Page'
 import { useStore } from './useStore'
 
 export function ServicesPage() {
-  const rights = useStore(access).data?.you?.rights
-  // Until the rights are known, everything shows: almost everyone can use everything.
-  const allowed = services.filter((service) => rights?.[service.path] !== false)
+  const { data } = useStore(access)
+  const allowed = services.filter((service) => canUse(data, service.path))
   const count = allowed.length
 
   useEffect(() => {
