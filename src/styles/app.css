@@ -508,24 +508,36 @@ button.text-link {
   overflow-wrap: anywhere;
 }
 
-.checkbox small {
-  display: block;
-  color: var(--color-muted);
-}
-
 .checkbox span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* In two columns, first down and then across, so everyone fits on the screen. */
+/* A narrow edge leaves more room for the names. */
+.form .choose-people {
+  padding: var(--space-small);
+}
+
+/* In three columns, first down and then across, so everyone fits on the screen. */
 .people {
-  columns: 2;
-  column-gap: var(--space-medium);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.25rem;
 }
 
 .people .checkbox {
-  break-inside: avoid;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+
+.choose-people .checkbox input {
+  margin: 0;
+}
+
+.people .long-name {
+  font-size: 0.8125rem;
 }
 
 .form .hint {
@@ -600,6 +612,7 @@ button.text-link {
 .checkbox input {
   width: 1.25rem;
   height: 1.25rem;
+  flex: none;
   accent-color: var(--color-accent);
 }
 

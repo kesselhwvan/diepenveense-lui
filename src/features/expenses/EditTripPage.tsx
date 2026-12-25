@@ -54,7 +54,7 @@ function EditTrip({ trip, data }: { trip: Trip; data: Lists }) {
       group={trip}
       isLocked={trip.locked}
       fixedIds={fixedIds}
-      fixedText={fixedIds.size > 0 ? 'Wie in een uitgave staat, kun je niet weghalen.' : undefined}
+      hint={fixedIds.size > 0 ? 'Wie in een uitgave staat, kun je niet weghalen.' : undefined}
       onSave={async (name, chosenIds, idsBefore) => {
         await updateTrip(trip.id, name, chosenIds, idsBefore)
         goBack()
