@@ -14,6 +14,7 @@ Private web app for a group of friends. Friends log in with a code sent by email
 - `src/services.ts`: the services on the start screen
 - `src/features/expenses`: the cost splitting screens and calculations
 - `src/features/dates`: the date picker
+- `src/features/access`: the page where an admin decides who can use what
 - `src/features/groups`: what lists and date polls share: people, the lock, the overview and the trash
 - `src/login`: the login screen
 - `src/data`: the data layer, the only code that talks to Supabase. `store.ts` keeps the data ready, so pages show at once and are then brought up to date. The phone remembers it until logging out.
@@ -65,6 +66,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Authentication, Sign In / Providers, Email: the code has 6 digits and expires after 600 seconds.
 - Authentication, Emails: a custom SMTP provider is needed before the templates can be changed. The "Magic link or OTP" template must contain `{{ .Token }}` and no link.
 - Authentication, Users: only people added here can log in. Use "Create new user" with a long random password that nobody keeps, and leave "Auto Confirm User" checked. Then set their name in the `profiles` table.
+- The page "Toegang", behind the three lines at the top, is only for admins. It turns services on and off for each person, and lets the owner make admins. The owner (`is_owner` in `profiles`) always has everything, which nobody can change in the app. A new service needs a column in `profiles`, and a line in `private.can_use` and `set_access`.
 - Table Editor, `profiles`: `is_admin` makes someone an admin, who can see, change and delete everything, except answers in a date poll. Others can change every expense on the lists they are on. In a date poll they are on, they can change the name, the people and the dates to choose from, but only their own answers. Buttons that only an admin sees say "(admin)".
 - Every saved change to a list is recorded in `trip_log`, by triggers in the database. The people on a settled list can download this record as a text file ("Logboek"). Emptying the trash deletes it.
 - Everyone can have at most ten open lists that they made. Only an admin can reopen a settled list. To change that, change `max_open_trips` in a new migration and `maxOpenTrips` in `src/features/expenses/types.ts`.

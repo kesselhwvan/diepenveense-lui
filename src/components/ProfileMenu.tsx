@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { logOut } from '../data/auth'
-import { lists } from '../data/expenses'
+import { access } from '../data/people'
 import { updateNow } from '../update'
 import { useStore } from './useStore'
 
@@ -47,14 +47,14 @@ export function ProfileMenu() {
 }
 
 function Profile() {
-  const { data, failed } = useStore(lists)
-  const name = data?.people.find((person) => person.id === data.currentPersonId)?.name
+  const { data, failed } = useStore(access)
+  const you = data?.you
 
   return (
     <div className="profile-menu">
       <p>
-        <strong>{name ?? (failed ? 'Je naam kon niet worden geladen.' : 'Laden…')}</strong>
-        {data?.isAdmin && <small>Admin</small>}
+        <strong>{you?.name ?? (failed ? 'Je naam kon niet worden geladen.' : 'Laden…')}</strong>
+        {you?.rights.admin && <small>Admin</small>}
       </p>
       <UpdateButton />
       <button className="button secondary" type="button" onClick={logOut}>

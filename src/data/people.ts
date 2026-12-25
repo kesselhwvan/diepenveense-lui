@@ -1,6 +1,7 @@
 import type { Person } from '../features/groups/types'
 import { getCurrentUserId } from './auth'
-import { db } from './supabase'
+import { createStore } from './store'
+import { call, db } from './supabase'
 
 export interface People {
   /** Everyone who can use the app, by name. */
@@ -10,22 +11,89 @@ export interface People {
   isAdmin: boolean
 }
 
+/** What an admin can turn on and off. The services are the paths in src/services.ts. */
+export type Right = 'admin' | ServicePath
+export type ServicePath = 'expenses' | 'dates'
+
+export interface PersonAccess extends Person {
+  rights: Record<Right, boolean>
+  /** Always has every right, which nobody can take away. */
+  isOwner: boolean
+}
+
+export interface Access {
+  /** Everyone, by name. */
+  people: PersonAccess[]
+  /** The current person. */
+  you?: PersonAccess
+}
+
+interface ProfileRow {
+  id: string
+  display_name: string
+  is_admin: boolean
+  is_owner: boolean
+  can_use_expenses: boolean
+  can_use_dates: boolean
+}
+
+let busy: Promise<ProfileRow[]> | undefined
+
+/** Several pages and stores need this at the same moment, so they share one request. */
+function loadProfiles(): Promise<ProfileRow[]> {
+  if (busy) return busy
+  const loading = readProfiles().finally(() => {
+    if (busy === loading) busy = undefined
+  })
+  return (busy = loading)
+}
+
+async function readProfiles(): Promise<ProfileRow[]> {
+  const { data } = await db
+    .from('profiles')
+    .select('id, display_name, is_admin, is_owner, can_use_expenses, can_use_dates')
+    .overrideTypes<ProfileRow[], { merge: false }>()
+    .throwOnError()
+  return data.sort((a, b) => a.display_name.localeCompare(b.display_name, 'nl'))
+}
+
 export async function loadPeople(): Promise<People> {
-  const [currentPersonId, { data }] = await Promise.all([
-    getCurrentUserId(),
-    db
-      .from('profiles')
-      .select('id, display_name, is_admin')
-      .overrideTypes<{ id: string; display_name: string; is_admin: boolean }[], { merge: false }>()
-      .throwOnError(),
-  ])
+  const [currentPersonId, rows] = await Promise.all([getCurrentUserId(), loadProfiles()])
   return {
-    people: data
-      .map((row) => ({ id: row.id, name: row.display_name }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'nl')),
+    people: rows.map((row) => ({ id: row.id, name: row.display_name })),
     currentPersonId,
-    isAdmin: data.find((row) => row.id === currentPersonId)?.is_admin ?? false,
+    isAdmin: rows.find((row) => row.id === currentPersonId)?.is_admin ?? false,
   }
+}
+
+export const access = createStore<Access>('access', async () => {
+  const [currentPersonId, rows] = await Promise.all([getCurrentUserId(), loadProfiles()])
+  const people = rows.map((row) => ({
+    id: row.id,
+    name: row.display_name,
+    isOwner: row.is_owner,
+    rights: { admin: row.is_admin, expenses: row.can_use_expenses, dates: row.can_use_dates },
+  }))
+  return { people, you: people.find((person) => person.id === currentPersonId) }
+})
+
+/** Admins only. Only the owner can make someone an admin. */
+export function setAccess(personId: string, right: Right, allowed: boolean): Promise<void> {
+  return access.changeAtOnce(
+    async () => {
+      await call('set_access', { p_user_id: personId, p_right: right, p_allowed: allowed })
+      // An answer that is still on its way can be from before this change.
+      busy = undefined
+    },
+    (data) => {
+      const people = data.people.map((person) =>
+        person.id === personId
+          ? { ...person, rights: { ...person.rights, [right]: allowed } }
+          : person,
+      )
+      return { people, you: people.find((person) => person.id === data.you?.id) }
+    },
+  )
 }
 
 /** Only what the user changed, so others who joined or left in the meantime are not undone. */
