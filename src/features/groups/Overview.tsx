@@ -4,7 +4,7 @@ import { LinkList } from '../../components/LinkList'
 import { NewButton } from '../../components/NewButton'
 import { LockIcon } from './LockIcon'
 import { participants } from './personName'
-import { isMember, type Group } from './types'
+import { isMember, type Group, type Person } from './types'
 
 interface OverviewProps<G extends Group> {
   /** What the user calls them, such as "lijst" and "lijsten". */
@@ -15,6 +15,8 @@ interface OverviewProps<G extends Group> {
   /** Everything that is not in the trash and not in `children`. */
   open: G[]
   deleted: G[]
+  /** Everyone who uses the app. */
+  people: Person[]
   currentPersonId: string
   /** Only an admin sees the trash. */
   isAdmin: boolean
@@ -34,6 +36,7 @@ export function Overview<G extends Group>({
   path,
   open,
   deleted,
+  people,
   currentPersonId,
   isAdmin,
   fullText,
@@ -53,7 +56,7 @@ export function Overview<G extends Group>({
           </summary>
           {fullText && <p>{fullText}</p>}
           {mine.length === 0 && !fullText && <p>Start een {noun} met de plusknop.</p>}
-          <GroupList groups={mine} path={path} detail={detail} showLock />
+          <GroupList people={people} groups={mine} path={path} detail={detail} showLock />
         </details>
         {!fullText && <NewButton to={`${path}/new`} label={`Nieuwe ${noun}`} />}
       </div>
@@ -62,7 +65,7 @@ export function Overview<G extends Group>({
           <summary>
             Andere {plural} ({others.length})
           </summary>
-          <GroupList groups={others} path={path} detail={detail} showLock />
+          <GroupList people={people} groups={others} path={path} detail={detail} showLock />
         </details>
       )}
       {children}
@@ -70,7 +73,7 @@ export function Overview<G extends Group>({
         <details className="archive">
           <summary>Prullenbak ({deleted.length}) (admin)</summary>
           {deleted.length === 0 && <p>Hier komt wat je verwijdert.</p>}
-          <GroupList groups={deleted} path={path} />
+          <GroupList people={people} groups={deleted} path={path} />
           {deleted.length > 0 && (
             <ActionButton
               label="Prullenbak leegmaken (admin)"
@@ -88,19 +91,27 @@ export function Overview<G extends Group>({
 
 interface GroupListProps<G extends Group> {
   groups: G[]
+  /** Everyone who uses the app. */
+  people: Person[]
   path: string
   detail?: (group: G) => string | undefined
   showLock?: boolean
 }
 
-export function GroupList<G extends Group>({ groups, path, detail, showLock }: GroupListProps<G>) {
+export function GroupList<G extends Group>({
+  groups,
+  people,
+  path,
+  detail,
+  showLock,
+}: GroupListProps<G>) {
   if (groups.length === 0) return null
   return (
     <LinkList
       items={groups.map((group) => ({
         to: `${path}/${group.id}`,
         title: group.name,
-        subtitle: participants(group),
+        subtitle: participants(group, people),
         detail: detail?.(group),
         icon: showLock && <LockIcon locked={group.locked} />,
       }))}

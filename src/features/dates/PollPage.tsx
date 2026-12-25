@@ -42,7 +42,7 @@ export function PollPage() {
 
   if (poll.deleted) {
     return (
-      <Page title={poll.name} subtitle={participants(poll)} back={back}>
+      <Page title={poll.name} subtitle={participants(poll, data.people)} back={back}>
         <p>Deze datumprikker staat in de prullenbak.</p>
         {poll.canManage && (
           <ActionButton

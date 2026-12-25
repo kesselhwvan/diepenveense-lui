@@ -23,6 +23,7 @@ export function PollsPage() {
             (a, b) => Number(isPast(a, today())) - Number(isPast(b, today())),
           )}
           deleted={data.polls.filter((poll) => poll.deleted)}
+          people={data.people}
           currentPersonId={data.currentPersonId}
           isAdmin={data.isAdmin}
           detail={describeBest}

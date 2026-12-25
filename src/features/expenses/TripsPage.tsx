@@ -17,7 +17,7 @@ export function TripsPage() {
   )
 }
 
-function Trips({ data: { trips, currentPersonId, isAdmin } }: { data: Lists }) {
+function Trips({ data: { trips, people, currentPersonId, isAdmin } }: { data: Lists }) {
   const open = trips.filter(isOpen)
   const settled = trips.filter(
     (trip) => trip.settled && !trip.deleted && canOpen(trip, currentPersonId),
@@ -36,6 +36,7 @@ function Trips({ data: { trips, currentPersonId, isAdmin } }: { data: Lists }) {
       path="/expenses"
       open={open}
       deleted={trips.filter((trip) => trip.deleted)}
+      people={people}
       currentPersonId={currentPersonId}
       isAdmin={isAdmin}
       fullText={
@@ -48,7 +49,7 @@ function Trips({ data: { trips, currentPersonId, isAdmin } }: { data: Lists }) {
       <details className="archive">
         <summary>Verrekend ({settled.length})</summary>
         {settled.length === 0 && <p>Verrekende lijsten komen hier te staan.</p>}
-        <GroupList groups={settled} path="/expenses" />
+        <GroupList people={people} groups={settled} path="/expenses" />
       </details>
     </Overview>
   )
