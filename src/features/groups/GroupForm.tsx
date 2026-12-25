@@ -13,10 +13,8 @@ interface GroupFormProps {
   isLocked: boolean
   /** These people cannot be removed. */
   fixedIds?: Set<string>
-  /** Why not, in one sentence. */
-  fixedText?: string
-  /** Something to know about a person, shown behind the name. */
-  note?: (personId: string) => string | undefined
+  /** Something to know before changing the people, in one sentence. */
+  hint?: string
   /** Only an admin can make something without being on it. */
   isAdmin?: boolean
   /** Extra fields, below the people. */
@@ -29,6 +27,11 @@ interface GroupFormProps {
   describeError?: (error: unknown) => string | undefined
 }
 
+// Keep in step with `.people` in app.css.
+const columns = 3
+// Longer names get smaller letters, so they stay on one line.
+const longName = 9
+
 /** The name and the people of a list or a date poll. */
 export function GroupForm({
   noun,
@@ -37,8 +40,7 @@ export function GroupForm({
   group,
   isLocked,
   fixedIds,
-  fixedText,
-  note,
+  hint,
   isAdmin = false,
   children,
   findMissing,
@@ -104,7 +106,7 @@ export function GroupForm({
         <p>De {noun} is gesloten. Tik op het slotje om de naam of deelnemers te wijzigen.</p>
       )}
       <label>
-        Naam (verplicht)
+        Naam
         <input
           autoFocus={!group}
           autoComplete="off"
@@ -117,7 +119,7 @@ export function GroupForm({
           }}
         />
       </label>
-      <fieldset>
+      <fieldset className="choose-people">
         <legend>Wie doen er mee?</legend>
         {!isLocked && (
           <label className="checkbox everyone">
@@ -125,11 +127,13 @@ export function GroupForm({
             <strong>Iedereen</strong>
           </label>
         )}
-        {fixedText && !isLocked && <p className="hint">{fixedText}</p>}
-        <div className="people">
+        {hint && !isLocked && <p className="hint">{hint}</p>}
+        <div
+          className="people"
+          style={{ gridTemplateRows: `repeat(${Math.ceil(people.length / columns)}, auto)` }}
+        >
           {people.map(({ id, name }) => {
             const isYou = id === currentPersonId
-            const remark = isLocked ? undefined : note?.(id)
             return (
               <label key={id} className="checkbox">
                 <input
@@ -138,11 +142,9 @@ export function GroupForm({
                   disabled={isFixed(id)}
                   onChange={() => togglePerson(id)}
                 />
-                <span>
+                <span className={name.length > longName ? 'long-name' : undefined}>
                   {name}
                   {isYou && ' (jij)'}
-                  {isYou && !group && isAdmin && <small>uitvinken kan (admin)</small>}
-                  {remark && <small>{remark}</small>}
                 </span>
               </label>
             )

@@ -50,7 +50,7 @@ export function joinPoll(pollId: string): Promise<void> {
   return polls.change(() => call('join_poll', { p_poll_id: pollId }))
 }
 
-/** The answers of people who are removed are deleted. */
+/** People who have answered cannot be removed. */
 export function updatePoll(
   pollId: string,
   name: string,

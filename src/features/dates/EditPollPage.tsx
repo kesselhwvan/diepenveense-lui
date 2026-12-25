@@ -31,7 +31,7 @@ export function EditPollPage() {
     return <Navigate to={back} replace />
   }
 
-  const answered = new Set(
+  const answeredIds = new Set(
     poll.dates.flatMap((date) => date.answers.map((answer) => answer.personId)),
   )
 
@@ -49,7 +49,8 @@ export function EditPollPage() {
         currentPersonId={data.currentPersonId}
         group={poll}
         isLocked={poll.locked}
-        note={(id) => (answered.has(id) ? 'heeft geantwoord' : undefined)}
+        fixedIds={answeredIds}
+        hint={answeredIds.size > 0 ? 'Wie iets heeft ingevuld, kun je niet weghalen.' : undefined}
         onSave={async (name, chosenIds, idsBefore) => {
           await updatePoll(pollId, name, chosenIds, idsBefore)
           goBack()
