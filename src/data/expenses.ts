@@ -208,9 +208,10 @@ export async function saveExpense(expense: NewExpense, expenseId?: string): Prom
       }),
     (data, id) => ({
       ...data,
-      expenses: expenseId
+      expenses: (expenseId
         ? data.expenses.map((old) => (old.id === id ? { ...old, ...expense } : old))
-        : [{ ...expense, id, enteredById: data.currentPersonId }, ...data.expenses],
+        : [{ ...expense, id, enteredById: data.currentPersonId }, ...data.expenses]
+      ).sort((a, b) => b.date.localeCompare(a.date)),
     }),
   )
 }

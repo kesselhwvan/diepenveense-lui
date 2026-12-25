@@ -58,6 +58,11 @@ it('tells joining from being added', () => {
   expect(text).toContain('Anna  toegevoegd: Bram')
 })
 
+it('shows the date of an expense', () => {
+  const text = formatLogbook('X', [line('x', 'a', 'date', '2027-01-16')], people)
+  expect(text).toContain('datum: 16 januari 2027')
+})
+
 it('shows percentages', () => {
   const text = formatLogbook('X', [line('x', 'a', 'percentages', { b: 6666, a: 3334 })], people)
   expect(text).toContain('verdeeld over: Anna 33,34%, Bram 66,66%')

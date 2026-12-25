@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
 import { saveTextFile } from '../../components/saveFile'
@@ -22,17 +22,21 @@ import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
 import { canOpen, isMember, memberIds } from '../groups/types'
 import { BalanceList } from './BalanceList'
-import { calculateBalances, settle } from './balances'
+import { calculateBalances } from './balances'
 import { ExpenseList } from './ExpenseList'
 import { formatLogbook, logbookFileName } from './logbook'
-import { PaymentList } from './PaymentList'
-import { isOpen, maxOpenTrips, type Trip } from './types'
+import { SettlementSummary } from './SettlementSummary'
+import { TripTabs } from './TripTabs'
+import { maxOpenTrips, type Expense, type Trip } from './types'
 
 const back = '/expenses'
 
 export function TripPage() {
-  const { tripId = '' } = useParams()
+  const { tripId = '', tab } = useParams()
   const { data, failed, isLatest } = useStore(lists)
+
+  const trip = data?.trips.find((other) => other.id === tripId)
+  const closed = useStore(trip?.settled || trip?.deleted ? closedExpenses(tripId) : null)
 
   if (failed) {
     return (
@@ -41,7 +45,6 @@ export function TripPage() {
       </Page>
     )
   }
-  const trip = data?.trips.find((other) => other.id === tripId)
   if (!data || (!trip && !isLatest)) return <Page title="Lijst" back={back} loading />
   if (!trip) return <Page title="Lijst niet gevonden" back={back} />
 
@@ -57,102 +60,102 @@ export function TripPage() {
       />
     )
   }
-  if (!isOpen(trip)) return <ClosedTripPage trip={trip} data={data} />
 
-  const expenses = data.expenses.filter((expense) => expense.tripId === tripId)
+  const expenses =
+    trip.settled || trip.deleted
+      ? closed.data
+      : data.expenses.filter((expense) => expense.tripId === tripId)
+  if (!expenses) {
+    return (
+      <Page title={trip.name} back={back} loading={!closed.failed}>
+        {closed.failed && <p>De uitgaven konden niet worden geladen.</p>}
+      </Page>
+    )
+  }
+
+  const content = { trip, expenses, data }
+  if (trip.deleted) return <TrashedTrip {...content} />
+
   return (
     <Page
       title={trip.name}
       back={back}
-      action={<EditButton label="Lijst wijzigen" to={`/expenses/${tripId}/edit`} />}
+      action={
+        !trip.settled && <EditButton label="Lijst wijzigen" to={`/expenses/${tripId}/edit`} />
+      }
     >
+      <TripTabs tripId={tripId} current={tab} />
       {!isMember(trip, data.currentPersonId) && (
         <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
       )}
-      <Link className="button" to={`/expenses/${tripId}/add`}>
-        Uitgave toevoegen
-      </Link>
-      <h2>Uitgaven</h2>
-      <ExpenseList
-        expenses={expenses}
-        members={trip.members}
-        currentPersonId={data.currentPersonId}
-        editable
-      />
-      <h2>Balans</h2>
-      <BalanceList balances={calculateBalances(memberIds(trip), expenses)} members={trip.members} />
-      {expenses.length > 0 && (
-        <ActionButton
-          label="Verrekenen"
-          look="secondary"
-          question="Deze lijst verrekenen? Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen."
-          action={async () => {
-            await settleTrip(tripId)
-            // Who pays whom is at the top.
-            window.scrollTo(0, 0)
-          }}
-          errorText="De lijst kon niet worden verrekend. Probeer het opnieuw."
-        />
+      {tab === 'balance' ? (
+        <Balance {...content} />
+      ) : tab === 'settlement' ? (
+        <Settlement {...content} />
+      ) : (
+        <Transactions {...content} />
       )}
-      {trip.canManage && <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(tripId)} />}
     </Page>
   )
 }
 
-/** A list that is settled or in the trash. Nothing in it can change. */
-function ClosedTripPage({ trip, data }: { trip: Trip; data: Lists }) {
-  const { people, currentPersonId } = data
-  const goBack = useGoBack(back)
-  const { data: expenses, failed } = useStore(closedExpenses(trip.id))
-  const balances = calculateBalances(memberIds(trip), expenses ?? [])
+interface ContentProps {
+  trip: Trip
+  expenses: Expense[]
+  data: Lists
+}
 
-  if (!expenses) {
-    return (
-      <Page title={trip.name} back={back} loading={!failed}>
-        {failed && <p>De uitgaven konden niet worden geladen.</p>}
-      </Page>
-    )
-  }
-
-  if (trip.deleted) {
-    return (
-      <Page title={trip.name} subtitle={participants(trip)} back={back}>
-        <p>Deze lijst staat in de prullenbak.</p>
-        {trip.canManage && (
-          <ActionButton
-            label="Lijst terugzetten (admin)"
-            action={async () => {
-              await restoreTrip(trip.id)
-              goBack()
-            }}
-            errorText={(error) => describe(error, 'teruggezet')}
-          />
-        )}
-        <h2>Uitgaven</h2>
-        <ExpenseList
-        expenses={expenses}
-        members={trip.members}
-        currentPersonId={currentPersonId}
-        editable={false}
-      />
-      </Page>
-    )
-  }
-
+function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProps) {
   return (
-    <Page title={trip.name} back={back}>
-      <p>Deze lijst is verrekend.</p>
-      <h2>Wie betaalt wie</h2>
-      <PaymentList payments={settle(balances)} members={trip.members} />
-      <h2>Uitgaven</h2>
+    <>
+      {!trip.settled && (
+        <Link className="button" to={`/expenses/${trip.id}/add`}>
+          Uitgave toevoegen
+        </Link>
+      )}
       <ExpenseList
         expenses={expenses}
         members={trip.members}
         currentPersonId={currentPersonId}
-        editable={false}
       />
-      <h2>Balans</h2>
-      <BalanceList balances={balances} members={trip.members} />
+      {trip.canManage && (
+        <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(trip.id)} />
+      )}
+    </>
+  )
+}
+
+function Balance({ trip, expenses, data: { currentPersonId } }: ContentProps) {
+  return (
+    <>
+      <BalanceList
+        balances={calculateBalances(memberIds(trip), expenses)}
+        members={trip.members}
+        currentPersonId={currentPersonId}
+      />
+      {!trip.settled && expenses.length > 0 && <SettleButton tripId={trip.id} />}
+    </>
+  )
+}
+
+function Settlement({ trip, expenses, data: { people, currentPersonId } }: ContentProps) {
+  if (!trip.settled) {
+    return expenses.length > 0 ? (
+      <>
+        <p>Deze lijst is nog niet verrekend.</p>
+        <SettleButton tripId={trip.id} />
+      </>
+    ) : (
+      <p>Er is nog niets om te verrekenen.</p>
+    )
+  }
+
+  return (
+    <>
+      <SettlementSummary trip={trip} expenses={expenses} currentPersonId={currentPersonId} />
+      <Link className="button secondary" to={`/expenses/${trip.id}/payments`}>
+        Wie betaalt wie
+      </Link>
       <ActionButton
         label="Logboek downloaden"
         look="secondary"
@@ -163,19 +166,53 @@ function ClosedTripPage({ trip, data }: { trip: Trip; data: Lists }) {
         errorText="Het logboek kon niet worden gedownload. Probeer het opnieuw."
       />
       {trip.canManage && (
-        <>
-          <ActionButton
-            label="Lijst heropenen (admin)"
-            look="secondary"
-            action={async () => {
-              await reopenTrip(trip.id)
-              window.scrollTo(0, 0)
-            }}
-            errorText={(error) => describe(error, 'heropend')}
-          />
-          <DeleteGroupButton noun="lijst" back={back} onDelete={() => deleteTrip(trip.id)} />
-        </>
+        <ActionButton
+          label="Lijst heropenen (admin)"
+          look="secondary"
+          action={() => reopenTrip(trip.id)}
+          errorText={(error) => describe(error, 'heropend')}
+        />
       )}
+    </>
+  )
+}
+
+function SettleButton({ tripId }: { tripId: string }) {
+  const navigate = useNavigate()
+  return (
+    <ActionButton
+      label="Verrekenen"
+      look="secondary"
+      question="Deze lijst verrekenen? Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen."
+      action={async () => {
+        await settleTrip(tripId)
+        navigate(`/expenses/${tripId}/settlement`, { replace: true })
+      }}
+      errorText="De lijst kon niet worden verrekend. Probeer het opnieuw."
+    />
+  )
+}
+
+function TrashedTrip({ trip, expenses, data: { currentPersonId } }: ContentProps) {
+  const goBack = useGoBack(back)
+  return (
+    <Page title={trip.name} subtitle={participants(trip)} back={back}>
+      <p>Deze lijst staat in de prullenbak.</p>
+      {trip.canManage && (
+        <ActionButton
+          label="Lijst terugzetten (admin)"
+          action={async () => {
+            await restoreTrip(trip.id)
+            goBack()
+          }}
+          errorText={(error) => describe(error, 'teruggezet')}
+        />
+      )}
+      <ExpenseList
+        expenses={expenses}
+        members={trip.members}
+        currentPersonId={currentPersonId}
+      />
     </Page>
   )
 }

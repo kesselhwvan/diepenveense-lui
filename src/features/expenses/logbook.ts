@@ -1,3 +1,4 @@
+import { formatDay } from '../../components/days'
 import { formatCents } from './money'
 import { formatPercent } from './percent'
 import { personName } from '../groups/personName'
@@ -88,7 +89,7 @@ function describe({ expenseId, personId, kind, value }: LogLine, people: Person[
     case 'percentages':
       return `verdeeld over: ${percentages(value as Record<string, number>, people)}`
     case 'date':
-      return `datum: ${value}`
+      return `datum: ${formatDay(String(value), { day: 'numeric', month: 'long', year: 'numeric' })}`
     default:
       return kind
   }

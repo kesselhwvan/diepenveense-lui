@@ -48,7 +48,7 @@ select pg_temp.log_in('a');
 select set_config('test.trip', create_trip('Vakantie', array[pg_temp.person('b')])::text, true);
 select is(pg_temp.new_lines(), 'created,members', 'a new list');
 select set_config('test.expense', pg_temp.save(null, 100, 'Bier', '{a}')::text, true);
-select is(pg_temp.new_lines(), 'added,cents,payer,shares', 'a new expense');
+select is(pg_temp.new_lines(), 'added,cents,payer,date,shares', 'a new expense');
 select pg_temp.save(pg_temp.expense(), 100, 'Bier', '{a}');
 select is(pg_temp.new_lines(), null, 'saving without a change');
 
@@ -76,11 +76,11 @@ select set_trip_locked(pg_temp.trip(), false);
 select is(pg_temp.new_lines(), 'added,removed,locked,locked', 'joining, leaving, locking and unlocking');
 select delete_expense(pg_temp.expense());
 select is(pg_temp.new_lines(), 'deleted', 'a deleted expense');
-select is((select count(*)::int from trip_log where expense_id = pg_temp.expense()), 8,
+select is((select count(*)::int from trip_log where expense_id = pg_temp.expense()), 9,
   'the lines of a deleted expense stay');
 select pg_temp.save(null, 300, 'Taxi', '{a}');
 select set_trip_settled(pg_temp.trip(), true);
-select is(pg_temp.new_lines(), 'added,cents,payer,shares,settled', 'settling');
+select is(pg_temp.new_lines(), 'added,cents,payer,date,shares,settled', 'settling');
 
 select throws_ok($$ insert into trip_log (trip_id, kind) values (pg_temp.trip(), 'x') $$, '42501',
   null, 'nobody can write lines');

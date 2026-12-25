@@ -1,17 +1,13 @@
 const euros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' })
-const signedEuros = new Intl.NumberFormat('nl-NL', {
-  style: 'currency',
-  currency: 'EUR',
-  signDisplay: 'exceptZero',
-})
 
 export function formatCents(cents: number): string {
   return euros.format(cents / 100)
 }
 
-/** Like formatCents, with a plus or minus sign unless the amount is zero. */
+/** Like formatCents, with a plus or minus in front unless the amount is zero. */
 export function formatBalance(cents: number): string {
-  return signedEuros.format(cents / 100)
+  const sign = cents > 0 ? '+' : cents < 0 ? '-' : ''
+  return sign + formatCents(Math.abs(cents))
 }
 
 /** Whole cents as the user would type them, such as "12,50". */
