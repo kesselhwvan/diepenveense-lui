@@ -63,7 +63,7 @@ function ExpenseSummary({ expense, members, includesYou }: ExpenseSummaryProps) 
           <span>{personName(members, expense.payerId)}</span>
           <span>
             voor {expense.shares.length}/{members.length}
-            {includesYou && <strong> (ook jij)</strong>}
+            {includesYou && <strong> (incl. jou)</strong>}
           </span>
         </small>
         {enteredBy && <small>Ingevoerd door {enteredBy.name}</small>}
