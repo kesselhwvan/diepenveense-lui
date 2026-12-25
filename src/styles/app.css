@@ -408,7 +408,29 @@ button.text-link {
 }
 
 .checkbox small {
+  display: block;
   color: var(--color-muted);
+}
+
+.checkbox span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* In two columns, first down and then across, so everyone fits on the screen. */
+.people {
+  columns: 2;
+  column-gap: var(--space-medium);
+}
+
+.people .checkbox {
+  break-inside: avoid;
+}
+
+.form .hint {
+  padding-top: var(--space-small);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
 }
 
 .form {

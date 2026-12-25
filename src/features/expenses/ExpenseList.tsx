@@ -46,7 +46,9 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
         <strong>{expense.description || 'Uitgave'}</strong>
         <small>
           {personName(members, expense.payerId)} betaalde voor{' '}
-          {expense.shares.map((share) => shareLabel(share, expense.inPercent, members)).join(', ')}
+          {isForEveryone(expense, members)
+            ? 'iedereen'
+            : expense.shares.map((share) => shareLabel(share, expense.inPercent, members)).join(', ')}
         </small>
         <small>
           {formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -55,6 +57,17 @@ function ExpenseSummary({ expense, members }: { expense: Expense; members: Perso
       </span>
       <span className="amount">{formatCents(expense.cents)}</span>
     </>
+  )
+}
+
+/** Whether everyone on the list pays the same. */
+export function isForEveryone({ shares, inPercent }: Expense, members: Person[]): boolean {
+  const times = shares.map((share) => share.times)
+  // With percentages, 33,34% and 33,33% are as equal as can be.
+  const largestDifference = inPercent ? 1 : 0
+  return (
+    shares.length === members.length &&
+    Math.max(...times) - Math.min(...times) <= largestDifference
   )
 }
 
