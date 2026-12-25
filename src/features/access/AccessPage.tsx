@@ -73,10 +73,13 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
               <td key={path}>
                 <Switch
                   label={`${name} voor ${person.name}`}
-                  isOn={person.rights[path]}
-                  // While the service is off for everyone, this shows what will count again later.
-                  isFixed={person.isOwner || !enabled.includes(path)}
-                  onChange={(isOn) => change(person, path, isOn)}
+                  // Off for everyone is off here too. What was chosen comes back with the service.
+                  isOn={person.isOwner || (person.rights[path] && enabled.includes(path))}
+                  isFixed={person.isOwner}
+                  onChange={(isOn) => {
+                    if (enabled.includes(path)) change(person, path, isOn)
+                    else window.alert(`${name} staat uit voor iedereen. Zet dat eerst aan.`)
+                  }}
                 />
               </td>
             ))}
