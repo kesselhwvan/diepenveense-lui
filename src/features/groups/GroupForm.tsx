@@ -69,7 +69,6 @@ export function GroupForm({
     return isLocked || mustBeOnNew || (fixedIds?.has(id) ?? false)
   }
 
-  const shownHint = hint ?? (!group && isAdmin ? 'Als admin kun je jezelf uitvinken.' : undefined)
   const everyone = people.every((person) => chosenIds.includes(person.id))
 
   /** Ticks everyone, or everyone but you off again. */
@@ -107,7 +106,7 @@ export function GroupForm({
         <p>De {noun} is gesloten. Tik op het slotje om de naam of deelnemers te wijzigen.</p>
       )}
       <label>
-        Naam (verplicht)
+        Naam
         <input
           autoFocus={!group}
           autoComplete="off"
@@ -128,7 +127,7 @@ export function GroupForm({
             <strong>Iedereen</strong>
           </label>
         )}
-        {shownHint && !isLocked && <p className="hint">{shownHint}</p>}
+        {hint && !isLocked && <p className="hint">{hint}</p>}
         <div
           className="people"
           style={{ gridTemplateRows: `repeat(${Math.ceil(people.length / columns)}, auto)` }}

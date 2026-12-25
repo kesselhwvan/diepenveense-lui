@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(33);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000aa', 'anna@example.com'),
@@ -67,14 +67,19 @@ select set_poll_locked(pg_temp.poll(), false);
 select pg_temp.log_in('c');
 select lives_ok('select join_poll(pg_temp.poll())', 'a friend can join an open poll');
 select is((select count(*)::int from poll_dates), 2, 'and then sees the dates');
-select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', array[pg_temp.person('b')]) $$,
-  'a member can change the name and remove someone');
+select throws_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', array[pg_temp.person('b')]) $$,
+  '23503', null, 'someone who has answered cannot be removed');
+select is((select count(*)::int from poll_answers), 2, 'the answers are still there');
+select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', array[pg_temp.person('d')], '{}') $$,
+  'a member can change the name and add someone');
 select is((select name from polls where id = pg_temp.poll()), 'Feest', 'the name is new');
-select is((select count(*)::int from poll_answers), 1, 'the answers of who was removed are gone');
+select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', array[pg_temp.person('d')]) $$,
+  'someone without answers can be removed');
 select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', array[pg_temp.person('c')]) $$,
-  'a member can leave');
+  'a member without answers can leave');
 select pg_temp.log_in('a');
-select throws_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', array[pg_temp.person('a')]) $$,
+select set_config('test.alone', create_poll('Alleen', '{2027-01-09}')::text, true);
+select throws_ok($$ select update_poll(current_setting('test.alone')::uuid, 'x', '{}', array[pg_temp.person('a')]) $$,
   'P0001', null, 'the last person cannot leave');
 select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null,
   'a member cannot move it to the trash');

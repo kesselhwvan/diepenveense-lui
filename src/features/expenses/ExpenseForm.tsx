@@ -118,7 +118,7 @@ export function ExpenseForm({
         />
       </label>
       <label>
-        Omschrijving (verplicht)
+        Omschrijving
         <input
           value={draft.description}
           maxLength={200}
