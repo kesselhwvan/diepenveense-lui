@@ -1,13 +1,16 @@
 import { useContext } from 'react'
 import { Link } from 'react-router'
+import { access } from '../data/people'
 import { ProfileMenu } from './ProfileMenu'
 import { SectionName } from './sectionName'
 import { useGoBack } from './useGoBack'
+import { useStore } from './useStore'
 
 /** The yellow bar that stays at the top: the way back, where you are and your profile. */
 export function AppBar({ back }: { back?: string }) {
   const goBack = useGoBack(back ?? '/')
   const name = useContext(SectionName)
+  const isAdmin = useStore(access).data?.you?.rights.admin
 
   return (
     <header className="app-bar">
@@ -29,6 +32,13 @@ export function AppBar({ back }: { back?: string }) {
           </Link>
         )}
         <span className="app-bar-name">{name}</span>
+        {isAdmin && (
+          <Link className="bar-button" to="/access" aria-label="Toegang" data-press-now>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </Link>
+        )}
         <ProfileMenu />
       </div>
     </header>
