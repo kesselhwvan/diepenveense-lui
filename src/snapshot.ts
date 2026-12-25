@@ -21,7 +21,7 @@ export function saveSnapshot() {
   // A picture of a form would show empty fields, and nobody can type in it.
   if (!root || document.querySelector('.form, [role="alert"], [role="status"]')) return
   const copy = root.cloneNode(true) as HTMLElement
-  copy.querySelectorAll('.profile-menu').forEach((menu) => menu.remove())
+  copy.querySelectorAll('.bar-menu').forEach((menu) => menu.remove())
   copy.querySelectorAll('[data-pressed]').forEach((element) => element.removeAttribute('data-pressed'))
   if (copy.innerHTML.length > largest) return
 

@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router'
 import { access } from '../data/people'
 import { ProfileMenu } from './ProfileMenu'
 import { SectionName } from './sectionName'
+import { SettingsMenu } from './SettingsMenu'
 import { useGoBack } from './useGoBack'
 import { useStore } from './useStore'
 
-/** The yellow bar that stays at the top: the way back, where you are and your profile. */
+/** The yellow bar that stays at the top: the way back, where you are and the menus. */
 export function AppBar({ back }: { back?: string }) {
   const goBack = useGoBack(back ?? '/')
   const name = useContext(SectionName)
@@ -52,6 +53,7 @@ export function AppBar({ back }: { back?: string }) {
             </svg>
           </Link>
         )}
+        <SettingsMenu />
         <ProfileMenu />
       </div>
     </header>
