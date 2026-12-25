@@ -5,8 +5,9 @@ import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePollDate, polls, updatePoll } from '../../data/polls'
+import { deletePollDate, polls, setPollLocked, updatePoll } from '../../data/polls'
 import { GroupForm } from '../groups/GroupForm'
+import { LockButton } from '../groups/LockButton'
 import { canOpen } from '../groups/types'
 import type { Poll } from './types'
 
@@ -35,12 +36,19 @@ export function EditPollPage() {
   )
 
   return (
-    <Page title={title} back={back}>
+    <Page
+      title={title}
+      back={back}
+      action={
+        <LockButton locked={poll.locked} onLock={(locked) => setPollLocked(pollId, locked)} />
+      }
+    >
       <GroupForm
         noun="datumprikker"
         people={data.people}
         currentPersonId={data.currentPersonId}
         group={poll}
+        isLocked={poll.locked}
         note={(id) => (answered.has(id) ? 'heeft geantwoord' : undefined)}
         onSave={async (name, chosenIds, idsBefore) => {
           await updatePoll(pollId, name, chosenIds, idsBefore)

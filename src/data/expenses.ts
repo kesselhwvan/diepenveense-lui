@@ -122,8 +122,10 @@ export function isTooManyTrips(error: unknown): boolean {
 }
 
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
-export function addTrip(name: string, memberIds: string[]): Promise<string> {
-  return lists.change(() => call('create_trip', { p_name: name, p_member_ids: memberIds }))
+export function addTrip(name: string, memberIds: string[], locked: boolean): Promise<string> {
+  return lists.change(() =>
+    call('create_trip', { p_name: name, p_member_ids: memberIds, p_locked: locked }),
+  )
 }
 
 /** Puts the current person on the list. */

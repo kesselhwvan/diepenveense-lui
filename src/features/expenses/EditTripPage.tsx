@@ -2,8 +2,9 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { lists, updateTrip, type Lists } from '../../data/expenses'
+import { lists, setTripLocked, updateTrip, type Lists } from '../../data/expenses'
 import { GroupForm } from '../groups/GroupForm'
+import { LockButton } from '../groups/LockButton'
 import { canOpen } from '../groups/types'
 import { peopleInExpenses } from './balances'
 import { isOpen, type Trip } from './types'
@@ -28,7 +29,13 @@ export function EditTripPage() {
   }
 
   return (
-    <Page title={title} back={back}>
+    <Page
+      title={title}
+      back={back}
+      action={
+        <LockButton locked={trip.locked} onLock={(locked) => setTripLocked(tripId, locked)} />
+      }
+    >
       <EditTrip trip={trip} data={data} />
     </Page>
   )
@@ -45,6 +52,7 @@ function EditTrip({ trip, data }: { trip: Trip; data: Lists }) {
       people={data.people}
       currentPersonId={data.currentPersonId}
       group={trip}
+      isLocked={trip.locked}
       fixedIds={fixedIds}
       note={(id) => (fixedIds.has(id) ? 'staat in een uitgave' : undefined)}
       onSave={async (name, chosenIds, idsBefore) => {

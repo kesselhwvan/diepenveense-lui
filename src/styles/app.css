@@ -159,13 +159,8 @@ h2 {
   color: var(--color-muted);
 }
 
-/* Square buttons with only an icon. */
-.square-buttons {
-  display: flex;
-  gap: var(--space-small);
-}
-
-.square-buttons > * {
+/* A square button with only an icon. */
+.square-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,7 +174,7 @@ h2 {
   touch-action: manipulation;
 }
 
-.square-buttons svg {
+.square-button svg {
   width: 1.5rem;
   height: 1.5rem;
 }

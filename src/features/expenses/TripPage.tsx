@@ -13,11 +13,10 @@ import {
   lists,
   reopenTrip,
   restoreTrip,
-  setTripLocked,
   settleTrip,
 } from '../../data/expenses'
 import { DeleteGroupButton } from '../groups/DeleteGroupButton'
-import { GroupButtons } from '../groups/GroupButtons'
+import { EditButton } from '../groups/EditButton'
 import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
 import { canOpen, isMember, memberIds, type Person } from '../groups/types'
@@ -64,14 +63,7 @@ export function TripPage() {
     <Page
       title={trip.name}
       back={back}
-      action={
-        <GroupButtons
-          group={trip}
-          noun="Lijst"
-          editPage={`/expenses/${tripId}/edit`}
-          onLock={(locked) => setTripLocked(tripId, locked)}
-        />
-      }
+      action={<EditButton label="Lijst wijzigen" to={`/expenses/${tripId}/edit`} />}
     >
       {!isMember(trip, data.currentPersonId) && (
         <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
