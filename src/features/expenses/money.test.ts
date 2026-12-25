@@ -28,7 +28,7 @@ it('formats cents as euros', () => {
 })
 
 it('shows the sign of a balance', () => {
-  expect(formatBalance(1250)).toBe('+€\u00a012,50')
-  expect(formatBalance(-1250)).toBe('-€\u00a012,50')
-  expect(formatBalance(0)).toBe('€\u00a00,00')
+  expect(formatBalance(1250)).toBe('+€12,50')
+  expect(formatBalance(-1250)).toBe('-€12,50')
+  expect(formatBalance(0)).toBe('€0,00')
 })

@@ -423,6 +423,14 @@ button.text-link {
   text-align: right;
 }
 
+.list-row small.positive {
+  color: var(--color-positive);
+}
+
+.list-row small.negative {
+  color: var(--color-negative);
+}
+
 /* Always one line. Only a very long name is cut off. */
 .list-row .paid-for {
   display: flex;

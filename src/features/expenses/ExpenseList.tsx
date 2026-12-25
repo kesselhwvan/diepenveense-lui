@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
 import { personName } from '../groups/personName'
 import type { Person } from '../groups/types'
-import { formatCents } from './money'
+import { effectOn } from './balances'
+import { formatBalance, formatCents } from './money'
 import type { Expense } from './types'
 
 interface ExpenseListProps {
@@ -15,7 +16,7 @@ export function ExpenseList({ expenses, members, currentPersonId }: ExpenseListP
   return (
     <ul className="list">
       {expenses.map((expense) => {
-        const own = expense.shares.find((share) => share.personId === currentPersonId)
+        const effect = effectOn(currentPersonId, expense)
         return (
           <li key={expense.id}>
             <Link
@@ -33,7 +34,11 @@ export function ExpenseList({ expenses, members, currentPersonId }: ExpenseListP
               </span>
               <span className="amount">
                 {formatCents(expense.cents)}
-                {own && <small>jij ({formatCents(own.cents)})</small>}
+                {effect !== 0 && (
+                  <small className={effect > 0 ? 'positive' : 'negative'}>
+                    {formatBalance(effect)}
+                  </small>
+                )}
               </span>
               <span aria-hidden="true">›</span>
             </Link>

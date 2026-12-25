@@ -55,6 +55,12 @@ export function calculateBalances(personIds: string[], expenses: Expense[]): Bal
   return [...totals].map(([personId, cents]) => ({ personId, cents }))
 }
 
+/** What one expense does to the balance of this person: what they paid minus their share. */
+export function effectOn(personId: string, expense: Expense): number {
+  const { paid, share } = totalsFor(personId, [expense])
+  return paid - share
+}
+
 /** What was spent together, what this person paid of that, and what they used. */
 export function totalsFor(personId: string, expenses: Expense[]) {
   let total = 0

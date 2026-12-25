@@ -4,10 +4,10 @@ export function formatCents(cents: number): string {
   return euros.format(cents / 100)
 }
 
-/** Like formatCents, with a plus or minus in front unless the amount is zero. */
+/** Such as "+€12,50" or "-€12,50", without a sign if the amount is zero. */
 export function formatBalance(cents: number): string {
   const sign = cents > 0 ? '+' : cents < 0 ? '-' : ''
-  return sign + formatCents(Math.abs(cents))
+  return sign + formatCents(Math.abs(cents)).replace('\u00a0', '')
 }
 
 /** Whole cents as the user would type them, such as "12,50". */
