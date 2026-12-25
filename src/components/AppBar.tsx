@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { access } from '../data/people'
 import { ProfileMenu } from './ProfileMenu'
 import { SectionName } from './sectionName'
@@ -11,6 +11,7 @@ export function AppBar({ back }: { back?: string }) {
   const goBack = useGoBack(back ?? '/')
   const name = useContext(SectionName)
   const isAdmin = useStore(access).data?.you?.rights.admin
+  const isAccessOpen = useLocation().pathname === '/access'
 
   return (
     <header className="app-bar">
@@ -33,7 +34,19 @@ export function AppBar({ back }: { back?: string }) {
         )}
         <span className="app-bar-name">{name}</span>
         {isAdmin && (
-          <Link className="bar-button" to="/access" aria-label="Toegang" data-press-now>
+          // Like the profile icon: a second tap closes it, back to where you were.
+          <Link
+            className="bar-button"
+            to="/access"
+            aria-label="Toegang"
+            aria-expanded={isAccessOpen}
+            data-press-now
+            onClick={(event) => {
+              if (!isAccessOpen) return
+              event.preventDefault()
+              goBack()
+            }}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
