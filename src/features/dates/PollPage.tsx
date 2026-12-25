@@ -3,9 +3,9 @@ import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePoll, joinPoll, polls, restorePoll, setPollLocked } from '../../data/polls'
+import { deletePoll, joinPoll, polls, restorePoll } from '../../data/polls'
 import { DeleteGroupButton } from '../groups/DeleteGroupButton'
-import { GroupButtons } from '../groups/GroupButtons'
+import { EditButton } from '../groups/EditButton'
 import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
@@ -63,14 +63,7 @@ export function PollPage() {
     <Page
       title={poll.name}
       back={back}
-      action={
-        <GroupButtons
-          group={poll}
-          noun="Datumprikker"
-          editPage={`/dates/${pollId}/edit`}
-          onLock={(locked) => setPollLocked(pollId, locked)}
-        />
-      }
+      action={<EditButton label="Datumprikker wijzigen" to={`/dates/${pollId}/edit`} />}
     >
       {!isMember(poll, data.currentPersonId) && (
         <p>Je staat niet op deze datumprikker. Je ziet en bewerkt hem als admin.</p>

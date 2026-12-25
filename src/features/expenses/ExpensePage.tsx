@@ -14,7 +14,7 @@ export function ExpensePage() {
   const back = `/expenses/${tripId}`
   const goBack = useGoBack(back)
   const { data, failed, isLatest } = useStore(lists)
-  const title = expenseId ? 'Uitgave bewerken' : 'Uitgave toevoegen'
+  const title = expenseId ? 'Uitgave wijzigen' : 'Uitgave toevoegen'
 
   const trip = data?.trips.find((other) => other.id === tripId)
   // Stays on the screen while it is being deleted.

@@ -9,6 +9,8 @@ interface GroupFormProps {
   currentPersonId: string
   /** What to edit. Leave out for something new. */
   group?: Group
+  /** Keeps the name and the people as they are. The page shows the button for it. */
+  isLocked: boolean
   /** These people cannot be removed. */
   fixedIds?: Set<string>
   /** Something to know about a person, shown behind the name. */
@@ -31,6 +33,7 @@ export function GroupForm({
   people,
   currentPersonId,
   group,
+  isLocked,
   fixedIds,
   note,
   isAdmin = false,
@@ -45,7 +48,9 @@ export function GroupForm({
   const [chosenIds, setChosenIds] = useState(idsBefore)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  const isLocked = group?.locked ?? false
+  // What is not saved yet does not count while it is locked, but comes back after unlocking.
+  const shownName = isLocked && group ? group.name : name
+  const shownIds = isLocked && group ? memberIds(group) : chosenIds
 
   function togglePerson(id: string) {
     setError('')
@@ -92,7 +97,9 @@ export function GroupForm({
 
   return (
     <form className="form" onSubmit={save} noValidate>
-      {isLocked && <p>De {noun} is gesloten. Open hem eerst om iets te wijzigen.</p>}
+      {isLocked && (
+        <p>De {noun} is gesloten. Tik op het slotje om de naam of deelnemers te wijzigen.</p>
+      )}
       <label>
         Naam (verplicht)
         <input
@@ -100,7 +107,7 @@ export function GroupForm({
           autoComplete="off"
           maxLength={60}
           disabled={isLocked}
-          value={name}
+          value={shownName}
           onChange={(event) => {
             setName(event.target.value)
             setError('')
@@ -122,7 +129,7 @@ export function GroupForm({
             <label key={id} className="checkbox">
               <input
                 type="checkbox"
-                checked={chosenIds.includes(id)}
+                checked={shownIds.includes(id)}
                 disabled={isFixed(id)}
                 onChange={() => togglePerson(id)}
               />
@@ -138,7 +145,7 @@ export function GroupForm({
       </fieldset>
       {children}
       <ErrorText text={error} />
-      {!isLocked && (
+      {(!isLocked || !group) && (
         <button className="button" type="submit" disabled={saving}>
           Opslaan
         </button>

@@ -34,9 +34,14 @@ export const polls = createStore<Polls>('polls', async () => {
 })
 
 /** Returns the new poll's id. Unless they are an admin, the current person is always on it. */
-export function addPoll(name: string, days: string[], memberIds: string[]): Promise<string> {
+export function addPoll(
+  name: string,
+  days: string[],
+  memberIds: string[],
+  locked: boolean,
+): Promise<string> {
   return polls.change(() =>
-    call('create_poll', { p_name: name, p_days: days, p_member_ids: memberIds }),
+    call('create_poll', { p_name: name, p_days: days, p_member_ids: memberIds, p_locked: locked }),
   )
 }
 
