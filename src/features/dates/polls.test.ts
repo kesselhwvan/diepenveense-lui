@@ -23,7 +23,7 @@ function poll(...dates: PollDate[]): Poll {
     { id: 'a', name: 'Anna' },
     { id: 'b', name: 'Bram' },
   ]
-  return { id: 'p', name: 'x', members, locked: false, deleted: false, canManage: false, dates }
+  return { id: 'p', name: 'x', members, locked: false, deleted: false, canManage: false, createdById: null, dates }
 }
 
 describe('bestDays', () => {

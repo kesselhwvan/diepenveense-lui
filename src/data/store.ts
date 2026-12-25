@@ -29,7 +29,7 @@ export interface Store<T> {
 
 // Raise this when the data gets another shape, so the app does not use old data
 // that it cannot read. A test in store.test.ts notices when that is needed.
-const dataFormat = 3
+const dataFormat = 4
 const prefix = `data:${dataFormat}:`
 const clearers = new Set<() => void>()
 const refreshers = new Map<() => void, number>()

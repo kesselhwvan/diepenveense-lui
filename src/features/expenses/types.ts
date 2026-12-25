@@ -4,8 +4,6 @@ import type { Group } from '../groups/types'
 export interface Trip extends Group {
   /** Settled lists show who pays whom and cannot be changed until an admin reopens them. */
   settled: boolean
-  /** Who made the list. Empty if that person no longer exists. */
-  createdById: string | null
 }
 
 /** For the lists that one person made. Keep in step with `max_open_trips` in the database. */

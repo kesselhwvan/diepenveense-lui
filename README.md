@@ -69,6 +69,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - The page "Toegang", behind the three lines at the top, is only for admins. It turns services on and off for each person, and lets the owner make admins. The owner (`is_owner` in `profiles`) always has everything, which nobody can change in the app. A new service needs a column in `profiles`, and a line in `private.can_use` and `set_access`.
 - Table Editor, `profiles`: `is_admin` makes someone an admin, who can see, change and delete everything, except answers in a date poll. Others can change every expense on the lists they are on. In a date poll they are on, they can change the name, the people and the dates to choose from, but only their own answers. Buttons that only an admin sees say "(admin)".
 - Every saved change to a list is recorded in `trip_log`, by triggers in the database. The people on a settled list can download this record as a text file ("Logboek"). Emptying the trash deletes it.
+- Who made a list or date poll can delete it while it has no expenses or answers. Otherwise only an admin can.
 - Everyone can have at most ten open lists that they made. Only an admin can reopen a settled list. To change that, change `max_open_trips` in a new migration and `maxOpenTrips` in `src/features/expenses/types.ts`.
 
 ## Keeping everything running

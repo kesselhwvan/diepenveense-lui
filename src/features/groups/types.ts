@@ -14,6 +14,8 @@ export interface Group {
   deleted: boolean
   /** Whether the current person is an admin, who may see, change and delete everything. */
   canManage: boolean
+  /** Who made it. Empty if that person no longer exists. */
+  createdById: string | null
 }
 
 export function memberIds(group: Group): string[] {
