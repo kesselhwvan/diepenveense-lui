@@ -1,13 +1,14 @@
 const euros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' })
 
+/** Such as "€1.234,50", without the usual space, which leaves more room on a phone. */
 export function formatCents(cents: number): string {
-  return euros.format(cents / 100)
+  return euros.format(cents / 100).replace(/\s/g, '')
 }
 
 /** Such as "+€12,50" or "-€12,50", without a sign if the amount is zero. */
 export function formatBalance(cents: number): string {
   const sign = cents > 0 ? '+' : cents < 0 ? '-' : ''
-  return sign + formatCents(Math.abs(cents)).replace('\u00a0', '')
+  return sign + formatCents(Math.abs(cents))
 }
 
 /** Whole cents as the user would type them, such as "12,50". */

@@ -24,7 +24,7 @@ it.each([5, 1250, 1999, 32000, 999999999])('fills in %i cents so it reads back t
 })
 
 it('formats cents as euros', () => {
-  expect(formatCents(123456)).toBe('€\u00a01.234,56')
+  expect(formatCents(123456)).toBe('€1.234,56')
 })
 
 it('shows the sign of a balance', () => {

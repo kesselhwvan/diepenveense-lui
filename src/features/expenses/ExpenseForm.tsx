@@ -56,7 +56,7 @@ export function ExpenseForm({
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
-    if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan € 10.000.')
+    if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan €10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
     // A year that is not completely typed is a year such as 0002.

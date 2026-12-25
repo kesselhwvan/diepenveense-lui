@@ -34,7 +34,7 @@ LIJST
 
 UITGAVE: Wijn
 19 dec 2026 09:05:07  Anna  toegevoegd: Bier
-19 dec 2026 09:05:07  Anna  bedrag: € 1.234,50
+19 dec 2026 09:05:07  Anna  bedrag: €1.234,50
 19 dec 2026 09:05:07  Bram  verdeeld over: Anna, Bram 2×
 19 dec 2026 09:05:07  Bram  omschrijving: Wijn
 
