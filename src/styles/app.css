@@ -358,7 +358,28 @@ button.text-link {
 
 .list-row small strong {
   color: var(--color-text);
+}
+
+/* The amount is close to the arrow, which leaves more room for the text. */
+.expense-row {
+  gap: var(--space-small);
+  padding-right: var(--space-small);
+}
+
+/* Always one line. Only a very long name is cut off. */
+.list-row .paid-for {
+  display: flex;
+  gap: 0.25em;
   white-space: nowrap;
+}
+
+.paid-for span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paid-for span:last-child {
+  flex: none;
 }
 
 .amount {
@@ -409,6 +430,7 @@ button.text-link {
 
 .expense-text {
   flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 

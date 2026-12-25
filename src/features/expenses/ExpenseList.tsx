@@ -20,7 +20,7 @@ export function ExpenseList({ expenses, members, currentPersonId, editable }: Ex
       {expenses.map((expense) => (
         <li key={expense.id}>
           {editable ? (
-            <Link className="list-row" to={`/expenses/${expense.tripId}/expense/${expense.id}`}>
+            <Link className="list-row expense-row" to={`/expenses/${expense.tripId}/expense/${expense.id}`}>
               <ExpenseSummary
                 expense={expense}
                 members={members}
@@ -29,7 +29,7 @@ export function ExpenseList({ expenses, members, currentPersonId, editable }: Ex
               <span aria-hidden="true">›</span>
             </Link>
           ) : (
-            <div className="list-row">
+            <div className="list-row expense-row">
               <ExpenseSummary
                 expense={expense}
                 members={members}
@@ -59,13 +59,16 @@ function ExpenseSummary({ expense, members, includesYou }: ExpenseSummaryProps) 
     <>
       <span className="expense-text">
         <strong>{expense.description || 'Uitgave'}</strong>
-        <small>
-          {personName(members, expense.payerId)} betaalde voor {expense.shares.length}/{members.length}
-          {includesYou && <strong> (ook jij)</strong>}
+        <small className="paid-for">
+          <span>{personName(members, expense.payerId)}</span>
+          <span>
+            voor {expense.shares.length}/{members.length}
+            {includesYou && <strong> (ook jij)</strong>}
+          </span>
         </small>
+        {enteredBy && <small>Ingevoerd door {enteredBy.name}</small>}
         <small>
-          {formatDay(expense.date, { day: 'numeric', month: 'short', year: 'numeric' })}
-          {enteredBy && `, ingevoerd door ${enteredBy.name}`}
+          {formatDay(expense.date, { day: 'numeric', month: 'long', year: 'numeric' })}
         </small>
       </span>
       <span className="amount">{formatCents(expense.cents)}</span>
