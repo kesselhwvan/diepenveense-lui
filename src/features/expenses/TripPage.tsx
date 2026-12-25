@@ -199,10 +199,10 @@ function SettleButton({ tripId }: { tripId: string }) {
   )
 }
 
-function TrashedTrip({ trip, expenses, data: { currentPersonId } }: ContentProps) {
+function TrashedTrip({ trip, expenses, data: { people, currentPersonId } }: ContentProps) {
   const goBack = useGoBack(back)
   return (
-    <Page title={trip.name} subtitle={participants(trip)} back={back}>
+    <Page title={trip.name} subtitle={participants(trip, people)} back={back}>
       <p>Deze lijst staat in de prullenbak.</p>
       {trip.canManage && (
         <ActionButton
