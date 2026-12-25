@@ -356,6 +356,11 @@ button.text-link {
   font-size: var(--font-size-small);
 }
 
+.list-row small strong {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
 .amount {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

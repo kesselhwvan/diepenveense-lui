@@ -14,12 +14,13 @@ import {
   reopenTrip,
   restoreTrip,
   settleTrip,
+  type Lists,
 } from '../../data/expenses'
 import { DeleteGroupButton } from '../groups/DeleteGroupButton'
 import { EditButton } from '../groups/EditButton'
 import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
-import { canOpen, isMember, memberIds, type Person } from '../groups/types'
+import { canOpen, isMember, memberIds } from '../groups/types'
 import { BalanceList } from './BalanceList'
 import { calculateBalances, settle } from './balances'
 import { ExpenseList } from './ExpenseList'
@@ -56,7 +57,7 @@ export function TripPage() {
       />
     )
   }
-  if (!isOpen(trip)) return <ClosedTripPage trip={trip} people={data.people} />
+  if (!isOpen(trip)) return <ClosedTripPage trip={trip} data={data} />
 
   const expenses = data.expenses.filter((expense) => expense.tripId === tripId)
   return (
@@ -72,7 +73,12 @@ export function TripPage() {
         Uitgave toevoegen
       </Link>
       <h2>Uitgaven</h2>
-      <ExpenseList expenses={expenses} members={trip.members} editable />
+      <ExpenseList
+        expenses={expenses}
+        members={trip.members}
+        currentPersonId={data.currentPersonId}
+        editable
+      />
       <h2>Balans</h2>
       <BalanceList balances={calculateBalances(memberIds(trip), expenses)} members={trip.members} />
       {expenses.length > 0 && (
@@ -94,7 +100,8 @@ export function TripPage() {
 }
 
 /** A list that is settled or in the trash. Nothing in it can change. */
-function ClosedTripPage({ trip, people }: { trip: Trip; people: Person[] }) {
+function ClosedTripPage({ trip, data }: { trip: Trip; data: Lists }) {
+  const { people, currentPersonId } = data
   const goBack = useGoBack(back)
   const { data: expenses, failed } = useStore(closedExpenses(trip.id))
   const balances = calculateBalances(memberIds(trip), expenses ?? [])
@@ -122,7 +129,12 @@ function ClosedTripPage({ trip, people }: { trip: Trip; people: Person[] }) {
           />
         )}
         <h2>Uitgaven</h2>
-        <ExpenseList expenses={expenses} members={trip.members} editable={false} />
+        <ExpenseList
+        expenses={expenses}
+        members={trip.members}
+        currentPersonId={currentPersonId}
+        editable={false}
+      />
       </Page>
     )
   }
@@ -133,7 +145,12 @@ function ClosedTripPage({ trip, people }: { trip: Trip; people: Person[] }) {
       <h2>Wie betaalt wie</h2>
       <PaymentList payments={settle(balances)} members={trip.members} />
       <h2>Uitgaven</h2>
-      <ExpenseList expenses={expenses} members={trip.members} editable={false} />
+      <ExpenseList
+        expenses={expenses}
+        members={trip.members}
+        currentPersonId={currentPersonId}
+        editable={false}
+      />
       <h2>Balans</h2>
       <BalanceList balances={balances} members={trip.members} />
       <ActionButton
