@@ -9,7 +9,10 @@ interface DeleteGroupButtonProps {
   /** Whether nobody has filled in anything yet. */
   isEmpty: boolean
   currentPersonId: string
-  back: string
+  /** Address of the overview, where you go afterwards. */
+  overview: string
+  /** How many pages back that is. */
+  steps: number
   onDelete: () => Promise<void>
 }
 
@@ -19,10 +22,11 @@ export function DeleteGroupButton({
   noun,
   isEmpty,
   currentPersonId,
-  back,
+  overview,
+  steps,
   onDelete,
 }: DeleteGroupButtonProps) {
-  const goBack = useGoBack(back)
+  const goBack = useGoBack(overview, steps)
   const isOwn = isEmpty && group.createdById === currentPersonId
   if (!isOwn && !group.canManage) return null
 

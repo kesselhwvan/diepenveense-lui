@@ -5,7 +5,8 @@ import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePollDate, polls, setPollLocked, updatePoll } from '../../data/polls'
+import { deletePoll, deletePollDate, polls, setPollLocked, updatePoll } from '../../data/polls'
+import { DeleteGroupButton } from '../groups/DeleteGroupButton'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
 import { canOpen } from '../groups/types'
@@ -57,6 +58,15 @@ export function EditPollPage() {
         }}
       />
       {poll.canManage && !poll.locked && <DeleteDates poll={poll} />}
+      <DeleteGroupButton
+        group={poll}
+        noun="datumprikker"
+        isEmpty={answeredIds.size === 0}
+        currentPersonId={data.currentPersonId}
+        overview="/dates"
+        steps={2}
+        onDelete={() => deletePoll(pollId)}
+      />
     </Page>
   )
 }

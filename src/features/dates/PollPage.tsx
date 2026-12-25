@@ -3,8 +3,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePoll, joinPoll, polls, restorePoll } from '../../data/polls'
-import { DeleteGroupButton } from '../groups/DeleteGroupButton'
+import { joinPoll, polls, restorePoll } from '../../data/polls'
 import { EditButton } from '../groups/EditButton'
 import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
@@ -71,14 +70,6 @@ export function PollPage() {
       <PollView
         poll={poll}
         answererId={isMember(poll, data.currentPersonId) ? data.currentPersonId : undefined}
-      />
-      <DeleteGroupButton
-        group={poll}
-        noun="datumprikker"
-        isEmpty={poll.dates.every((date) => date.answers.length === 0)}
-        currentPersonId={data.currentPersonId}
-        back={back}
-        onDelete={() => deletePoll(pollId)}
       />
     </Page>
   )
