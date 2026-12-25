@@ -71,11 +71,11 @@ body {
   stroke-width: 2.25;
 }
 
-.profile {
+.bar-menu-anchor {
   position: relative;
 }
 
-.profile-menu {
+.bar-menu {
   position: absolute;
   top: calc(100% + var(--space-small));
   right: var(--space-small);
@@ -87,18 +87,18 @@ body {
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 15%);
 }
 
-.profile-menu p {
+.bar-menu p {
   margin: 0 0 var(--space-medium);
   overflow-wrap: anywhere;
 }
 
 /* The version belongs to the button above it. */
-.profile-menu .button + small {
-  margin: var(--space-small) 0 var(--space-medium);
+.bar-menu .button + small {
+  margin-top: var(--space-small);
   text-align: center;
 }
 
-.profile-menu small {
+.bar-menu small {
   display: block;
   color: var(--color-muted);
 }
