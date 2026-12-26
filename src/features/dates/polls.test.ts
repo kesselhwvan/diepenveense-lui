@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysInMonth } from './month'
+import { daysInMonth } from '../../components/month'
 import { bestDays, isPast, progress, withAnswer } from './polls'
 import type { Poll, PollDate } from './types'
 

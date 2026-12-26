@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
+import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
 import { splitByTimes } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
@@ -52,6 +53,9 @@ export function ExpenseForm({
 
   // A saved draft can name a payer who has since been removed from the list.
   const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
+  // A draft from an older version of the app can be without a date.
+  const date = draft.date || today()
+
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
@@ -59,8 +63,6 @@ export function ExpenseForm({
     if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan €10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
-    // A year that is not completely typed is a year such as 0002.
-    if (draft.date < '2000') return setError('Kies een datum.')
     const people = trip.members.map(({ id }) => ({
       personId: id,
       times: draft.inPercent ? parsePercent(draft.percents[id] ?? '') : (draft.times[id] ?? 0),
@@ -80,7 +82,7 @@ export function ExpenseForm({
         payerId,
         cents,
         description,
-        date: draft.date,
+        date,
         inPercent: draft.inPercent,
         shares: splitByTimes(cents, people),
       })
@@ -105,18 +107,27 @@ export function ExpenseForm({
 
   return (
     <form className="form" onSubmit={save} noValidate>
-      <label>
-        Bedrag (€)
-        <input
-          className="large-input"
-          inputMode="decimal"
-          autoComplete="off"
-          autoFocus={!expense}
-          placeholder="0,00"
-          value={draft.amount}
-          onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
+      <div className="amount-and-date">
+        <label>
+          Bedrag (€)
+          <input
+            className="large-input"
+            inputMode="decimal"
+            autoComplete="off"
+            autoFocus={!expense}
+            placeholder="0,00"
+            // As long as the highest amount, 10.000,00.
+            maxLength={9}
+            value={draft.amount}
+            onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
+          />
+        </label>
+        <DateField
+          label="Datum"
+          value={date}
+          onChange={(day) => setDraft({ ...draft, date: day })}
         />
-      </label>
+      </div>
       <label>
         Omschrijving
         <input
@@ -138,14 +149,6 @@ export function ExpenseForm({
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        Datum
-        <input
-          type="date"
-          value={draft.date}
-          onChange={(event) => setDraft({ ...draft, date: event.target.value })}
-        />
       </label>
       <ShareFields
         members={trip.members}

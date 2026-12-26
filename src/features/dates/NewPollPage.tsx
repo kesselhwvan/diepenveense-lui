@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Calendar } from '../../components/Calendar'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { addPoll, polls } from '../../data/polls'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
-import { Calendar } from './Calendar'
+import { toggleDay } from './polls'
 
 export function NewPollPage() {
   const navigate = useNavigate()
@@ -36,7 +37,7 @@ export function NewPollPage() {
         >
           <fieldset>
             <legend>Welke datums?</legend>
-            <Calendar selected={days} onChange={setDays} />
+            <Calendar selected={days} onPick={(day) => setDays(toggleDay(days, day))} />
           </fieldset>
         </GroupForm>
       )}

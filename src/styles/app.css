@@ -570,14 +570,29 @@ button.text-link {
   font: inherit;
 }
 
-/* An iPhone gives a date its own look and size without this. */
-.form input[type='date'] {
-  -webkit-appearance: none;
-  appearance: none;
+/* The highest amount, 10.000,00, just fits. The date gets the rest. */
+.amount-and-date {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-medium);
 }
 
-.form input[type='date']::-webkit-date-and-time-value {
-  text-align: left;
+.date-field-calendar {
+  grid-column: 1 / -1;
+}
+
+/* A button that looks like the text fields next to it. */
+.field-button {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-size);
+  margin-top: var(--space-small);
+  padding: 0 var(--space-small);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
 }
 
 /* The color is repeated for iPhones, which make it lighter by themselves. */

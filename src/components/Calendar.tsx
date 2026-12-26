@@ -1,33 +1,45 @@
 import { useState, type ReactNode } from 'react'
-import { formatDay, toDay, today } from '../../components/days'
+import { formatDay, toDay, today } from './days'
 import { daysInMonth } from './month'
 
 interface CalendarProps {
   selected: string[]
-  /** Days that are already in the poll. */
+  /** Days that cannot be chosen, because they already have been. */
   taken?: string[]
-  onChange: (selected: string[]) => void
+  /** The day whose month is shown first. Leave out for today. */
+  start?: string
+  allowPast?: boolean
+  onPick: (day: string) => void
 }
 
 const weekdays = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
 const yearsPerPage = 12
 
 /**
- * A month in which the user taps one or more days. Tapping the title zooms out
- * to the months of the year and then to the years. The past cannot be chosen.
+ * A month in which the user taps a day. Tapping the title zooms out to the
+ * months of the year and then to the years.
  */
-export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
+export function Calendar({
+  selected,
+  taken = [],
+  start = today(),
+  allowPast = false,
+  onPick,
+}: CalendarProps) {
   const now = new Date()
   const thisYear = now.getFullYear()
   const thisMonth = now.getMonth()
   const [view, setView] = useState<'days' | 'months' | 'years'>('days')
-  const [{ year, month }, setShown] = useState({ year: thisYear, month: thisMonth })
+  const [{ year, month }, setShown] = useState({
+    year: Number(start.slice(0, 4)),
+    month: Number(start.slice(5, 7)) - 1,
+  })
 
   /** Months past December and before January count on into the other year. */
   function show(newYear: number, newMonth: number) {
     const first = new Date(newYear, newMonth, 1)
     // The first year begins at the current month.
-    const isPast = first < new Date(thisYear, thisMonth, 1)
+    const isPast = !allowPast && first < new Date(thisYear, thisMonth, 1)
     setShown(
       isPast
         ? { year: thisYear, month: thisMonth }
@@ -35,21 +47,16 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
     )
   }
 
-  function toggle(day: string) {
-    onChange(
-      selected.includes(day) ? selected.filter((other) => other !== day) : [...selected, day].sort(),
-    )
-  }
-
   if (view === 'years') {
-    // The current year is always at the top left of the first page.
-    const firstYear = year - ((year - thisYear) % yearsPerPage)
+    // The current year is at the top left of its page.
+    const page = Math.floor((year - thisYear) / yearsPerPage)
+    const firstYear = thisYear + page * yearsPerPage
     return (
       <div className="calendar">
         <Header
           title={`${firstYear} – ${firstYear + yearsPerPage - 1}`}
           unit="jaren"
-          canGoBack={firstYear > thisYear}
+          canGoBack={allowPast || firstYear > thisYear}
           onMove={(step) => show(firstYear + step * yearsPerPage, month)}
         />
         <Choices>
@@ -77,7 +84,7 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
         <Header
           title={String(year)}
           unit="jaar"
-          canGoBack={year > thisYear}
+          canGoBack={allowPast || year > thisYear}
           onMove={(step) => show(year + step, month)}
           onZoomOut={() => setView('years')}
         />
@@ -87,7 +94,7 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
               key={index}
               type="button"
               aria-pressed={index === month}
-              disabled={year === thisYear && index < thisMonth}
+              disabled={!allowPast && year === thisYear && index < thisMonth}
               onClick={() => {
                 show(year, index)
                 setView('days')
@@ -106,7 +113,7 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
       <Header
         title={formatDay(toDay(year, month, 1), { month: 'long', year: 'numeric' })}
         unit="maand"
-        canGoBack={year > thisYear || month > thisMonth}
+        canGoBack={allowPast || year > thisYear || month > thisMonth}
         onMove={(step) => show(year, month + step)}
         onZoomOut={() => setView('months')}
       />
@@ -124,8 +131,8 @@ export function Calendar({ selected, taken = [], onChange }: CalendarProps) {
               aria-label={formatDay(day, { day: 'numeric', month: 'long', year: 'numeric' })}
               aria-pressed={selected.includes(day)}
               className={taken.includes(day) ? 'taken' : undefined}
-              disabled={day < today() || taken.includes(day)}
-              onClick={() => toggle(day)}
+              disabled={(!allowPast && day < today()) || taken.includes(day)}
+              onClick={() => onPick(day)}
             >
               {Number(day.slice(-2))}
             </button>
