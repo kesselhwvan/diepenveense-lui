@@ -12,6 +12,8 @@ interface PageProps {
   back?: string
   /** Links or buttons at the top right, next to the title. */
   action?: ReactNode
+  /** Keeps the title and the action in view while scrolling. */
+  stickyTitle?: boolean
   /** Leaves out the bar at the top, for when nobody is logged in. */
   hideBar?: boolean
   /** Shows that the content is on its way. */
@@ -25,6 +27,7 @@ export function Page({
   subtitle,
   back,
   action,
+  stickyTitle,
   hideBar,
   loading,
   children,
@@ -35,7 +38,9 @@ export function Page({
     <>
       {!hideBar && <AppBar back={back} />}
       <main className="page">
-        <header className={hideTitle ? 'visually-hidden' : 'page-header'}>
+        <header
+          className={hideTitle ? 'visually-hidden' : `page-header ${stickyTitle ? 'sticky' : ''}`}
+        >
           <div className="title-row">
             <h1>{title}</h1>
             {action}

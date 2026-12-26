@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
@@ -15,6 +15,8 @@ export function ExpensePage() {
   const { tripId = '', expenseId } = useParams()
   const back = `/expenses/${tripId}`
   const goBack = useGoBack(back)
+  const formId = useId()
+  const [busy, setBusy] = useState(false)
   const { data, failed, isLatest } = useStore(lists)
   const trip = data?.trips.find((other) => other.id === tripId)
   const isClosed = trip !== undefined && !isOpen(trip)
@@ -60,8 +62,21 @@ export function ExpensePage() {
   const asAdmin = !isMember(trip, data!.currentPersonId)
 
   return (
-    <Page title={asAdmin ? `${title} (admin)` : title} subtitle={enteredBy} back={back}>
+    <Page
+      title={asAdmin ? `${title} (admin)` : title}
+      subtitle={enteredBy}
+      back={back}
+      stickyTitle
+      action={
+        <button className="button small" type="submit" form={formId} disabled={busy}>
+          Opslaan
+        </button>
+      }
+    >
       <ExpenseForm
+        id={formId}
+        busy={busy}
+        onBusy={setBusy}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}
