@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
+import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
 import { splitByTimes } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
@@ -9,6 +10,11 @@ import type { Expense, NewExpense, Trip } from './types'
 import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 
 interface ExpenseFormProps {
+  /** For the button that saves, which is outside the form. */
+  id: string
+  /** Whether it is being saved or deleted right now. */
+  busy: boolean
+  onBusy: (busy: boolean) => void
   trip: Trip
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
@@ -20,6 +26,9 @@ interface ExpenseFormProps {
 }
 
 export function ExpenseForm({
+  id,
+  busy,
+  onBusy,
   trip,
   currentPersonId,
   expense,
@@ -47,11 +56,19 @@ export function ExpenseForm({
         },
     expense !== undefined,
   )
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [error, setErrorText] = useState('')
 
   // A saved draft can name a payer who has since been removed from the list.
   const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
+  /** Below the title, so it goes there in case someone has scrolled down. */
+  function setError(text: string) {
+    setErrorText(text)
+    window.scrollTo(0, 0)
+  }
+
+  // A draft from an older version of the app can be without a date.
+  const date = draft.date || today()
+
   async function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
@@ -59,8 +76,6 @@ export function ExpenseForm({
     if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan €10.000.')
     const description = draft.description.trim()
     if (!description) return setError('Vul een omschrijving in.')
-    // A year that is not completely typed is a year such as 0002.
-    if (draft.date < '2000') return setError('Kies een datum.')
     const people = trip.members.map(({ id }) => ({
       personId: id,
       times: draft.inPercent ? parsePercent(draft.percents[id] ?? '') : (draft.times[id] ?? 0),
@@ -73,50 +88,60 @@ export function ExpenseForm({
     }
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
-    setSaving(true)
+    onBusy(true)
     try {
       await onSave({
         tripId: trip.id,
         payerId,
         cents,
         description,
-        date: draft.date,
+        date,
         inPercent: draft.inPercent,
         shares: splitByTimes(cents, people),
       })
       clearDraft()
     } catch {
       setError('De uitgave kon niet worden opgeslagen. Probeer het opnieuw.')
-      setSaving(false)
+      onBusy(false)
     }
   }
 
   async function remove() {
     if (!onDelete || !window.confirm('Deze uitgave verwijderen?')) return
-    setSaving(true)
+    onBusy(true)
     try {
       await onDelete()
       clearDraft()
     } catch {
       setError('De uitgave kon niet worden verwijderd. Probeer het opnieuw.')
-      setSaving(false)
+      onBusy(false)
     }
   }
 
   return (
-    <form className="form" onSubmit={save} noValidate>
-      <label>
-        Bedrag (€)
-        <input
-          className="large-input"
-          inputMode="decimal"
-          autoComplete="off"
-          autoFocus={!expense}
-          placeholder="0,00"
-          value={draft.amount}
-          onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
+    <form id={id} className="form" onSubmit={save} noValidate>
+      <ErrorText text={error} />
+      <div className="amount-and-date">
+        <label>
+          Bedrag (€)
+          <input
+            className="large-input"
+            inputMode="decimal"
+            autoComplete="off"
+            autoFocus={!expense}
+            placeholder="0,00"
+            // As long as the highest amount, 10.000,00.
+            maxLength={9}
+            value={draft.amount}
+            onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
+          />
+        </label>
+        <DateField
+          label="Datum"
+          value={date}
+          onChange={(day) => setDraft({ ...draft, date: day })}
         />
-      </label>
+      </div>
       <label>
         Omschrijving
         <input
@@ -139,25 +164,13 @@ export function ExpenseForm({
           ))}
         </select>
       </label>
-      <label>
-        Datum
-        <input
-          type="date"
-          value={draft.date}
-          onChange={(event) => setDraft({ ...draft, date: event.target.value })}
-        />
-      </label>
       <ShareFields
         members={trip.members}
         draft={draft}
         onChange={(changed) => setDraft({ ...draft, ...changed })}
       />
-      <ErrorText text={error} />
-      <button className="button" type="submit" disabled={saving}>
-        Uitgave opslaan
-      </button>
       {onDelete && (
-        <button className="button danger" type="button" disabled={saving} onClick={remove}>
+        <button className="button danger" type="button" disabled={busy} onClick={remove}>
           {asAdmin ? 'Uitgave verwijderen (admin)' : 'Uitgave verwijderen'}
         </button>
       )}

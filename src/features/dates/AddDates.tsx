@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Calendar } from './Calendar'
+import { Calendar } from '../../components/Calendar'
+import { toggleDay } from './polls'
 
 interface AddDatesProps {
   taken: string[]
@@ -27,7 +28,7 @@ export function AddDates({ taken, onAdd }: AddDatesProps) {
 
   return (
     <div className="form add-dates">
-      <Calendar selected={days} taken={taken} onChange={setDays} />
+      <Calendar selected={days} taken={taken} onPick={(day) => setDays(toggleDay(days, day))} />
       <button
         className="button"
         type="button"

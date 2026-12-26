@@ -1,4 +1,4 @@
-import { toDay } from '../../components/days'
+import { toDay } from './days'
 
 /**
  * The days of a month for a calendar that starts on Monday. It begins with a

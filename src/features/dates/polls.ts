@@ -47,3 +47,8 @@ export function withAnswer(
     dates: poll.dates.map((date) => (date.day === day ? { ...date, answers: answers(date) } : date)),
   }
 }
+
+/** Adds a day, or takes it out if it was chosen already. Earliest first. */
+export function toggleDay(days: string[], day: string): string[] {
+  return days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort()
+}

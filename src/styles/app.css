@@ -18,7 +18,7 @@ body {
 /* Stays at the top. Also fills the space behind the clock of the phone. */
 .app-bar {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   top: 0;
   padding-top: env(safe-area-inset-top);
   background: var(--color-highlight);
@@ -148,6 +148,22 @@ h2 {
   align-self: flex-start;
 }
 
+/* Without a box of its own, so the title can stay in view on the whole page. */
+.page-header.sticky {
+  display: contents;
+}
+
+/* Below the yellow bar, over the full width so nothing shows next to it. */
+.page-header.sticky .title-row {
+  position: sticky;
+  z-index: 1;
+  top: calc(3.25rem + env(safe-area-inset-top));
+  min-height: 3.75rem;
+  margin: calc(var(--space-medium) * -1) calc(var(--space-medium) * -1) var(--space-small);
+  padding: 0 var(--space-medium);
+  background: var(--color-background);
+}
+
 .offline {
   margin: 0 0 var(--space-medium);
   color: var(--color-muted);
@@ -157,6 +173,10 @@ h2 {
 .page-header p {
   margin: var(--space-small) 0 0;
   color: var(--color-muted);
+}
+
+.page-header.sticky p {
+  margin: 0 0 var(--space-medium);
 }
 
 /* The parts of a list, close below its title. */
@@ -483,6 +503,17 @@ button.text-link {
   text-decoration: none;
 }
 
+/* For next to a title. */
+.title-row > .button.small {
+  align-self: center;
+}
+
+.button.small {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0 var(--space-medium);
+}
+
 .button.secondary,
 .button.danger {
   border: 1px solid currentColor;
@@ -570,14 +601,29 @@ button.text-link {
   font: inherit;
 }
 
-/* An iPhone gives a date its own look and size without this. */
-.form input[type='date'] {
-  -webkit-appearance: none;
-  appearance: none;
+/* The highest amount, 10.000,00, just fits. The date gets the rest. */
+.amount-and-date {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-medium);
 }
 
-.form input[type='date']::-webkit-date-and-time-value {
-  text-align: left;
+.date-field-calendar {
+  grid-column: 1 / -1;
+}
+
+/* A button that looks like the text fields next to it. */
+.field-button {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-size);
+  margin-top: var(--space-small);
+  padding: 0 var(--space-small);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
 }
 
 /* The color is repeated for iPhones, which make it lighter by themselves. */
@@ -689,7 +735,8 @@ button.text-link {
 /* Stays in view below the yellow bar, because the list of people can be long. */
 .form .percent-left {
   position: sticky;
-  top: calc(3.25rem + env(safe-area-inset-top));
+  /* Below the title, which stays in view too. */
+  top: calc(3.25rem + 3.75rem + env(safe-area-inset-top));
   display: flex;
   justify-content: space-between;
   padding: var(--space-small) 0;

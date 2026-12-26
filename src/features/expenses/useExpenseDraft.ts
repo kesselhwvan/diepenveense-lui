@@ -4,7 +4,7 @@ export interface ExpenseDraft {
   amount: string
   description: string
   payerId: string
-  /** YYYY-MM-DD, or empty while someone is changing it. */
+  /** YYYY-MM-DD */
   date: string
   /** How many times each person counts. People not listed do not count. */
   times: Record<string, number>
