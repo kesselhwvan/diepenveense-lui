@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { access, canUse } from '../data/people'
 import { services } from '../services'
 import { saveSnapshot } from '../snapshot'
-import { Page } from './Page'
+import { LogoPage } from './LogoPage'
 import { useStore } from './useStore'
 
 export function ServicesPage() {
@@ -18,7 +18,7 @@ export function ServicesPage() {
   }, [count])
 
   return (
-    <Page title="Start" hideTitle>
+    <LogoPage title="Start" hideTitle>
       <nav className="services">
         {count === 0 && <p>Je hebt op dit moment nergens toegang toe.</p>}
         {allowed.map((service) => (
@@ -33,6 +33,6 @@ export function ServicesPage() {
           </Link>
         ))}
       </nav>
-    </Page>
+    </LogoPage>
   )
 }
