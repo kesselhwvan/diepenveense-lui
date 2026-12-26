@@ -805,27 +805,36 @@ button.text-link {
   border-top: 1px solid var(--color-border);
 }
 
-.not-sharing {
-  color: var(--color-muted);
-}
-
 .stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--touch-size);
   height: var(--touch-size);
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
-  color: var(--color-accent);
-  font-size: var(--font-size-heading);
   touch-action: manipulation;
+}
+
+.stepper svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .stepper button:disabled {
   color: var(--color-border);
 }
 
+/* About as high as the icons next to it. */
 .stepper output {
-  min-width: var(--touch-size);
+  min-width: 3.25rem;
+  font-size: var(--font-size-page-title);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
