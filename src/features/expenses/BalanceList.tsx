@@ -11,7 +11,7 @@ interface BalanceListProps {
 
 export function BalanceList({ balances, members, currentPersonId }: BalanceListProps) {
   return (
-    <ul className="list">
+    <ul className="list compact">
       {balances.map(({ personId, cents }) => (
         <li key={personId} className="list-row">
           <span>
