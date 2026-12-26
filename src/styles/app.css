@@ -407,6 +407,13 @@ button.text-link {
   text-decoration: none;
 }
 
+/* Low rows that cannot be tapped, so thirteen people fit on one screen. */
+.list.compact .list-row {
+  min-height: 2.125rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
 .list-row-text {
   flex: 1;
   overflow-wrap: anywhere;
