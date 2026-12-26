@@ -264,6 +264,8 @@ h2 {
 
 .title-row > .title-buttons {
   display: flex;
+  /* Closer to the title, so that fits on one line on a phone of 360 pixels wide. */
+  margin-left: calc(var(--space-small) * -1);
   align-self: center;
   gap: var(--space-small);
 }
