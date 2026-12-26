@@ -153,14 +153,16 @@ h2 {
   display: contents;
 }
 
-/* Below the yellow bar, over the full width so nothing shows next to it. */
+/*
+ * As far from the bar as on other pages. While scrolling, the empty space above
+ * it goes behind the bar. Over the full width, so nothing shows next to it.
+ */
 .page-header.sticky .title-row {
   position: sticky;
   z-index: 1;
-  top: calc(3.25rem + env(safe-area-inset-top));
-  min-height: 3.75rem;
-  margin: calc(var(--space-medium) * -1) calc(var(--space-medium) * -1) var(--space-small);
-  padding: 0 var(--space-medium);
+  top: calc(3.25rem - 0.75rem + env(safe-area-inset-top));
+  margin: calc(var(--space-medium) * -1) calc(var(--space-medium) * -1) 0.75rem;
+  padding: var(--space-medium) var(--space-medium) 0.25rem;
   background: var(--color-background);
 }
 
