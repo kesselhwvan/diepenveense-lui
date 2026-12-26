@@ -20,23 +20,21 @@ export interface ExpenseDraft {
 }
 
 /**
- * Keeps a half-typed expense on the phone, so an app update or reload does not
- * lose it. With `forgetOnLeave`, going to another page does discard it.
+ * Keeps a half-typed expense during a reload, such as for an app update. Going
+ * to another page or closing the app discards it.
  */
-export function useExpenseDraft(id: string, initial: ExpenseDraft, forgetOnLeave: boolean) {
+export function useExpenseDraft(id: string, initial: ExpenseDraft) {
   const key = `expense-draft:${id}`
   const [start] = useState(initial)
   const [draft, setDraft] = useState<ExpenseDraft>(() => ({ ...initial, ...readDraft(key) }))
 
   // Leaving the page runs this clean-up; a reload does not.
-  useEffect(() => {
-    if (forgetOnLeave) return () => removeDraft(key)
-  }, [key, forgetOnLeave])
+  useEffect(() => () => removeDraft(key), [key])
 
   useEffect(() => {
     if (JSON.stringify(draft) === JSON.stringify(start)) return removeDraft(key)
     try {
-      localStorage.setItem(key, JSON.stringify(draft))
+      sessionStorage.setItem(key, JSON.stringify(draft))
     } catch {
       // Storage can be full or blocked. The form still works without it.
     }
@@ -47,7 +45,7 @@ export function useExpenseDraft(id: string, initial: ExpenseDraft, forgetOnLeave
 
 function removeDraft(key: string) {
   try {
-    localStorage.removeItem(key)
+    sessionStorage.removeItem(key)
   } catch {
     // Nothing was stored.
   }
@@ -55,7 +53,7 @@ function removeDraft(key: string) {
 
 function readDraft(key: string): Partial<ExpenseDraft> | null {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null')
+    return JSON.parse(sessionStorage.getItem(key) ?? 'null')
   } catch {
     return null
   }
