@@ -256,6 +256,29 @@ h2 {
   height: 1.5rem;
 }
 
+.square-button.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* A bit smaller than other square buttons, so the title still fits next to them. */
+.title-row > .title-buttons {
+  display: flex;
+  align-self: center;
+  gap: var(--space-small);
+}
+
+.title-buttons .square-button {
+  width: 3rem;
+  height: 3rem;
+}
+
+.title-buttons svg {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -510,17 +533,6 @@ button.text-link {
   text-decoration: none;
 }
 
-/* For next to a title. */
-.title-row > .button.small {
-  align-self: center;
-}
-
-.button.small {
-  width: auto;
-  min-height: 2.75rem;
-  padding: 0 var(--space-medium);
-}
-
 .button.secondary,
 .button.danger {
   border: 1px solid currentColor;
@@ -608,9 +620,17 @@ button.text-link {
   font: inherit;
 }
 
-.amount-and-date {
+/* The payer gets half, or more if a name needs it. */
+.amount-and-payer {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(calc(50% - var(--space-medium) / 2), max-content);
+  gap: var(--space-medium);
+}
+
+/* The date is as wide as its text, the description gets the rest. */
+.description-and-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-medium);
 }
 
@@ -623,10 +643,10 @@ button.text-link {
   -webkit-appearance: none;
   appearance: none;
   height: var(--touch-size);
-  padding-right: 2.5rem;
+  padding-right: 2.25rem;
   background: var(--color-surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 0.75rem center / 1.25rem;
+    no-repeat right 0.625rem center / 1.25rem;
   text-overflow: ellipsis;
 }
 
@@ -848,7 +868,8 @@ button.text-link {
   right: 0;
 }
 
-.button:disabled {
+.button:disabled,
+.square-button:disabled {
   opacity: 0.5;
 }
 
