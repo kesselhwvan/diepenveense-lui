@@ -12,13 +12,30 @@ export interface Payment {
   cents: number
 }
 
+/** Chooses some of the numbers 0, 1, 2 and so on by lot. */
+export function drawLots(count: number, total: number, random = Math.random): Set<number> {
+  const numbers = Array.from({ length: total }, (_, index) => index)
+  for (let i = 0; i < count; i++) {
+    const other = i + Math.floor(random() * (total - i))
+    ;[numbers[i], numbers[other]] = [numbers[other]!, numbers[i]!]
+  }
+  return new Set(numbers.slice(0, count))
+}
+
+interface Weighed {
+  personId: string
+  times: number
+}
+
 /**
  * Splits an amount by how many times each person counts. People who count zero
- * times are left out. Leftover cents go one each to the first people.
+ * times are left out. Leftover cents go one each to people drawn by lot, so it
+ * is not always the same person who pays a cent more.
  */
 export function splitByTimes(
   cents: number,
-  people: { personId: string; times: number }[],
+  people: Weighed[],
+  random = Math.random,
 ): ExpenseShare[] {
   const sharing = people.filter((person) => person.times > 0)
   const totalTimes = sharing.reduce((sum, person) => sum + person.times, 0)
@@ -27,10 +44,21 @@ export function splitByTimes(
     cents: Math.floor((cents * person.times) / totalTimes),
   }))
   const leftover = cents - shares.reduce((sum, share) => sum + share.cents, 0)
+  const drawn = drawLots(leftover, shares.length, random)
   return shares.map((share, index) => ({
     ...share,
-    cents: share.cents + (index < leftover ? 1 : 0),
+    cents: share.cents + (drawn.has(index) ? 1 : 0),
   }))
+}
+
+/** Like splitByTimes, but keeps the shares of an expense if nothing changed that matters for them. */
+export function splitAgain(cents: number, people: Weighed[], before?: Expense): ExpenseShare[] {
+  const timesBefore = new Map(before?.shares.map((share) => [share.personId, share.times]))
+  const isSame =
+    before?.cents === cents &&
+    people.every((person) => (timesBefore.get(person.personId) ?? 0) === person.times) &&
+    people.filter((person) => person.times > 0).length === before.shares.length
+  return isSame ? before.shares : splitByTimes(cents, people)
 }
 
 /** Everyone who paid or shares at least one of the expenses. */

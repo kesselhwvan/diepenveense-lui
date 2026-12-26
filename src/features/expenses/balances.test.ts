@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { calculateBalances, effectOn, peopleInExpenses, settle, splitByTimes, totalsFor } from './balances'
+import { calculateBalances, effectOn, peopleInExpenses, settle, splitAgain, splitByTimes, totalsFor } from './balances'
 import type { Expense } from './types'
+
+/** Instead of chance: the first people get the leftover cents. */
+const inOrder = () => 0
 
 function once(personIds: string[]) {
   return personIds.map((personId) => ({ personId, times: 1 }))
@@ -16,13 +19,13 @@ function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
     cents,
     description: '',
     date: '2026-01-01',
-    shares: splitByTimes(cents, once(sharedBy)),
+    shares: splitByTimes(cents, once(sharedBy), inOrder),
   }
 }
 
 describe('splitByTimes', () => {
   it('splits equally and hands out leftover cents', () => {
-    const shares = splitByTimes(10000, once(['a', 'b', 'c']))
+    const shares = splitByTimes(10000, once(['a', 'b', 'c']), inOrder)
     expect(shares.map((share) => share.cents)).toEqual([3334, 3333, 3333])
   })
 
@@ -46,6 +49,21 @@ describe('splitByTimes', () => {
     expect(splitByTimes(500, [{ personId: 'a', times: 0 }])).toEqual([])
   })
 
+  it('gives leftover cents to everyone about equally often', () => {
+    const extra = new Map<string, number>()
+    const ids = Array.from({ length: 13 }, (_, index) => String(index))
+    // 100 euros for 13 people leaves 3 cents, so each gets one in 3 of 13 expenses.
+    for (let i = 0; i < 13_000; i++) {
+      const lucky = splitByTimes(10000, once(ids)).filter((share) => share.cents === 770)
+      expect(lucky).toHaveLength(3)
+      for (const { personId } of lucky) extra.set(personId, (extra.get(personId) ?? 0) + 1)
+    }
+    for (const id of ids) {
+      expect(extra.get(id)).toBeGreaterThan(2700)
+      expect(extra.get(id)).toBeLessThan(3300)
+    }
+  })
+
   it('always adds up to the amount', () => {
     for (let cents = 1; cents <= 500; cents++) {
       for (let count = 1; count <= 13; count++) {
@@ -57,6 +75,25 @@ describe('splitByTimes', () => {
         expect(shares.reduce((sum, share) => sum + share.cents, 0)).toBe(cents)
       }
     }
+  })
+})
+
+describe('splitAgain', () => {
+  const ids = Array.from({ length: 13 }, (_, index) => String(index))
+  const before = expense('0', 10000, ids)
+
+  it('keeps the shares if the amount and the people stay the same', () => {
+    expect(splitAgain(10000, once(ids), before)).toBe(before.shares)
+    const withAbsentee = [...once(ids), { personId: 'x', times: 0 }]
+    expect(splitAgain(10000, withAbsentee, before)).toBe(before.shares)
+  })
+
+  it('splits again if something changed', () => {
+    const total = (shares: { cents: number }[]) => shares.reduce((sum, one) => sum + one.cents, 0)
+    expect(total(splitAgain(5000, once(ids), before))).toBe(5000)
+    expect(splitAgain(10000, once(ids.slice(1)), before)).toHaveLength(12)
+    expect(splitAgain(10000, once([...ids, 'x']), before)).toHaveLength(14)
+    expect(total(splitAgain(10000, once(ids)))).toBe(10000)
   })
 })
 

@@ -1,3 +1,5 @@
+import { drawLots } from './balances'
+
 // Percentages are whole hundredths, such as 3334 for 33,34%, so they add up exactly.
 
 export const wholePercent = 100 * 100
@@ -28,6 +30,7 @@ export function parsePercent(text: string): number | null {
 export function percentsFromTimes(
   personIds: string[],
   times: Record<string, number>,
+  random = Math.random,
 ): Record<string, string> {
   const sharing = personIds.filter((id) => (times[id] ?? 0) > 0)
   const total = sharing.reduce((sum, id) => sum + times[id]!, 0)
@@ -36,7 +39,9 @@ export function percentsFromTimes(
   // What is left goes to those who lost most by rounding down, so it adds up exactly.
   const left = wholePercent - percents.reduce((sum, percent) => sum + percent, 0)
   const lost = (index: number) => exact[index]! - percents[index]!
-  const byLost = percents.map((_, index) => index).sort((a, b) => lost(b) - lost(a))
+  // Who lost equally much is in a random order, so it is not always the same person.
+  const shuffled = [...drawLots(percents.length, percents.length, random)]
+  const byLost = shuffled.sort((a, b) => lost(b) - lost(a))
   for (const index of byLost.slice(0, left)) percents[index]! += 1
 
   return Object.fromEntries(sharing.map((id, index) => [id, percentToInput(percents[index]!)]))

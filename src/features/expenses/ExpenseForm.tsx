@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
 import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
-import { splitByTimes } from './balances'
+import { splitAgain } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
 import { formatPercent, parsePercent, percentToInput } from './percent'
 import { percentLeft, ShareFields } from './ShareFields'
@@ -97,7 +97,7 @@ export function ExpenseForm({
         description,
         date,
         inPercent: draft.inPercent,
-        shares: splitByTimes(cents, people),
+        shares: splitAgain(cents, people, expense),
       })
       clearDraft()
     } catch {
