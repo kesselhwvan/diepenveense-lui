@@ -58,6 +58,20 @@ export function ExpensePage() {
     )
   }
 
+  /** Deletes the expense, or discards a new one. */
+  async function remove() {
+    if (!window.confirm(expense ? 'Deze uitgave verwijderen?' : 'Deze uitgave weggooien?')) return
+    if (!expense) return goBack()
+    setBusy(true)
+    try {
+      await deleteExpense(expense.id)
+      goBack()
+    } catch {
+      window.alert('De uitgave kon niet worden verwijderd. Probeer het opnieuw.')
+      setBusy(false)
+    }
+  }
+
   // Only an admin gets this far without being on the list.
   const asAdmin = !isMember(trip, data!.currentPersonId)
 
@@ -68,31 +82,66 @@ export function ExpensePage() {
       back={back}
       stickyTitle
       action={
-        <button className="button small" type="submit" form={formId} disabled={busy}>
-          Opslaan
-        </button>
+        <div className="title-buttons">
+          <button
+            className="square-button primary"
+            type="submit"
+            form={formId}
+            aria-label="Opslaan"
+            disabled={busy}
+          >
+            <SaveIcon />
+          </button>
+          <button
+            className="square-button"
+            type="button"
+            aria-label={expense ? 'Uitgave verwijderen' : 'Uitgave weggooien'}
+            disabled={busy}
+            onClick={remove}
+          >
+            <BinIcon />
+          </button>
+        </div>
       }
     >
       <ExpenseForm
         id={formId}
-        busy={busy}
         onBusy={setBusy}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}
-        asAdmin={asAdmin}
         onSave={async (changed) => {
           await saveExpense(changed, expenseId)
           goBack()
         }}
-        onDelete={
-          expense &&
-          (async () => {
-            await deleteExpense(expense.id)
-            goBack()
-          })
-        }
       />
     </Page>
+  )
+}
+
+const iconStyle = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.75,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const
+
+function SaveIcon() {
+  return (
+    <svg {...iconStyle}>
+      <path d="M5 3.5h11l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z" />
+      <path d="M7.5 3.5v5h7v-5M7 20.5v-7h10v7" />
+    </svg>
+  )
+}
+
+function BinIcon() {
+  return (
+    <svg {...iconStyle}>
+      <path d="M4 6.5h16M9 6.5v-3h6v3M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6" />
+    </svg>
   )
 }

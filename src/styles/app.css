@@ -256,6 +256,24 @@ h2 {
   height: 1.5rem;
 }
 
+.square-button.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Smaller, so the title still fits next to them. */
+.title-row > .title-buttons {
+  display: flex;
+  align-self: center;
+  gap: var(--space-small);
+}
+
+.title-buttons .square-button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -510,17 +528,6 @@ button.text-link {
   text-decoration: none;
 }
 
-/* For next to a title. */
-.title-row > .button.small {
-  align-self: center;
-}
-
-.button.small {
-  width: auto;
-  min-height: 2.75rem;
-  padding: 0 var(--space-medium);
-}
-
 .button.secondary,
 .button.danger {
   border: 1px solid currentColor;
@@ -608,16 +615,17 @@ button.text-link {
   font: inherit;
 }
 
-.amount-and-date {
+/* The payer gets half, or more if a name needs it. */
+.amount-and-payer {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(calc(50% - var(--space-medium) / 2), max-content);
   gap: var(--space-medium);
 }
 
-/* The payer is as wide as the longest name on the list, the description gets the rest. */
-.description-and-payer {
+/* The date is as wide as its text, the description gets the rest. */
+.description-and-date {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-medium);
 }
 
@@ -855,7 +863,8 @@ button.text-link {
   right: 0;
 }
 
-.button:disabled {
+.button:disabled,
+.square-button:disabled {
   opacity: 0.5;
 }
 

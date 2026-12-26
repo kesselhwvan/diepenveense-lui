@@ -12,29 +12,22 @@ import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 interface ExpenseFormProps {
   /** For the button that saves, which is outside the form. */
   id: string
-  /** Whether it is being saved or deleted right now. */
-  busy: boolean
+  /** Tells when saving starts, and when it failed. */
   onBusy: (busy: boolean) => void
   trip: Trip
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
   expense?: Expense
-  /** Marks the delete button as one that only an admin sees. */
-  asAdmin?: boolean
   onSave: (expense: NewExpense) => Promise<void>
-  onDelete?: () => Promise<void>
 }
 
 export function ExpenseForm({
   id,
-  busy,
   onBusy,
   trip,
   currentPersonId,
   expense,
-  asAdmin,
   onSave,
-  onDelete,
 }: ExpenseFormProps) {
   const isMember = (id: string) => trip.members.some((member) => member.id === id)
   // An admin can add an expense without being on the list.
@@ -105,22 +98,10 @@ export function ExpenseForm({
     }
   }
 
-  async function remove() {
-    if (!onDelete || !window.confirm('Deze uitgave verwijderen?')) return
-    onBusy(true)
-    try {
-      await onDelete()
-      clearDraft()
-    } catch {
-      setError('De uitgave kon niet worden verwijderd. Probeer het opnieuw.')
-      onBusy(false)
-    }
-  }
-
   return (
     <form id={id} className="form" onSubmit={save} noValidate>
       <ErrorText text={error} />
-      <div className="amount-and-date">
+      <div className="amount-and-payer">
         <label>
           Bedrag (€)
           <input
@@ -132,21 +113,6 @@ export function ExpenseForm({
             maxLength={9}
             value={draft.amount}
             onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
-          />
-        </label>
-        <DateField
-          label="Datum"
-          value={date}
-          onChange={(day) => setDraft({ ...draft, date: day })}
-        />
-      </div>
-      <div className="description-and-payer">
-        <label>
-          Omschrijving
-          <input
-            value={draft.description}
-            maxLength={200}
-            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
           />
         </label>
         <label>
@@ -164,16 +130,26 @@ export function ExpenseForm({
           </select>
         </label>
       </div>
+      <div className="description-and-date">
+        <label>
+          Omschrijving
+          <input
+            value={draft.description}
+            maxLength={200}
+            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+          />
+        </label>
+        <DateField
+          label="Datum"
+          value={date}
+          onChange={(day) => setDraft({ ...draft, date: day })}
+        />
+      </div>
       <ShareFields
         members={trip.members}
         draft={draft}
         onChange={(changed) => setDraft({ ...draft, ...changed })}
       />
-      {onDelete && (
-        <button className="button danger" type="button" disabled={busy} onClick={remove}>
-          {asAdmin ? 'Uitgave verwijderen (admin)' : 'Uitgave verwijderen'}
-        </button>
-      )}
     </form>
   )
 }
