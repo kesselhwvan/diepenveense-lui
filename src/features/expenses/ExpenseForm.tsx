@@ -140,28 +140,30 @@ export function ExpenseForm({
           onChange={(day) => setDraft({ ...draft, date: day })}
         />
       </div>
-      <label>
-        Omschrijving
-        <input
-          value={draft.description}
-          maxLength={200}
-          onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-        />
-      </label>
-      <label>
-        Betaald door
-        <select
-          value={payerId}
-          onChange={(event) => setDraft({ ...draft, payerId: event.target.value })}
-        >
-          {trip.members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-              {member.id === currentPersonId && ' (jij)'}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="description-and-payer">
+        <label>
+          Omschrijving
+          <input
+            value={draft.description}
+            maxLength={200}
+            onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+          />
+        </label>
+        <label>
+          Betaald door
+          <select
+            value={payerId}
+            onChange={(event) => setDraft({ ...draft, payerId: event.target.value })}
+          >
+            {trip.members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
+                {member.id === currentPersonId && ' (jij)'}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <ShareFields
         members={trip.members}
         draft={draft}

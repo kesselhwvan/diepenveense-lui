@@ -614,6 +614,13 @@ button.text-link {
   gap: var(--space-medium);
 }
 
+/* The payer is as wide as the longest name on the list, the description gets the rest. */
+.description-and-payer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  gap: var(--space-medium);
+}
+
 .date-field-calendar {
   grid-column: 1 / -1;
 }
@@ -623,10 +630,10 @@ button.text-link {
   -webkit-appearance: none;
   appearance: none;
   height: var(--touch-size);
-  padding-right: 2.5rem;
+  padding-right: 2.25rem;
   background: var(--color-surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 0.75rem center / 1.25rem;
+    no-repeat right 0.625rem center / 1.25rem;
   text-overflow: ellipsis;
 }
 
