@@ -709,13 +709,19 @@ button.text-link {
 
 .share-tools {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-medium);
+  gap: var(--space-small);
   margin: var(--space-small) 0;
 }
 
 .share-tools > .button {
-  width: 50%;
+  flex: 1;
+  min-width: 0;
+}
+
+.share-tools > .square-button {
+  flex: none;
+  width: var(--touch-size);
+  height: var(--touch-size);
 }
 
 /* Two joined buttons, of which one is on. */
