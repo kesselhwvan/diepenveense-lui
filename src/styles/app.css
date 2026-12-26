@@ -831,10 +831,9 @@ button.text-link {
   color: var(--color-border);
 }
 
-/* About as high as the icons next to it. */
 .stepper output {
   min-width: 3.25rem;
-  font-size: var(--font-size-page-title);
+  font-size: var(--font-size-heading);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
