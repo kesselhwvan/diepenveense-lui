@@ -1,14 +1,14 @@
 import { useState } from 'react'
+import { LogoPage } from '../components/LogoPage'
 import { CodeForm } from './CodeForm'
 import { EmailForm } from './EmailForm'
-import { LogoPage } from './LogoPage'
 import { clearPendingEmail, readPendingEmail, savePendingEmail } from './pendingEmail'
 
 export function LoginPage() {
   const [email, setEmail] = useState(readPendingEmail)
 
   return (
-    <LogoPage title="Inloggen">
+    <LogoPage title="Inloggen" hideBar>
       {email === null ? (
         <EmailForm
           onSent={(sentTo) => {
