@@ -15,6 +15,9 @@ export function ShareFields({ members, draft, onChange }: ShareFieldsProps) {
 
   const memberIds = members.map((member) => member.id)
 
+  // Both ways of dividing, because the reset clears both.
+  const isEmpty = memberIds.every((id) => !times[id] && !percents[id])
+
   function shareEqually() {
     const once = Object.fromEntries(memberIds.map((id) => [id, 1]))
     onChange(inPercent ? { percents: percentsFromTimes(memberIds, once) } : { times: once })
@@ -60,6 +63,26 @@ export function ShareFields({ members, draft, onChange }: ShareFieldsProps) {
             </svg>
           </button>
         </div>
+        <button
+          className="square-button"
+          type="button"
+          aria-label="Alles op 0"
+          disabled={isEmpty}
+          onClick={() => onChange({ times: {}, percents: {}, percentsFrom: {} })}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 4v5h5" />
+            <path d="M4.6 9a8 8 0 1 1-.6 4.5" />
+          </svg>
+        </button>
         <button className="button secondary" type="button" onClick={shareEqually}>
           Iedereen 1 keer
         </button>
