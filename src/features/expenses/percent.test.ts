@@ -23,7 +23,7 @@ it('formats without needless zeros', () => {
 
 it('follows how many times each person counts', () => {
   const ids = ['a', 'b', 'c']
-  expect(percentsFromTimes(ids, { a: 1, b: 1, c: 1 })).toEqual({ a: '33,34', b: '33,33', c: '33,33' })
+  expect(percentsFromTimes(ids, { a: 1, b: 1, c: 1 }, () => 0)).toEqual({ a: '33,34', b: '33,33', c: '33,33' })
   expect(percentsFromTimes(ids, { a: 1, b: 0, c: 1 })).toEqual({ a: '50', c: '50' })
   expect(percentsFromTimes(ids, { a: 2, b: 1 })).toEqual({ a: '66,67', b: '33,33' })
   expect(percentsFromTimes(ids, { a: 1, b: 2 })).toEqual({ a: '33,33', b: '66,67' })
@@ -41,5 +41,5 @@ it('always adds up to exactly 100%', () => {
 
 it('divides an amount by percentage without losing a cent', () => {
   const people = [3334, 3333, 3333].map((times, index) => ({ personId: String(index), times }))
-  expect(splitByTimes(1000, people).map((share) => share.cents)).toEqual([334, 333, 333])
+  expect(splitByTimes(1000, people, () => 0).map((share) => share.cents)).toEqual([334, 333, 333])
 })
