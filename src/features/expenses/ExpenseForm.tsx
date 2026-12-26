@@ -54,7 +54,6 @@ export function ExpenseForm({
           inPercent: false,
           percents: {},
         },
-    expense !== undefined,
   )
   const [error, setErrorText] = useState('')
 
