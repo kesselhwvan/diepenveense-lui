@@ -262,7 +262,7 @@ h2 {
   color: var(--color-on-accent);
 }
 
-/* Smaller, so the title still fits next to them. */
+/* A bit smaller than other square buttons, so the title still fits next to them. */
 .title-row > .title-buttons {
   display: flex;
   align-self: center;
@@ -270,8 +270,13 @@ h2 {
 }
 
 .title-buttons .square-button {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
+}
+
+.title-buttons svg {
+  width: 1.875rem;
+  height: 1.875rem;
 }
 
 .visually-hidden {

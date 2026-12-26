@@ -84,15 +84,6 @@ export function ExpensePage() {
       action={
         <div className="title-buttons">
           <button
-            className="square-button primary"
-            type="submit"
-            form={formId}
-            aria-label="Opslaan"
-            disabled={busy}
-          >
-            <SaveIcon />
-          </button>
-          <button
             className="square-button"
             type="button"
             aria-label={expense ? 'Uitgave verwijderen' : 'Uitgave weggooien'}
@@ -100,6 +91,15 @@ export function ExpensePage() {
             onClick={remove}
           >
             <BinIcon />
+          </button>
+          <button
+            className="square-button primary"
+            type="submit"
+            form={formId}
+            aria-label="Opslaan"
+            disabled={busy}
+          >
+            <SaveIcon />
           </button>
         </div>
       }
