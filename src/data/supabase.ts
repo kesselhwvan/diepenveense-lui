@@ -40,6 +40,15 @@ export function hasStoredLogin(): boolean {
   }
 }
 
+/** The address that someone logged in with on this device. Does not wait for the server. */
+export function getStoredEmail(): string | undefined {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey) ?? 'null')?.user?.email
+  } catch {
+    return undefined
+  }
+}
+
 /** Runs one of the functions in the database, which make all changes. */
 export async function call<Result = void>(
   name: string,

@@ -91,7 +91,10 @@ body {
   position: absolute;
   top: calc(100% + var(--space-small));
   right: var(--space-small);
-  width: 14rem;
+  /* Wider for a long email address, as far as a small phone allows. */
+  width: max-content;
+  min-width: 14rem;
+  max-width: min(20rem, 100vw - 5rem);
   padding: var(--space-medium);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
