@@ -8,7 +8,7 @@ const url = import.meta.env.VITE_SUPABASE_URL ?? 'https://rtzlznezfsqdtoqqriko.s
 const publishableKey =
   import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_yOGHlOpghgNV1GZUqjk5UA_ogvBmMxF'
 
-// Only the two parts of the Supabase library that the app needs. The complete
+// Only the parts of the Supabase library that the app needs. The complete
 // library (`@supabase/supabase-js`) makes the app a fifth larger to download.
 // Only files in src/data may use these.
 
@@ -23,6 +23,17 @@ export const auth = new AuthClient({
 })
 
 export const db = new PostgrestClient(`${url}/rest/v1`, { fetch: fetchAsCurrentUser })
+
+/** Loads this part only when it is needed, so the app itself starts as fast as without it. */
+export async function openRealtime() {
+  const { RealtimeClient } = await import('@supabase/realtime-js')
+  const client = new RealtimeClient(`${url.replace(/^http/, 'ws')}/realtime/v1`, {
+    params: { apikey: publishableKey },
+    accessToken: async () => (await auth.getSession()).data.session?.access_token ?? null,
+  })
+  await client.setAuth()
+  return client
+}
 
 async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) {
   const { data } = await auth.getSession()

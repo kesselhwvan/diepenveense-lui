@@ -51,10 +51,10 @@ export function joinPoll(pollId: string): Promise<void> {
   return polls.change(() => call('join_poll', { p_poll_id: pollId }))
 }
 
-/** People who have answered cannot be removed. */
+/** People who have answered cannot be removed. Without a name, the poll keeps the one it has. */
 export function updatePoll(
   pollId: string,
-  name: string,
+  name: string | null,
   chosenIds: string[],
   idsBefore: string[],
 ): Promise<void> {

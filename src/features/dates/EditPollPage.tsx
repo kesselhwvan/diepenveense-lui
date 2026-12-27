@@ -52,8 +52,8 @@ export function EditPollPage() {
         isLocked={poll.locked}
         fixedIds={answeredIds}
         hint={answeredIds.size > 0 ? 'Wie iets heeft ingevuld, kun je niet weghalen.' : undefined}
-        onSave={async (name, chosenIds, idsBefore) => {
-          await updatePoll(pollId, name, chosenIds, idsBefore)
+        onSave={async (name, chosenIds, idsBefore, isRenamed) => {
+          await updatePoll(pollId, isRenamed ? name : null, chosenIds, idsBefore)
           goBack()
         }}
       />

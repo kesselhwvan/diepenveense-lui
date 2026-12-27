@@ -29,10 +29,11 @@ export interface Store<T> {
 
 // Raise this when the data gets another shape, so the app does not use old data
 // that it cannot read. A test in store.test.ts notices when that is needed.
-const dataFormat = 6
+const dataFormat = 7
 const prefix = `data:${dataFormat}:`
 const clearers = new Set<() => void>()
 const refreshers = new Map<() => void, number>()
+const renewers = new Map<() => void, () => void>()
 
 let offline = false
 const offlineListeners = new Set<() => void>()
@@ -108,6 +109,12 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
     }
   }
 
+  renewers.set(refresh, () => {
+    // An answer that is still on its way can be from before the change.
+    version++
+    void refresh()
+  })
+
   clearers.add(() => {
     session++
     busy = undefined
@@ -181,6 +188,11 @@ function setOffline(value: boolean) {
   if (offline === value) return
   offline = value
   offlineListeners.forEach((listener) => listener())
+}
+
+/** Gets the latest data for the open page, because something changed just now. */
+export function renewOpenStores() {
+  refreshers.forEach((_, refresh) => renewers.get(refresh)?.())
 }
 
 /** Brings the open page up to date when someone returns to the app. */

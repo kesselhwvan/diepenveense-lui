@@ -3,7 +3,13 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { closedExpenses, deleteExpense, lists, saveExpense } from '../../data/expenses'
+import {
+  closedExpenses,
+  deleteExpense,
+  isChangedByOther,
+  lists,
+  saveExpense,
+} from '../../data/expenses'
 import { personName } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
 import { ExpenseDetails } from './ExpenseDetails'
@@ -106,13 +112,21 @@ export function ExpensePage() {
     >
       <ExpenseForm
         id={formId}
+        busy={busy}
         onBusy={setBusy}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}
-        onSave={async (changed) => {
-          await saveExpense(changed, expenseId)
+        onSave={async (changed, version) => {
+          try {
+            await saveExpense(changed, expenseId, version)
+          } catch (failure) {
+            if (!isChangedByOther(failure)) throw failure
+            await lists.refresh()
+            return false
+          }
           goBack()
+          return true
         }}
       />
     </Page>
