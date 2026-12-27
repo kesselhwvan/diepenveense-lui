@@ -44,6 +44,13 @@ body {
   white-space: nowrap;
 }
 
+/* That an admin is using the app as a regular user. */
+.app-bar-name small {
+  display: block;
+  font-size: var(--font-size-tiny);
+  font-weight: 400;
+}
+
 .back-link + .app-bar-name {
   padding: 0;
 }
@@ -105,6 +112,18 @@ body {
 .bar-menu p {
   margin: 0 0 var(--space-medium);
   overflow-wrap: anywhere;
+}
+
+.bar-menu label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  margin-bottom: var(--space-medium);
+}
+
+.bar-menu .toggle {
+  flex: none;
 }
 
 /* The version belongs to the button above it. */
@@ -1115,7 +1134,7 @@ summary {
   border-top: 1px solid var(--color-border);
 }
 
-.access td input {
+.toggle {
   -webkit-appearance: none;
   appearance: none;
   position: relative;
@@ -1129,7 +1148,7 @@ summary {
 }
 
 /* The knob, and around it a larger area to tap. */
-.access td input::before {
+.toggle::before {
   content: '';
   position: absolute;
   top: 0.1875rem;
@@ -1141,21 +1160,21 @@ summary {
   transition: transform 0.15s;
 }
 
-.access td input::after {
+.toggle::after {
   content: '';
   position: absolute;
   inset: -0.6875rem -0.75rem;
 }
 
-.access td input:checked {
+.toggle:checked {
   background: var(--color-positive);
 }
 
-.access td input:checked::before {
+.toggle:checked::before {
   transform: translateX(1.125rem);
 }
 
-.access td input:disabled {
+.toggle:disabled {
   opacity: 0.4;
 }
 

@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { useStore } from './components/useStore'
 import { SectionName } from './components/sectionName'
 import { ServicesPage } from './components/ServicesPage'
+import { isAsMember, subscribeAsMember } from './data/asMember'
 import { access, canUse } from './data/people'
 import { AccessPage } from './features/access/AccessPage'
 import { LoginPage } from './login/LoginPage'
@@ -11,6 +12,7 @@ import { services } from './services'
 
 export function App() {
   const loggedIn = useLogin()
+  const asMember = useSyncExternalStore(subscribeAsMember, isAsMember)
   const navigate = useNavigate()
   const hasLoggedOut = useRef(false)
   const wasLoggedIn = useRef(loggedIn)
@@ -26,7 +28,8 @@ export function App() {
   }, [loggedIn])
 
   if (!loggedIn) return <LoginPage />
-  return <Pages />
+  // Starts over when an admin switches, so everything is loaded again.
+  return <Pages key={String(asMember)} />
 }
 
 function Pages() {
