@@ -1,8 +1,8 @@
--- Checks turning a service off for everyone.
+-- Checks moving everyone to one side for a service, after which people can still differ.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000ae', 'anna@example.com'),
@@ -36,12 +36,22 @@ select lives_ok($$ select create_poll('Borrel', '{2027-01-09}') $$, 'the other s
 
 select pg_temp.log_in('a');
 select is((select count(*)::int from trips), 1, 'the owner still has access');
-select set_access('00000000-0000-0000-0000-0000000000be', 'expenses', false);
-select set_service_enabled('expenses', true);
-select pg_temp.log_in('c');
-select is((select count(*)::int from trips), 1, 'when it is back on, a friend sees everything again');
+select set_access('00000000-0000-0000-0000-0000000000be', 'expenses', true);
 select pg_temp.log_in('b');
-select is((select count(*)::int from trips), 0, 'except someone who was turned off');
+select is((select count(*)::int from trips), 1, 'one person can be turned on while everyone is off');
+select pg_temp.log_in('c');
+select is((select count(*)::int from trips), 0, 'which changes nothing for the others');
+select pg_temp.log_in('a');
+select set_service_enabled('expenses', true);
+select set_access('00000000-0000-0000-0000-0000000000be', 'expenses', false);
+select pg_temp.log_in('c');
+select is((select count(*)::int from trips), 1, 'everyone back on: a friend sees everything again');
+select pg_temp.log_in('b');
+select is((select count(*)::int from trips), 0, 'except someone who is turned off after that');
+select pg_temp.log_in('a');
+select set_service_enabled('expenses', true);
+select pg_temp.log_in('b');
+select is((select count(*)::int from trips), 1, 'the next time, everyone is on again');
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

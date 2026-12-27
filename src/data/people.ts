@@ -29,14 +29,14 @@ export interface Access {
   you?: PersonAccess
   /** Whether the current person is an admin, also while using the app as a regular user. */
   isReallyAdmin: boolean
-  /** The services that are on. The others are off for everyone but the owner. */
+  /** The services of which the switch for everyone was last turned on. People can differ from it. */
   enabled: ServicePath[]
 }
 
 /** Whether the current person can use a service. Unknown counts as yes, like for almost everyone. */
 export function canUse(data: Access | undefined, service: ServicePath): boolean {
   if (!data?.you) return true
-  return data.you.isOwner || (data.you.rights[service] && data.enabled.includes(service))
+  return data.you.isOwner || data.you.rights[service]
 }
 
 interface ProfileRow {
@@ -95,16 +95,22 @@ export const access = createStore<Access>('access', async () => {
     rights: { admin: row.is_admin, expenses: row.can_use_expenses, dates: row.can_use_dates },
   }))
   const you = people.find((person) => person.id === currentPersonId)
+  const enabled = services.map((service) => service.name)
   return {
     people,
-    you: you && isAsMember() ? withoutAdmin(you) : you,
+    you: you && isAsMember() ? withoutAdmin(you, enabled) : you,
     isReallyAdmin: you?.rights.admin ?? false,
-    enabled: services.map((service) => service.name),
+    enabled,
   }
 })
 
-function withoutAdmin(person: PersonAccess): PersonAccess {
-  return { ...person, isOwner: false, rights: { ...person.rights, admin: false } }
+/** The owner has every right, so as a regular user the switches for everyone count instead. */
+function withoutAdmin(person: PersonAccess, enabled: ServicePath[]): PersonAccess {
+  const { expenses, dates } = person.rights
+  const rights = person.isOwner
+    ? { expenses: enabled.includes('expenses'), dates: enabled.includes('dates') }
+    : { expenses, dates }
+  return { ...person, isOwner: false, rights: { ...rights, admin: false } }
 }
 
 /** Admins only. Only the owner can make someone an admin. */
@@ -126,13 +132,21 @@ export function setAccess(personId: string, right: Right, allowed: boolean): Pro
   )
 }
 
-/** Admins only. Turns a service on or off for everyone but the owner. */
+/** Admins only. Turns a service on or off for everyone but the owner. People can be changed after. */
 export function setServiceEnabled(service: ServicePath, enabled: boolean): Promise<void> {
   return access.changeAtOnce(
     () => call('set_service_enabled', { p_service: service, p_enabled: enabled }),
     (data) => {
       const others = data.enabled.filter((other) => other !== service)
-      return { ...data, enabled: enabled ? [...others, service] : others }
+      const people = data.people.map((person) =>
+        person.isOwner ? person : { ...person, rights: { ...person.rights, [service]: enabled } },
+      )
+      return {
+        ...data,
+        people,
+        you: people.find((person) => person.id === data.you?.id),
+        enabled: enabled ? [...others, service] : others,
+      }
     },
   )
 }
