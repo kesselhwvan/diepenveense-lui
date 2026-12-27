@@ -167,3 +167,28 @@ describe('settle', () => {
     expect([...totals.values()]).toEqual([0, 0, 0, 0])
   })
 })
+
+it('gives the results of the example in the README', () => {
+  const ids = ['anna', 'bram', 'cas', 'daan']
+  const example = (payerId: string, cents: number, times: number[], chances: number[] = []) => ({
+    ...expense(payerId, cents, []),
+    shares: splitByTimes(
+      cents,
+      ids.map((personId, index) => ({ personId, times: times[index]! })),
+      () => chances.shift() ?? 0,
+    ),
+  })
+  const drinks = example('bram', 3500, [1, 2, 4, 0])
+  // With these chances, Bram and Daan are drawn.
+  const dinner = example('cas', 20000, [0, 1, 1, 1], [0, 0.9])
+  expect(drinks.shares.map((share) => share.cents)).toEqual([500, 1000, 2000])
+  expect(dinner.shares.map((share) => share.cents)).toEqual([6667, 6666, 6667])
+
+  const balances = calculateBalances(ids, [example('anna', 20000, [1, 1, 1, 1]), drinks, dinner])
+  expect(balances.map((balance) => balance.cents)).toEqual([14500, -9167, 6334, -11667])
+  expect(settle(balances)).toEqual([
+    { fromId: 'daan', toId: 'anna', cents: 11667 },
+    { fromId: 'bram', toId: 'anna', cents: 2833 },
+    { fromId: 'bram', toId: 'cas', cents: 6334 },
+  ])
+})

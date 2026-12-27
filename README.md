@@ -23,6 +23,96 @@ Private web app for a group of friends. Friends log in with a code sent by email
 - `src/styles/theme.css`: colors, fonts and spacing
 - `vite.config.ts`: the base path (`/` on a custom domain), app name and icons
 
+## How costs are split
+
+This is what `src/features/expenses/balances.ts` does. All amounts are whole cents, so nothing gets lost by rounding.
+
+```mermaid
+flowchart LR
+    A["<b>1. Split</b><br/>each expense<br/>into shares"] --> B["<b>2. Balance</b><br/>paid minus share,<br/>for each person"] --> C["<b>3. Settle</b><br/>who pays<br/>whom"]
+    linkStyle default stroke:#8a8780,stroke-width:2px
+    classDef step fill:#ffd600,stroke:#1d1d1b,color:#1d1d1b
+    class A,B,C step
+```
+
+An example with four people and three expenses:
+
+| Expense | Paid by | Amount | Anna | Bram | Cas | Daan |
+|---|---|--:|:-:|:-:|:-:|:-:|
+| House | Anna | €200.00 | 1× | 1× | 1× | 1× |
+| Drinks | Bram | €35.00 | 1× | 2× | 4× | 0× |
+| Dinner | Cas | €200.00 | 0× | 1× | 1× | 1× |
+
+### 1. Split each expense
+
+Divide the amount by the total number of parts, and give everyone as many parts as they count. Someone with 0× does not pay along. Percentages work the same way: 25% is 25 of 100 parts.
+
+```mermaid
+flowchart LR
+    D["<b>Drinks €35.00</b><br/>1 + 2 + 4 = 7 parts<br/>€5.00 for each part"]
+    D -->|"1 × €5.00"| DA["Anna €5.00"]
+    D -->|"2 × €5.00"| DB["Bram €10.00"]
+    D -->|"4 × €5.00"| DC["Cas €20.00"]
+    D -.->|"0×"| DD["Daan €0.00"]
+    linkStyle default stroke:#8a8780,stroke-width:2px
+    classDef expense fill:#ffd600,stroke:#1d1d1b,color:#1d1d1b
+    classDef person fill:#ffffff,stroke:#66645f,color:#1d1d1b
+    class D expense
+    class DA,DB,DC,DD person
+```
+
+If an amount does not divide exactly, everyone's share is first rounded down. The cents that are left go to people drawn by lot, one cent each, so it is not always the same person who pays more.
+
+```mermaid
+flowchart LR
+    E["<b>Dinner €200.00</b><br/>3 parts"] --> F["Round down<br/>3 × €66.66"] --> G["2 cents left<br/>draw 2 of 3 people"]
+    G -->|"+ €0.01"| EB["Bram €66.67"]
+    G -->|"no extra cent"| EC["Cas €66.66"]
+    G -->|"+ €0.01"| ED["Daan €66.67"]
+    linkStyle default stroke:#8a8780,stroke-width:2px
+    classDef expense fill:#ffd600,stroke:#1d1d1b,color:#1d1d1b
+    classDef person fill:#ffffff,stroke:#66645f,color:#1d1d1b
+    class E,F,G expense
+    class EB,EC,ED person
+```
+
+The lots are drawn when an expense is saved. They are only drawn again if the amount or the division changes.
+
+### 2. Add up the balance
+
+The balance (the tab "Balans") is everything a person paid, minus all their shares:
+
+| | Paid | House | Drinks | Dinner | Balance | |
+|---|--:|--:|--:|--:|--:|---|
+| Anna | €200.00 | −€50.00 | −€5.00 | | **+€145.00** | 🟢 gets money back |
+| Bram | €35.00 | −€50.00 | −€10.00 | −€66.67 | **−€91.67** | 🔴 owes money |
+| Cas | €200.00 | −€50.00 | −€20.00 | −€66.66 | **+€63.34** | 🟢 gets money back |
+| Daan | €0.00 | −€50.00 | | −€66.67 | **−€116.67** | 🔴 owes money |
+
+All balances together are always exactly zero, because every amount that someone paid is fully divided into shares.
+
+### 3. Settle
+
+The largest debt goes to the largest credit first (the tab "Verrekening"). Whoever reaches zero is done, and the next in line takes over, until everyone is at zero.
+
+```mermaid
+flowchart LR
+    SD["Daan<br/><b>−€116.67</b>"] -->|"1. pays €116.67"| SA["Anna<br/><b>+€145.00</b>"]
+    SB["Bram<br/><b>−€91.67</b>"] -->|"2. pays €28.33"| SA
+    SB -->|"3. pays €63.34"| SC["Cas<br/><b>+€63.34</b>"]
+    linkStyle default stroke:#8a8780,stroke-width:2px
+    classDef owes fill:#fbe3e9,stroke:#c10230,color:#1d1d1b
+    classDef gets fill:#dff0e5,stroke:#1c7040,color:#1d1d1b
+    class SD,SB owes
+    class SA,SC gets
+```
+
+1. Daan owes the most and Anna gets the most. Daan pays everything to Anna, who still gets €28.33.
+2. Bram is next, and first pays Anna the €28.33.
+3. Bram pays the other €63.34 to Cas. Everyone is at zero.
+
+This needs at most one payment fewer than there are people: 3 for these four, and 12 for a group of 13.
+
 ## Publishing
 
 Pushing or merging to `main` does not change the website. Only a version tag such as `v0.0.2` runs `.github/workflows/publish.yml`, which tests, builds and publishes the site to GitHub Pages.
