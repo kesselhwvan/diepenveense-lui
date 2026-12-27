@@ -11,7 +11,7 @@ import {
   type Right,
   type ServicePath,
 } from '../../data/people'
-import { services, type Service } from '../../services'
+import { services } from '../../services'
 
 /** Only for admins: who is an admin and who can use which service. */
 export function AccessPage() {
@@ -52,7 +52,7 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
               <Switch
                 label={`${service.name} voor iedereen`}
                 isOn={isOnForEveryone(service.path, people, enabled)}
-                onChange={(isOn) => changeForEveryone(service, isOn)}
+                onChange={(isOn) => void save(setServiceEnabled(service.path, isOn))}
               />
             </td>
           ))}
@@ -104,11 +104,6 @@ function change(person: PersonAccess, right: Right, isOn: boolean) {
   const question = `${person.name} admin maken? Een admin kan alles zien, wijzigen en verwijderen.`
   if (right === 'admin' && isOn && !window.confirm(question)) return
   void save(setAccess(person.id, right, isOn))
-}
-
-function changeForEveryone({ path, name }: Service, isOn: boolean) {
-  if (!isOn && !window.confirm(`${name} voor iedereen uitzetten?`)) return
-  void save(setServiceEnabled(path, isOn))
 }
 
 async function save(change: Promise<void>) {
