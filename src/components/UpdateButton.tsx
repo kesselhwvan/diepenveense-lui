@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { isLatestVersion, updateNow } from '../update'
 
-const searching = 'Zoeken…'
+const searching = 'zoeken…'
 const latest = 'latest'
-const failed = 'Geen verbinding'
+const failed = 'geen verbinding'
 
 /** Shows the version and whether it is the latest. A tap loads a newer one, also while a form is open. */
 export function UpdateButton() {
@@ -12,7 +12,7 @@ export function UpdateButton() {
   useEffect(() => {
     let isClosed = false
     isLatestVersion()
-      .then((isLatest) => (isLatest ? latest : 'Tik om bij te werken'))
+      .then((isLatest) => (isLatest ? latest : 'bijwerken'))
       .catch(() => failed)
       .then((result) => {
         if (!isClosed) setStatus(result)
@@ -39,7 +39,7 @@ export function UpdateButton() {
       disabled={status === searching}
       onClick={update}
     >
-      App v{__APP_VERSION__}
+      v{__APP_VERSION__}
       <small role="status">{status}</small>
     </button>
   )
