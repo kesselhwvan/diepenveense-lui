@@ -16,7 +16,7 @@ interface DeleteGroupButtonProps {
   onDelete: () => Promise<void>
 }
 
-/** Moves a list or date poll to the trash: for who made it while it is empty, and for admins. */
+/** Moves a list or date poll to the trash: for who made it while it is empty and open, and for admins. */
 export function DeleteGroupButton({
   group,
   noun,
@@ -27,7 +27,7 @@ export function DeleteGroupButton({
   onDelete,
 }: DeleteGroupButtonProps) {
   const goBack = useGoBack(overview, steps)
-  const isOwn = isEmpty && group.createdById === currentPersonId
+  const isOwn = isEmpty && !group.locked && group.createdById === currentPersonId
   if (!isOwn && !group.canManage) return null
 
   const label = `${noun[0]!.toUpperCase()}${noun.slice(1)} verwijderen`
