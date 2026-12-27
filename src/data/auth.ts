@@ -1,7 +1,7 @@
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
 import { clearSnapshots } from '../snapshot'
 import { clearStores } from './store'
-import { auth, hasStoredLogin } from './supabase'
+import { auth, getStoredEmail, hasStoredLogin } from './supabase'
 
 /**
  * Emails a login code if the address is known. Never tells whether it is, so
@@ -27,7 +27,7 @@ export async function logOut(): Promise<void> {
   await auth.signOut({ scope: 'local' })
 }
 
-export { hasStoredLogin }
+export { getStoredEmail, hasStoredLogin }
 
 /** Reports now, and after every change, whether someone is logged in. Returns a stop function. */
 export function watchLogin(onChange: (loggedIn: boolean) => void): () => void {

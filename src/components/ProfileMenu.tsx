@@ -1,9 +1,9 @@
-import { logOut } from '../data/auth'
+import { getStoredEmail, logOut } from '../data/auth'
 import { access } from '../data/people'
 import { BarMenu } from './BarMenu'
 import { useStore } from './useStore'
 
-/** The profile icon, with your name and the way to log out. */
+/** The profile icon, with your name, your email address and the way to log out. */
 export function ProfileMenu() {
   return (
     <BarMenu
@@ -24,11 +24,13 @@ export function ProfileMenu() {
 function Profile() {
   const { data, failed } = useStore(access)
   const you = data?.you
+  const email = getStoredEmail()
 
   return (
     <>
       <p>
         <strong>{you?.name ?? (failed ? 'Je naam kon niet worden geladen.' : 'Laden…')}</strong>
+        {email && <small>{email}</small>}
         {you?.rights.admin && <small>Admin</small>}
       </p>
       <button className="button secondary" type="button" onClick={logOut}>
