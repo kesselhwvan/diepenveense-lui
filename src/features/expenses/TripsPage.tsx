@@ -10,7 +10,7 @@ export function TripsPage() {
   const { data, failed } = useStore(lists)
 
   return (
-    <Page title="Wie betaalt wat" hideTitle back="/" loading={!data && !failed}>
+    <Page title="WieBetaaltWat" hideTitle back="/" loading={!data && !failed}>
       {failed && <p>De lijsten konden niet worden geladen.</p>}
       {data && <Trips data={data} />}
     </Page>

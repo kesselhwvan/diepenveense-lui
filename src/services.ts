@@ -22,7 +22,7 @@ export interface Service {
 export const services: Service[] = [
   {
     path: 'expenses',
-    name: 'Wie betaalt wat',
+    name: 'WieBetaaltWat',
     component: ExpensesFeature,
     preload: lists.refresh,
   },
