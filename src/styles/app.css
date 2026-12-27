@@ -1151,7 +1151,7 @@ summary {
   background-clip: content-box;
 }
 
-:root [data-pressed]:is(a, button) {
+:root button[data-pressed] {
   background-color: var(--color-text);
   color: var(--color-surface);
   transition: none;
@@ -1167,11 +1167,7 @@ summary {
 }
 
 /* Rows are too large to turn dark. */
-:root [data-pressed]:is(.list-row, summary, .checkbox) {
+:root [data-pressed]:is(summary, .checkbox) {
   background-color: var(--color-pressed-row);
   color: inherit;
-}
-
-:root .list-row[data-pressed] .lock-icon {
-  stroke: var(--color-text);
 }
