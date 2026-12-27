@@ -39,7 +39,9 @@ const offlineListeners = new Set<() => void>()
 
 export function createStore<T>(name: string | null, load: () => Promise<T>): Store<T> {
   const listeners = new Set<() => void>()
-  let state: StoreState<T> = { data: remembered<T>(name), failed: false, isLatest: false }
+  // The data as text, to see quickly whether an answer is any different.
+  let text = remembered(name)
+  let state: StoreState<T> = { data: parse<T>(text), failed: false, isLatest: false }
   let busy: Promise<void> | undefined
   let queue: Promise<unknown> = Promise.resolve()
   // Goes up with every change, so an answer from before a change is not used.
@@ -54,9 +56,11 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
   }
 
   function set(data: T) {
-    if (JSON.stringify(data) === JSON.stringify(state.data)) return
+    const newText = JSON.stringify(data)
+    if (newText === text) return
+    text = newText
     update({ data })
-    remember(name, data)
+    remember(name, text)
   }
 
   async function run() {
@@ -107,6 +111,7 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
   clearers.add(() => {
     session++
     busy = undefined
+    text = undefined
     update({ data: undefined, failed: false, isLatest: false })
     remember(name, undefined)
   })
@@ -187,23 +192,31 @@ export function refreshOnReturn() {
   window.addEventListener('online', refreshAll)
 }
 
-function remembered<T>(name: string | null): T | undefined {
+function remembered(name: string | null): string | undefined {
   if (name === null) return undefined
   try {
-    return JSON.parse(localStorage.getItem(prefix + name) ?? 'null') ?? undefined
+    return localStorage.getItem(prefix + name) ?? undefined
   } catch {
     return undefined
   }
 }
 
-function remember(name: string | null, data: unknown) {
+function parse<T>(text: string | undefined): T | undefined {
+  try {
+    return text === undefined ? undefined : JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+function remember(name: string | null, text: string | undefined) {
   if (name === null) return
   try {
     // Also removes what older versions of the app stored.
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('data:') && key.endsWith(`:${name}`)) localStorage.removeItem(key)
     }
-    if (data !== undefined) localStorage.setItem(prefix + name, JSON.stringify(data))
+    if (text !== undefined) localStorage.setItem(prefix + name, text)
   } catch {
     // Storage can be full or blocked. The app still works without it.
   }

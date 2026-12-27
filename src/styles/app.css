@@ -503,6 +503,9 @@ button.text-link {
 
 /* The amount is close to the arrow, which leaves more room for the text. */
 .expense-row {
+  /* The phone skips rows that are not on the screen. Until then, their text counts as this high. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 2.6875rem;
   gap: var(--space-small);
   padding: 0.75rem var(--space-small) 0.75rem var(--space-medium);
 }
