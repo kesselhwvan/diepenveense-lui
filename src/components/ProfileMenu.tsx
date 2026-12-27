@@ -5,9 +5,10 @@ import { access } from '../data/people'
 import { isOffline } from '../data/store'
 import { BarMenu } from './BarMenu'
 import { Switch } from './Switch'
+import { UpdateButton } from './UpdateButton'
 import { useStore } from './useStore'
 
-/** The profile icon, with your name, your email address and the way to log out. */
+/** The profile icon, with your name, your email address, the version of the app and the way to log out. */
 export function ProfileMenu() {
   return (
     <BarMenu
@@ -52,6 +53,7 @@ function Profile() {
           <Switch isOn={isAsMember()} onChange={change} />
         </label>
       )}
+      <UpdateButton />
       <button className="button secondary" type="button" onClick={logOut}>
         Uitloggen
       </button>

@@ -4,7 +4,6 @@ import { isAsMember } from '../data/asMember'
 import { access } from '../data/people'
 import { ProfileMenu } from './ProfileMenu'
 import { SectionName } from './sectionName'
-import { SettingsMenu } from './SettingsMenu'
 import { useGoBack } from './useGoBack'
 import { useStore } from './useStore'
 
@@ -73,7 +72,6 @@ export function AppBar({ back }: { back?: string }) {
             </svg>
           </Link>
         )}
-        <SettingsMenu />
         <ProfileMenu />
       </div>
     </header>

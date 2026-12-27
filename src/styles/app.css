@@ -55,20 +55,13 @@ body {
   padding: 0;
 }
 
-/* So "Wie betaalt wat" fits between five icons. */
-@media (max-width: 25.5rem) {
-  .app-bar-name {
-    font-size: var(--font-size-normal);
-  }
-}
-
 .bar-button {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  /* Narrower on a small phone, to leave 8rem for the name. */
-  width: clamp(2.25rem, (100vw - 9rem) / 5, var(--touch-size));
+  /* Narrower on a small phone, to leave 9rem for the name between four icons. */
+  width: clamp(2.25rem, (100vw - 10rem) / 4, var(--touch-size));
   height: var(--touch-size);
   padding: 0;
   border: 0;
@@ -126,10 +119,14 @@ body {
   flex: none;
 }
 
-/* The version belongs to the button above it. */
-.bar-menu .button + small {
-  margin-top: var(--space-small);
-  text-align: center;
+/* With the version below the text. */
+.update-button {
+  flex-direction: column;
+  margin-bottom: var(--space-medium);
+}
+
+.update-button small {
+  font-weight: 400;
 }
 
 .bar-menu small {
@@ -1189,6 +1186,10 @@ summary {
   background-color: var(--color-text);
   color: var(--color-surface);
   transition: none;
+}
+
+:root [data-pressed] small {
+  color: inherit;
 }
 
 :root [data-pressed] .lock-icon {
