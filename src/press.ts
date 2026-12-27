@@ -7,13 +7,37 @@
  *   also touch those to scroll.
  *
  * Links do not light up. A phone takes a picture of the page when a link opens,
- * and shows it when someone swipes back, with the link still lit up in it.
+ * and shows it when someone swipes back, with the link still lit up in it. An icon
+ * in the yellow bar lights up on the page that it opens instead.
  */
 
 const tappable = 'a, button, summary, .checkbox'
 // Long enough to see the button light up, and to notice that someone is scrolling.
 const delay = 60
 const shortestFlash = 150
+
+/** Lights up an icon in the yellow bar, once the page that it opens is there. */
+function lightUpAfterOpening(icon: HTMLElement) {
+  // The icon of the page that is already open, such as the house on the start page.
+  if (icon.ariaCurrent) return flash(icon)
+
+  const label = icon.getAttribute('aria-label')
+  const giveUpAt = Date.now() + 1000
+  function look() {
+    if (icon.isConnected) {
+      if (Date.now() < giveUpAt) requestAnimationFrame(look)
+      return
+    }
+    const same = document.querySelector<HTMLElement>(`.app-bar a[aria-label="${label}"]`)
+    if (same) flash(same)
+  }
+  requestAnimationFrame(look)
+}
+
+function flash(element: HTMLElement) {
+  element.dataset.pressed = ''
+  window.setTimeout(() => delete element.dataset.pressed, shortestFlash)
+}
 
 export function startPressFeedback() {
   let pressed: HTMLElement | null = null
@@ -53,6 +77,7 @@ export function startPressFeedback() {
       show()
       timer = window.setTimeout(() => {
         handled = true
+        if (element.matches('.app-bar a')) lightUpAfterOpening(element)
         element.click()
       }, delay)
     } else {
@@ -80,7 +105,12 @@ export function startPressFeedback() {
   // Another page can be under the finger by now, which must not get this click.
   function onClick(event: MouseEvent) {
     const byFinger = event.isTrusted && event.detail > 0
-    if (!handled || !byFinger) return
+    if (!byFinger) return
+    if (!handled) {
+      const icon = (event.target as Element).closest<HTMLElement>('.app-bar a')
+      if (icon) lightUpAfterOpening(icon)
+      return
+    }
     event.preventDefault()
     event.stopPropagation()
     handled = false
