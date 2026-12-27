@@ -24,6 +24,7 @@ interface ExpenseRow {
   description: string
   expense_date: string
   in_percent: boolean
+  version: number
   expense_shares: { user_id: string; times: number; cents: number }[]
 }
 
@@ -43,7 +44,7 @@ export interface Lists extends People {
 }
 
 const expenseColumns =
-  'id, trip_id, payer_id, created_by, cents, description, expense_date, in_percent, expense_shares (user_id, times, cents)'
+  'id, trip_id, payer_id, created_by, cents, description, expense_date, in_percent, version, expense_shares (user_id, times, cents)'
 
 export const lists = createStore<Lists>('lists', async () => {
   const [people, trips, expenses] = await Promise.all([
@@ -121,6 +122,16 @@ export function isTooManyTrips(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'DL001'
 }
 
+/** Whether a change failed because someone else changed the same expense first. */
+export function isChangedByOther(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'DL002'
+}
+
+/** Whether a change failed because someone else deleted the expense first. */
+export function isDeletedByOther(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === 'P0002'
+}
+
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
 export function addTrip(name: string, memberIds: string[], locked: boolean): Promise<string> {
   return lists.change(() =>
@@ -133,9 +144,10 @@ export function joinTrip(tripId: string): Promise<void> {
   return lists.change(() => call('join_trip', { p_trip_id: tripId }))
 }
 
+/** Without a name, the list keeps the one it has. */
 export function updateTrip(
   tripId: string,
-  name: string,
+  name: string | null,
   chosenIds: string[],
   idsBefore: string[],
 ): Promise<void> {
@@ -188,8 +200,12 @@ export function eraseTrips(tripIds: string[]): Promise<void> {
   )
 }
 
-/** Adds an expense, or changes the one with this id. */
-export async function saveExpense(expense: NewExpense, expenseId?: string): Promise<void> {
+/** Adds an expense, or changes the one with this id. Fails if it no longer has this version. */
+export async function saveExpense(
+  expense: NewExpense,
+  expenseId?: string,
+  version?: number,
+): Promise<void> {
   await lists.change(
     () =>
       call<string>('save_expense', {
@@ -200,6 +216,7 @@ export async function saveExpense(expense: NewExpense, expenseId?: string): Prom
         p_description: expense.description,
         p_expense_date: expense.date,
         p_in_percent: expense.inPercent,
+        p_version: version ?? null,
         p_shares: expense.shares.map((share) => ({
           user_id: share.personId,
           times: share.times,
@@ -209,8 +226,13 @@ export async function saveExpense(expense: NewExpense, expenseId?: string): Prom
     (data, id) => ({
       ...data,
       expenses: (expenseId
-        ? data.expenses.map((old) => (old.id === id ? { ...old, ...expense } : old))
-        : [{ ...expense, id, enteredById: data.currentPersonId }, ...data.expenses]
+        ? data.expenses.map((old) => 
+            old.id === id ? { ...old, ...expense, version: old.version + 1 } : old,
+          )
+        : [
+            { ...expense, id, enteredById: data.currentPersonId, version: 1 },
+            ...data.expenses,
+          ]
       ).sort((a, b) => b.date.localeCompare(a.date)),
     }),
   )
@@ -274,6 +296,7 @@ function toExpense(row: ExpenseRow, people: Person[]): Expense {
     description: row.description,
     date: row.expense_date,
     inPercent: row.in_percent,
+    version: row.version,
     shares: row.expense_shares
       .map((share) => ({ personId: share.user_id, times: share.times, cents: share.cents }))
       .sort((a, b) => position(a.personId) - position(b.personId)),

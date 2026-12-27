@@ -17,6 +17,8 @@ export interface ExpenseDraft {
    * switching back and forth keeps the percentages that someone typed.
    */
   percentsFrom?: Record<string, number>
+  /** The version of the expense that this started from. Empty for a new expense. */
+  version?: number
 }
 
 /**
@@ -25,22 +27,30 @@ export interface ExpenseDraft {
  */
 export function useExpenseDraft(id: string, initial: ExpenseDraft) {
   const key = `expense-draft:${id}`
-  const [start] = useState(initial)
+  const [start, setStart] = useState(initial)
   const [draft, setDraft] = useState<ExpenseDraft>(() => ({ ...initial, ...readDraft(key) }))
+
+  const isChanged = JSON.stringify(draft) !== JSON.stringify(start)
 
   // Leaving the page runs this clean-up; a reload does not.
   useEffect(() => () => removeDraft(key), [key])
 
   useEffect(() => {
-    if (JSON.stringify(draft) === JSON.stringify(start)) return removeDraft(key)
+    if (!isChanged) return removeDraft(key)
     try {
       sessionStorage.setItem(key, JSON.stringify(draft))
     } catch {
       // Storage can be full or blocked. The form still works without it.
     }
-  }, [key, draft, start])
+  }, [key, draft, isChanged])
 
-  return { draft, setDraft, clearDraft: () => removeDraft(key) }
+  /** Throws away what was typed. */
+  function startOver(from: ExpenseDraft) {
+    setStart(from)
+    setDraft(from)
+  }
+
+  return { draft, setDraft, isChanged, startOver, clearDraft: () => removeDraft(key) }
 }
 
 function removeDraft(key: string) {

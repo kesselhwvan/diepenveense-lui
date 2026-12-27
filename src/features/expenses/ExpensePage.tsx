@@ -3,7 +3,13 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { closedExpenses, deleteExpense, lists, saveExpense } from '../../data/expenses'
+import {
+  closedExpenses,
+  deleteExpense,
+  isChangedByOther,
+  lists,
+  saveExpense,
+} from '../../data/expenses'
 import { personName } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
 import { ExpenseDetails } from './ExpenseDetails'
@@ -17,6 +23,7 @@ export function ExpensePage() {
   const goBack = useGoBack(back)
   const formId = useId()
   const [busy, setBusy] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const { data, failed, isLatest } = useStore(lists)
   const trip = data?.trips.find((other) => other.id === tripId)
   const isClosed = trip !== undefined && !isOpen(trip)
@@ -97,7 +104,7 @@ export function ExpensePage() {
             type="submit"
             form={formId}
             aria-label="Opslaan"
-            disabled={busy}
+            disabled={busy || blocked}
           >
             <SaveIcon />
           </button>
@@ -106,13 +113,22 @@ export function ExpensePage() {
     >
       <ExpenseForm
         id={formId}
+        busy={busy}
         onBusy={setBusy}
+        onBlocked={setBlocked}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}
-        onSave={async (changed) => {
-          await saveExpense(changed, expenseId)
+        onSave={async (changed, version) => {
+          try {
+            await saveExpense(changed, expenseId, version)
+          } catch (failure) {
+            if (!isChangedByOther(failure)) throw failure
+            await lists.refresh()
+            return false
+          }
           goBack()
+          return true
         }}
       />
     </Page>

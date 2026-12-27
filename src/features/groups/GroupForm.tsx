@@ -22,7 +22,12 @@ interface GroupFormProps {
   /** Returns what is still missing in the extra fields. */
   findMissing?: () => string | undefined
   /** The people are those chosen, and those who were on it when the form opened. */
-  onSave: (name: string, chosenIds: string[], idsBefore: string[]) => Promise<void>
+  onSave: (
+    name: string,
+    chosenIds: string[],
+    idsBefore: string[],
+    isRenamed: boolean,
+  ) => Promise<void>
   /** What to say if saving fails, if there is something special to say. */
   describeError?: (error: unknown) => string | undefined
 }
@@ -47,8 +52,9 @@ export function GroupForm({
   onSave,
   describeError,
 }: GroupFormProps) {
-  const [name, setName] = useState(group?.name ?? '')
-  // Compared with when the form opened, so someone who joins in the meantime stays.
+  // Compared with when the form opened, so what others change in the meantime stays.
+  const [nameBefore] = useState(group?.name ?? '')
+  const [name, setName] = useState(nameBefore)
   const [idsBefore] = useState(group ? memberIds(group) : [currentPersonId])
   const [chosenIds, setChosenIds] = useState(idsBefore)
   const [error, setError] = useState('')
@@ -90,7 +96,7 @@ export function GroupForm({
 
     setSaving(true)
     try {
-      await onSave(name.trim(), chosenIds, idsBefore)
+      await onSave(name.trim(), chosenIds, idsBefore, name.trim() !== nameBefore)
     } catch (failure) {
       setError(
         describeError?.(failure) ??

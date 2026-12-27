@@ -38,6 +38,8 @@ export interface Expense {
   /** Whether it is divided by percentage instead of by how many times each person counts. */
   inPercent: boolean
   shares: ExpenseShare[]
+  /** Goes up with every change. */
+  version: number
 }
 
-export type NewExpense = Omit<Expense, 'id' | 'enteredById'>
+export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'version'>
