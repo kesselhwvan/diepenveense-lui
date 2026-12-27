@@ -1,13 +1,13 @@
 /**
  * Makes the app respond while a finger is still down, in two ways:
  *
- * - Everything that can be tapped gets `data-pressed` for a moment. See app.css.
+ * - Buttons and other things that can be tapped get `data-pressed` for a moment. See app.css.
  * - Buttons with `data-press-now` already work on touch, not only on release. Use
  *   it for icon buttons that can be undone, not for wide buttons and rows: people
  *   also touch those to scroll.
  *
- * A link goes back to normal just before it opens. The phone takes a picture of
- * the page at that moment, and shows it when someone swipes back.
+ * Links do not light up. A phone takes a picture of the page when a link opens,
+ * and shows it when someone swipes back, with the link still lit up in it.
  */
 
 const tappable = 'a, button, summary, .checkbox'
@@ -23,7 +23,7 @@ export function startPressFeedback() {
   let handled = false
 
   function show() {
-    if (!pressed) return
+    if (!pressed || pressed.matches('a')) return
     pressed.dataset.pressed = ''
     shownAt = Date.now()
   }
@@ -35,19 +35,6 @@ export function startPressFeedback() {
     window.setTimeout(
       () => delete element.dataset.pressed,
       Math.max(0, shownAt + shortestFlash - Date.now()),
-    )
-  }
-
-  /** Opens a link once the screen shows it without `data-pressed`. */
-  function open(link: HTMLElement) {
-    link.style.transition = 'none'
-    delete link.dataset.pressed
-    // The first frame draws it, so by the second it is on the screen.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        link.style.transition = ''
-        link.click()
-      }),
     )
   }
 
@@ -66,8 +53,7 @@ export function startPressFeedback() {
       show()
       timer = window.setTimeout(() => {
         handled = true
-        if (element.matches('a')) open(element)
-        else element.click()
+        element.click()
       }, delay)
     } else {
       timer = window.setTimeout(show, delay)
@@ -77,8 +63,7 @@ export function startPressFeedback() {
   function onUp() {
     // Released within the delay: the click that follows does the work.
     window.clearTimeout(timer)
-    // A link opens right away, which is enough to see.
-    if (pressed && !('pressed' in pressed.dataset) && !pressed.matches('a')) show()
+    if (pressed && !('pressed' in pressed.dataset)) show()
     release()
     // That click comes at once, or not at all if the finger moved away.
     timer = window.setTimeout(() => (handled = false), 350)
@@ -92,15 +77,12 @@ export function startPressFeedback() {
     pressed = null
   }
 
+  // Another page can be under the finger by now, which must not get this click.
   function onClick(event: MouseEvent) {
     const byFinger = event.isTrusted && event.detail > 0
-    if (!byFinger) return
-    const link = (event.target as Element).closest<HTMLElement>('a[data-pressed]')
-    // Another page can be under the finger by now, which must not get this click.
-    if (!handled && !link) return
+    if (!handled || !byFinger) return
     event.preventDefault()
     event.stopPropagation()
-    if (!handled && link) open(link)
     handled = false
   }
 
