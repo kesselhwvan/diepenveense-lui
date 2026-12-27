@@ -1,4 +1,5 @@
 import type { Person } from '../features/groups/types'
+import { isAsMember } from './asMember'
 import { getCurrentUserId } from './auth'
 import { createStore } from './store'
 import { call, db } from './supabase'
@@ -24,8 +25,10 @@ export interface PersonAccess extends Person {
 export interface Access {
   /** Everyone, by name. */
   people: PersonAccess[]
-  /** The current person. */
+  /** The current person. An admin who uses the app as a regular user has no admin rights here. */
   you?: PersonAccess
+  /** Whether the current person is an admin, also while using the app as a regular user. */
+  isReallyAdmin: boolean
   /** The services that are on. The others are off for everyone but the owner. */
   enabled: ServicePath[]
 }
@@ -70,7 +73,7 @@ export async function loadPeople(): Promise<People> {
   return {
     people: rows.map((row) => ({ id: row.id, name: row.display_name })),
     currentPersonId,
-    isAdmin: rows.find((row) => row.id === currentPersonId)?.is_admin ?? false,
+    isAdmin: !isAsMember() && (rows.find((row) => row.id === currentPersonId)?.is_admin ?? false),
   }
 }
 
@@ -91,12 +94,18 @@ export const access = createStore<Access>('access', async () => {
     isOwner: row.is_owner,
     rights: { admin: row.is_admin, expenses: row.can_use_expenses, dates: row.can_use_dates },
   }))
+  const you = people.find((person) => person.id === currentPersonId)
   return {
     people,
-    you: people.find((person) => person.id === currentPersonId),
+    you: you && isAsMember() ? withoutAdmin(you) : you,
+    isReallyAdmin: you?.rights.admin ?? false,
     enabled: services.map((service) => service.name),
   }
 })
+
+function withoutAdmin(person: PersonAccess): PersonAccess {
+  return { ...person, isOwner: false, rights: { ...person.rights, admin: false } }
+}
 
 /** Admins only. Only the owner can make someone an admin. */
 export function setAccess(personId: string, right: Right, allowed: boolean): Promise<void> {

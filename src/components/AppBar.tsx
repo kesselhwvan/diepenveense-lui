@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { Link, useLocation } from 'react-router'
+import { isAsMember } from '../data/asMember'
 import { access } from '../data/people'
 import { ProfileMenu } from './ProfileMenu'
 import { SectionName } from './sectionName'
@@ -35,7 +36,10 @@ export function AppBar({ back }: { back?: string }) {
             </svg>
           </Link>
         )}
-        <span className="app-bar-name">{name}</span>
+        <span className="app-bar-name">
+          {name}
+          {isAsMember() && <small>Gewone gebruiker</small>}
+        </span>
         <Link
           className="bar-button"
           to="/"

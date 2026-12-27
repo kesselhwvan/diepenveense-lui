@@ -1,6 +1,10 @@
-import { getStoredEmail, logOut } from '../data/auth'
+import { useNavigate } from 'react-router'
+import { isAsMember } from '../data/asMember'
+import { getStoredEmail, logOut, switchAsMember } from '../data/auth'
 import { access } from '../data/people'
+import { isOffline } from '../data/store'
 import { BarMenu } from './BarMenu'
+import { Switch } from './Switch'
 import { useStore } from './useStore'
 
 /** The profile icon, with your name, your email address and the way to log out. */
@@ -25,6 +29,14 @@ function Profile() {
   const { data, failed } = useStore(access)
   const you = data?.you
   const email = getStoredEmail()
+  const navigate = useNavigate()
+
+  function change(asMember: boolean) {
+    // Everything has to be loaded again.
+    if (isOffline()) return window.alert('Hiervoor heb je verbinding nodig.')
+    void navigate('/')
+    switchAsMember(asMember)
+  }
 
   return (
     <>
@@ -33,6 +45,13 @@ function Profile() {
         {email && <small>{email}</small>}
         {you?.rights.admin && <small>Admin</small>}
       </p>
+      {/* Always there while it is on, so there is always a way back. */}
+      {(data?.isReallyAdmin || isAsMember()) && (
+        <label>
+          Bekijk als gewone gebruiker
+          <Switch isOn={isAsMember()} onChange={change} />
+        </label>
+      )}
       <button className="button secondary" type="button" onClick={logOut}>
         Uitloggen
       </button>

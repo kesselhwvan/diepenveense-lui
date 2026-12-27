@@ -1,5 +1,6 @@
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
 import { clearSnapshots } from '../snapshot'
+import { setAsMember } from './asMember'
 import { clearStores } from './store'
 import { auth, getStoredEmail, hasStoredLogin } from './supabase'
 
@@ -27,6 +28,13 @@ export async function logOut(): Promise<void> {
   await auth.signOut({ scope: 'local' })
 }
 
+/** Starts or stops using the app as a regular user. What was loaded can differ, so that goes. */
+export function switchAsMember(value: boolean) {
+  clearStores()
+  clearSnapshots()
+  setAsMember(value)
+}
+
 export { getStoredEmail, hasStoredLogin }
 
 /** Reports now, and after every change, whether someone is logged in. Returns a stop function. */
@@ -38,6 +46,7 @@ export function watchLogin(onChange: (loggedIn: boolean) => void): () => void {
     if (!loggedIn) {
       clearStores()
       clearSnapshots()
+      setAsMember(false)
     }
     onChange(loggedIn)
   })

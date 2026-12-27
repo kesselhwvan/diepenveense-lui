@@ -1,5 +1,6 @@
 import { AuthClient } from '@supabase/auth-js'
 import { PostgrestClient } from '@supabase/postgrest-js'
+import { isAsMember } from './asMember'
 
 // Both values are public: the security rules in the database protect the data.
 // Never put the secret key here. The variables are only for testing.
@@ -28,6 +29,7 @@ async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) 
   const headers = new Headers(init?.headers)
   headers.set('apikey', publishableKey)
   headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
+  if (isAsMember()) headers.set('x-as-member', '1')
   return fetch(input, { ...init, headers })
 }
 

@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router'
 import { Page } from '../../components/Page'
+import { Switch } from '../../components/Switch'
 import { useStore } from '../../components/useStore'
 import {
   access,
@@ -87,27 +88,6 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
         ))}
       </tbody>
     </table>
-  )
-}
-
-interface SwitchProps {
-  /** For screen readers. */
-  label: string
-  isOn: boolean
-  isFixed?: boolean
-  onChange: (isOn: boolean) => void
-}
-
-function Switch({ label, isOn, isFixed = false, onChange }: SwitchProps) {
-  return (
-    <input
-      type="checkbox"
-      role="switch"
-      aria-label={label}
-      checked={isOn}
-      disabled={isFixed}
-      onChange={(event) => onChange(event.target.checked)}
-    />
   )
 }
 
