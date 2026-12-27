@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'anna@example.com'),
@@ -55,6 +55,8 @@ select lives_ok($$ select pg_temp.save(current_setting('test.expense')::uuid, 40
   'an older app without versions still works');
 select is((select version from expenses), 4, 'and counts too');
 
+select throws_ok($$ select pg_temp.save('00000000-0000-0000-0000-00000000dead', 100, 1) $$,
+  'P0002', null, 'the app can tell that an expense was deleted in the meantime');
 select update_trip(current_setting('test.trip')::uuid, 'Reis naar Texel', '{}', '{}');
 select update_trip(current_setting('test.trip')::uuid, null, '{}',
   '{00000000-0000-0000-0000-00000000b001}');
@@ -65,6 +67,31 @@ select set_config('test.poll', create_poll('Borrel', '{2027-01-09}')::text, true
 select is(pg_temp.signals(), 1, 'one for a new date poll');
 select answer_poll(current_setting('test.poll')::uuid, '2027-01-09', true);
 select is(pg_temp.signals(), 1, 'one for an answer');
+select add_poll_dates(current_setting('test.poll')::uuid, '{2027-01-10}');
+select is(pg_temp.signals(), 1, 'one for another date');
+select set_poll_locked(current_setting('test.poll')::uuid, true);
+select set_poll_locked(current_setting('test.poll')::uuid, false);
+select is(pg_temp.signals(), 1, 'one for the lock, twice in the same change');
+select pg_temp.log_in('a');
+select join_poll(current_setting('test.poll')::uuid);
+select is(pg_temp.signals(), 1, 'one for joining a date poll');
+select set_trip_locked(current_setting('test.trip')::uuid, true);
+select is(pg_temp.signals(), 1, 'one for locking a list');
+select set_trip_locked(current_setting('test.trip')::uuid, false);
+select pg_temp.signals();
+select pg_temp.log_in('b');
+select join_trip(current_setting('test.trip')::uuid);
+select is(pg_temp.signals(), 1, 'one for joining a list');
+reset role;
+update profiles set is_admin = true where display_name = 'anna';
+set local role authenticated;
+select pg_temp.signals();
+select pg_temp.log_in('a');
+select set_access('00000000-0000-0000-0000-00000000b001', 'dates', false);
+select is(pg_temp.signals(), 1, 'one for access');
+select set_service_enabled('dates', true);
+select is(pg_temp.signals(), 1, 'one for the switch for everyone');
+select pg_temp.log_in('b');
 select update_poll(current_setting('test.poll')::uuid, null, '{}', '{}');
 select is((select name from polls), 'Borrel', 'a date poll keeps its name too');
 
@@ -75,6 +102,18 @@ select throws_ok($$ insert into realtime.messages (topic, extension) values ('ch
   '42501', null, 'but cannot send');
 select set_config('realtime.topic', 'x', true);
 select is((select count(*)::int from realtime.messages), 0, 'nor listen to anything else');
+
+-- Every table that the app reads tells it when something changes.
+reset role;
+select is((select string_agg(relname, ',' order by relname) from pg_class
+    where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
+      select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'tell_changed')),
+  'expense_shares,trip_log', 'only tables that never change alone have no signal');
+-- And every table of a service checks the access.
+select is((select string_agg(relname, ',' order by relname) from pg_class
+    where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
+      select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'check_access')),
+  'profiles,services,trip_log', 'only tables that nobody writes to directly have no check');
 
 set local role anon;
 select set_config('realtime.topic', 'changes', true);

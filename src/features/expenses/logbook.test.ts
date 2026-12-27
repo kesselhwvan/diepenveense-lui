@@ -52,6 +52,16 @@ it('says when the logbook of an older list began', () => {
   expect(text).toContain('UITGAVE: (geen omschrijving)')
 })
 
+it('says who settled the list last', () => {
+  const lines = [
+    line(null, 'a', 'settled', true),
+    line(null, 'b', 'settled', false),
+    line(null, 'b', 'settled', true),
+    line(null, 'a', 'locked', true),
+  ]
+  expect(formatLogbook('X', lines, people)).toContain('Verrekend op 19 dec 2026 09:05:07 door Bram')
+})
+
 it('tells joining from being added', () => {
   const text = formatLogbook('X', [line(null, 'b', 'added', ['b']), line(null, 'a', 'added', ['b'])], people)
   expect(text).toContain('Bram  doet mee')

@@ -1,9 +1,9 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { Poll, PollAnswer, PollDate } from '../features/dates/types'
 import type { Expense, ExpenseShare, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
 import type { Access, People, PersonAccess } from './people'
-import { clearStores, createStore, isOffline, renewOpenStores } from './store'
+import { clearStores, createStore, isOffline, refreshOnReturn, renewOpenStores } from './store'
 
 /** A server whose answers the test gives one by one. */
 function slowServer() {
@@ -19,6 +19,72 @@ function slowServer() {
   }
   return { ask, answer, waiting }
 }
+
+afterEach(() => vi.unstubAllGlobals())
+
+/** What the phone keeps after the app is closed. */
+function fakePhone(kept: Record<string, string> = {}) {
+  const storage = Object.create({
+    getItem: (key: string) => (Object.hasOwn(storage, key) ? storage[key] : null),
+    setItem: (key: string, value: string) => void (storage[key] = value),
+    removeItem: (key: string) => void delete storage[key],
+  })
+  Object.assign(storage, kept)
+  vi.stubGlobal('localStorage', storage)
+  return storage as Record<string, string>
+}
+
+it('shows what the phone remembers before asking the server', async () => {
+  const phone = fakePhone({ other: 'x', 'data:1:lists': '"too old"', 'data:1:polls': '"of another store"' })
+  const store = createStore('lists', async () => 'latest')
+  expect(store.read()).toEqual({ data: undefined, failed: false, isLatest: false })
+  await store.refresh()
+  // The old format is gone, the rest stays.
+  expect(Object.values(phone).sort()).toEqual(['"latest"', '"of another store"', 'x'])
+
+  const reopened = createStore('lists', async () => 'later')
+  expect(reopened.read()).toEqual({ data: 'latest', failed: false, isLatest: false })
+})
+
+it('removes it from the phone after logging out', async () => {
+  const phone = fakePhone()
+  const store = createStore('lists', async () => 'latest')
+  await store.refresh()
+  expect(Object.keys(phone)).toHaveLength(1)
+  clearStores()
+  expect(Object.keys(phone)).toHaveLength(0)
+  expect(store.read()).toEqual({ data: undefined, failed: false, isLatest: false })
+  expect(isOffline()).toBe(false)
+})
+
+it('works if the phone cannot remember anything', async () => {
+  vi.stubGlobal('localStorage', undefined)
+  const store = createStore('lists', async () => 'latest')
+  await store.refresh()
+  expect(store.read().data).toBe('latest')
+})
+
+it('gets the latest data for the open page when someone returns to the app', async () => {
+  const page = Object.assign(new EventTarget(), { visibilityState: 'hidden' })
+  vi.stubGlobal('document', page)
+  vi.stubGlobal('window', new EventTarget())
+  refreshOnReturn()
+  const load = vi.fn(async () => 'latest')
+  const stop = createStore(null, load).subscribe(() => {})
+  page.dispatchEvent(new Event('visibilitychange'))
+  expect(load).toHaveBeenCalledTimes(0)
+  page.visibilityState = 'visible'
+  page.dispatchEvent(new Event('visibilitychange'))
+  expect(load).toHaveBeenCalledTimes(1)
+  stop()
+})
+
+it('is offline when the phone says so', () => {
+  vi.stubGlobal('navigator', { onLine: false })
+  expect(isOffline()).toBe(true)
+  vi.stubGlobal('navigator', { onLine: true })
+  expect(isOffline()).toBe(false)
+})
 
 it('shows the old data while the latest is on its way', async () => {
   const server = slowServer()

@@ -27,6 +27,8 @@ it('follows how many times each person counts', () => {
   expect(percentsFromTimes(ids, { a: 1, b: 0, c: 1 })).toEqual({ a: '50', c: '50' })
   expect(percentsFromTimes(ids, { a: 2, b: 1 })).toEqual({ a: '66,67', b: '33,33' })
   expect(percentsFromTimes(ids, { a: 1, b: 2 })).toEqual({ a: '33,33', b: '66,67' })
+  // Who loses most by rounding down gets the rest, not who has most.
+  expect(percentsFromTimes(ids, { a: 5, b: 1 })).toEqual({ a: '83,33', b: '16,67' })
   expect(percentsFromTimes(ids, {})).toEqual({})
 })
 

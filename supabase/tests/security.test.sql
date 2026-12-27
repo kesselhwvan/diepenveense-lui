@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(35);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'anna@example.com'),
@@ -84,6 +84,8 @@ select is((select display_name from profiles where id = pg_temp.person('a')), 'a
   'nobody can change another name');
 
 -- Cas joins without approval and adds Daan.
+select throws_ok($$ select join_trip('00000000-0000-0000-0000-00000000dead') $$, 'P0002', null,
+  'nobody can join a list that does not exist');
 select lives_ok('select join_trip(pg_temp.trip())', 'a friend can join a list');
 select is((select count(*)::int from expenses), 1, 'after joining, expenses are visible');
 select lives_ok($$ select update_trip(pg_temp.trip(), 'Ardennen', array[pg_temp.person('d')], '{}') $$,
