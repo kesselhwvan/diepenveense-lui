@@ -9,6 +9,7 @@ import {
   type Access,
   type PersonAccess,
   type Right,
+  type ServicePath,
 } from '../../data/people'
 import { services, type Service } from '../../services'
 
@@ -50,7 +51,7 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
             <td key={service.path}>
               <Switch
                 label={`${service.name} voor iedereen`}
-                isOn={enabled.includes(service.path)}
+                isOn={isOnForEveryone(service.path, people, enabled)}
                 onChange={(isOn) => changeForEveryone(service, isOn)}
               />
             </td>
@@ -74,13 +75,9 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
               <td key={path}>
                 <Switch
                   label={`${name} voor ${person.name}`}
-                  // Off for everyone is off here too. What was chosen comes back with the service.
-                  isOn={person.isOwner || (person.rights[path] && enabled.includes(path))}
+                  isOn={person.isOwner || person.rights[path]}
                   isFixed={person.isOwner}
-                  onChange={(isOn) => {
-                    if (enabled.includes(path)) change(person, path, isOn)
-                    else window.alert(`${name} staat uit voor iedereen. Zet dat eerst aan.`)
-                  }}
+                  onChange={(isOn) => change(person, path, isOn)}
                 />
               </td>
             ))}
@@ -89,6 +86,18 @@ function AccessTable({ data: { people, you, enabled } }: { data: Access }) {
       </tbody>
     </table>
   )
+}
+
+/** If people differ, the switch stays where it was, so the next tap moves everyone to the other side. */
+function isOnForEveryone(
+  path: ServicePath,
+  people: PersonAccess[],
+  enabled: ServicePath[],
+): boolean {
+  const others = people.filter((person) => !person.isOwner)
+  const on = others.filter((person) => person.rights[path]).length
+  if (others.length > 0 && (on === 0 || on === others.length)) return on > 0
+  return enabled.includes(path)
 }
 
 function change(person: PersonAccess, right: Right, isOn: boolean) {
