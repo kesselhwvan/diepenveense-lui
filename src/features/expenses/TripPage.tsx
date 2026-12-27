@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
@@ -36,6 +37,11 @@ export function TripPage() {
   const { data, failed, isLatest } = useStore(lists)
 
   const trip = data?.trips.find((other) => other.id === tripId)
+  // The same array as long as the data stays the same, so the page does not draw it again.
+  const openExpenses = useMemo(
+    () => data?.expenses.filter((expense) => expense.tripId === tripId),
+    [data, tripId],
+  )
   const closed = useStore(trip?.settled || trip?.deleted ? closedExpenses(tripId) : null)
 
   if (failed) {
@@ -61,10 +67,7 @@ export function TripPage() {
     )
   }
 
-  const expenses =
-    trip.settled || trip.deleted
-      ? closed.data
-      : data.expenses.filter((expense) => expense.tripId === tripId)
+  const expenses = trip.settled || trip.deleted ? closed.data : openExpenses
   if (!expenses) {
     return (
       <Page title={trip.name} back={back} loading={!closed.failed}>
