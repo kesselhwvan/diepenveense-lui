@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { useLayoutEffect, useRef } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { useStore } from './components/useStore'
 import { SectionName } from './components/sectionName'
 import { ServicesPage } from './components/ServicesPage'
@@ -10,6 +11,20 @@ import { services } from './services'
 
 export function App() {
   const loggedIn = useLogin()
+  const navigate = useNavigate()
+  const hasLoggedOut = useRef(false)
+  const wasLoggedIn = useRef(loggedIn)
+
+  // Logging in again starts on the start page. Someone who opens a link and then
+  // logs in for the first time does get that page.
+  useLayoutEffect(() => {
+    if (wasLoggedIn.current && !loggedIn) hasLoggedOut.current = true
+    wasLoggedIn.current = loggedIn
+    if (hasLoggedOut.current) void navigate('/', { replace: true })
+    if (loggedIn) hasLoggedOut.current = false
+    // Only when someone logs in or out, not on every page.
+  }, [loggedIn])
+
   if (!loggedIn) return <LoginPage />
   return <Pages />
 }
