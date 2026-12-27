@@ -23,6 +23,7 @@ export function ExpensePage() {
   const goBack = useGoBack(back)
   const formId = useId()
   const [busy, setBusy] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const { data, failed, isLatest } = useStore(lists)
   const trip = data?.trips.find((other) => other.id === tripId)
   const isClosed = trip !== undefined && !isOpen(trip)
@@ -103,7 +104,7 @@ export function ExpensePage() {
             type="submit"
             form={formId}
             aria-label="Opslaan"
-            disabled={busy}
+            disabled={busy || blocked}
           >
             <SaveIcon />
           </button>
@@ -114,6 +115,7 @@ export function ExpensePage() {
         id={formId}
         busy={busy}
         onBusy={setBusy}
+        onBlocked={setBlocked}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}

@@ -16,6 +16,8 @@ interface ExpenseFormProps {
   /** Whether it is being saved or deleted right now. */
   busy: boolean
   onBusy: (busy: boolean) => void
+  /** Tells whether the notice about a newer version is there, which has to be answered before saving. */
+  onBlocked: (blocked: boolean) => void
   trip: Trip
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
@@ -30,6 +32,7 @@ export function ExpenseForm({
   id,
   busy,
   onBusy,
+  onBlocked,
   trip,
   currentPersonId,
   expense,
@@ -60,6 +63,9 @@ export function ExpenseForm({
   const isOutdated =
     !busy && expense !== undefined && draft.version !== undefined && draft.version !== expense.version
 
+  const isBlocked = isOutdated && isChanged
+  useEffect(() => onBlocked(isBlocked), [isBlocked, onBlocked])
+
   function showNewVersion() {
     if (expense) startOver(draftFromExpense(expense))
     setErrorText('')
@@ -83,7 +89,7 @@ export function ExpenseForm({
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    // The form says so at the top.
+    // The button is off, but the Enter key still works. The form says why at the top.
     if (isOutdated) return window.scrollTo(0, 0)
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
@@ -131,7 +137,7 @@ export function ExpenseForm({
 
   return (
     <form id={id} className="form" onSubmit={save} noValidate>
-      {isOutdated && isChanged ? (
+      {isBlocked ? (
         <div className="notice" role="alert">
           <p>{changedByOther}</p>
           <button className="button secondary" type="button" onClick={showNewVersion}>
