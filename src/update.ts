@@ -10,6 +10,8 @@ const longestDownload = 30 * 1000
 let registration: ServiceWorkerRegistration | undefined
 // Someone who asks for the new version does not want to wait for an open form.
 let isAskedFor = false
+// A newer version is ready, but this page still shows the old one, because of an open form.
+let isOutdated = false
 
 export async function startUpdates() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
@@ -17,7 +19,10 @@ export async function startUpdates() {
   // Without a controller this is the first visit, which already has the latest version.
   let isFirst = !navigator.serviceWorker.controller
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!isFirst) reloadWhenPossible()
+    if (!isFirst) {
+      isOutdated = true
+      reloadWhenPossible()
+    }
     isFirst = false
   })
 
@@ -39,11 +44,22 @@ function reloadWhenPossible() {
 }
 
 /**
+ * Looks whether this is the latest version. If not, the new one is on its way and shows by
+ * itself, unless a form is open. Fails without a connection.
+ */
+export async function isLatestVersion(): Promise<boolean> {
+  if (!navigator.onLine) throw new Error('No connection.')
+  await registration?.update()
+  return !isOutdated && !registration?.installing && !registration?.waiting
+}
+
+/**
  * Looks for a new version now. If there is one, the page loads again by itself.
  * Finishes if this is already the latest version, and fails without a connection.
  */
 export async function updateNow(): Promise<void> {
   if (!navigator.onLine) throw new Error('No connection.')
+  if (isOutdated) return window.location.reload()
   isAskedFor = true
   try {
     await registration?.update()

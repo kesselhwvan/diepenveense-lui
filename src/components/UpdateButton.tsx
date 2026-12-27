@@ -1,26 +1,45 @@
-import { useState } from 'react'
-import { updateNow } from '../update'
+import { useEffect, useState } from 'react'
+import { isLatestVersion, updateNow } from '../update'
 
-/** Shows the version, or how looking for a newer one goes. */
+const searching = 'Zoeken…'
+const latest = 'latest'
+const failed = 'Geen verbinding'
+
+/** Shows the version and whether it is the latest. A tap loads a newer one, also while a form is open. */
 export function UpdateButton() {
-  const [status, setStatus] = useState(`Versie ${__APP_VERSION__}`)
-  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState(searching)
 
-  async function check() {
-    setBusy(true)
-    setStatus('Zoeken…')
+  useEffect(() => {
+    let isClosed = false
+    isLatestVersion()
+      .then((isLatest) => (isLatest ? latest : 'Tik om bij te werken'))
+      .catch(() => failed)
+      .then((result) => {
+        if (!isClosed) setStatus(result)
+      })
+    return () => {
+      isClosed = true
+    }
+  }, [])
+
+  async function update() {
+    setStatus(searching)
     try {
       await updateNow()
-      setStatus(`${__APP_VERSION__} is de nieuwste`)
+      setStatus(latest)
     } catch {
-      setStatus('Zoeken is niet gelukt')
+      setStatus(failed)
     }
-    setBusy(false)
   }
 
   return (
-    <button className="button secondary update-button" type="button" disabled={busy} onClick={check}>
-      App bijwerken
+    <button
+      className="button secondary update-button"
+      type="button"
+      disabled={status === searching}
+      onClick={update}
+    >
+      App v{__APP_VERSION__}
       <small role="status">{status}</small>
     </button>
   )
