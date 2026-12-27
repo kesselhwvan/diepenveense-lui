@@ -1,29 +1,27 @@
 import { useState } from 'react'
 import { updateNow } from '../update'
 
-/** Shows the version and looks for a newer one. */
+/** Shows the version, or how looking for a newer one goes. */
 export function UpdateButton() {
   const [status, setStatus] = useState(`Versie ${__APP_VERSION__}`)
   const [busy, setBusy] = useState(false)
 
   async function check() {
     setBusy(true)
-    setStatus('Zoeken naar een nieuwe versie…')
+    setStatus('Zoeken…')
     try {
       await updateNow()
-      setStatus(`Versie ${__APP_VERSION__} is de nieuwste.`)
+      setStatus(`${__APP_VERSION__} is de nieuwste`)
     } catch {
-      setStatus('Zoeken is niet gelukt. Probeer het opnieuw.')
+      setStatus('Zoeken is niet gelukt')
     }
     setBusy(false)
   }
 
   return (
-    <div>
-      <button className="button secondary" type="button" disabled={busy} onClick={check}>
-        App bijwerken
-      </button>
+    <button className="button secondary update-button" type="button" disabled={busy} onClick={check}>
+      App bijwerken
       <small role="status">{status}</small>
-    </div>
+    </button>
   )
 }

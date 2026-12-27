@@ -119,10 +119,14 @@ body {
   flex: none;
 }
 
-/* The version belongs to the button above it. */
-.bar-menu .button + small {
-  margin: var(--space-small) 0 var(--space-medium);
-  text-align: center;
+/* With the version below the text. */
+.update-button {
+  flex-direction: column;
+  margin-bottom: var(--space-medium);
+}
+
+.update-button small {
+  font-weight: 400;
 }
 
 .bar-menu small {
@@ -1182,6 +1186,10 @@ summary {
   background-color: var(--color-text);
   color: var(--color-surface);
   transition: none;
+}
+
+:root [data-pressed] small {
+  color: inherit;
 }
 
 :root [data-pressed] .lock-icon {
