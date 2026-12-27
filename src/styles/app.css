@@ -37,19 +37,31 @@ body {
 .app-bar-name {
   flex: 1;
   padding: 0 var(--space-small);
+  overflow: hidden;
   font-size: var(--font-size-heading);
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .back-link + .app-bar-name {
-  padding-left: 0;
+  padding: 0;
+}
+
+/* So "Wie betaalt wat" fits between five icons. */
+@media (max-width: 25.5rem) {
+  .app-bar-name {
+    font-size: var(--font-size-normal);
+  }
 }
 
 .bar-button {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--touch-size);
+  /* Narrower on a small phone, to leave 8rem for the name. */
+  width: clamp(2.25rem, (100vw - 9rem) / 5, var(--touch-size));
   height: var(--touch-size);
   padding: 0;
   border: 0;
@@ -1151,7 +1163,7 @@ summary {
   background-clip: content-box;
 }
 
-:root button[data-pressed] {
+:root [data-pressed]:is(a, button) {
   background-color: var(--color-text);
   color: var(--color-surface);
   transition: none;

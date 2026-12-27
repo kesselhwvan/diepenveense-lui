@@ -12,7 +12,9 @@ export function AppBar({ back }: { back?: string }) {
   const goBack = useGoBack(back ?? '/')
   const name = useContext(SectionName)
   const isAdmin = useStore(access).data?.you?.rights.admin
-  const isAccessOpen = useLocation().pathname === '/access'
+  const { pathname } = useLocation()
+  const isAccessOpen = pathname === '/access'
+  const isHome = pathname === '/'
 
   return (
     <header className="app-bar">
@@ -34,6 +36,20 @@ export function AppBar({ back }: { back?: string }) {
           </Link>
         )}
         <span className="app-bar-name">{name}</span>
+        <Link
+          className="bar-button"
+          to="/"
+          aria-label="Start"
+          aria-current={isHome ? 'page' : undefined}
+          data-press-now
+          onClick={(event) => {
+            if (isHome) event.preventDefault()
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 11L12 3.5l8.5 7.5M6 9v11h4.5v-6h3v6H18V9" />
+          </svg>
+        </Link>
         {isAdmin && (
           // Like the profile icon: a second tap closes it, back to where you were.
           <Link
