@@ -2,15 +2,24 @@ import { formatDay } from '../../components/days'
 import { formatCents } from '../expenses/money'
 import type { Notice } from './types'
 
-/** The text around the name of the list or date poll. */
-export function describeNotice({ kind, actorName, cents }: Notice): { before: string; after: string } {
+/**
+ * The text around the name of the list or date poll. Keep the wording in step
+ * with the push notifications: supabase/functions/push/message.ts.
+ */
+export function describeNotice({ kind, actorName, description, cents }: Notice): { before: string; after: string } {
+  const actor = actorName ?? 'Iemand'
   switch (kind) {
     case 'added':
-      return { before: `${actorName ?? 'Iemand'} heeft je toegevoegd aan `, after: '' }
+      return { before: `${actor} heeft je toegevoegd aan `, after: '' }
     case 'ready':
       return { before: 'Iedereen is klaar met ', after: '. Jullie kunnen verrekenen.' }
     case 'settled':
       return { before: '', after: ` is verrekend. ${describeResult(cents ?? 0)}` }
+    case 'expense':
+      return {
+        before: `${actor} heeft ${description || 'een uitgave'} toegevoegd aan `,
+        after: `. Jouw deel: ${formatCents(cents ?? 0)}.`,
+      }
   }
 }
 

@@ -1,6 +1,7 @@
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
 import { clearSnapshots } from '../snapshot'
 import { setAsMember } from './asMember'
+import { forgetPhone } from './push'
 import { clearStores } from './store'
 import { auth, getStoredEmail, hasStoredLogin } from './supabase'
 
@@ -25,6 +26,11 @@ export async function verifyCode(email: string, code: string): Promise<boolean> 
 
 /** Logs out on this device only. */
 export async function logOut(): Promise<void> {
+  // Not without end: logging out must always work.
+  await Promise.race([
+    forgetPhone().catch(() => {}),
+    new Promise((resolve) => window.setTimeout(resolve, 3000)),
+  ])
   await auth.signOut({ scope: 'local' })
 }
 

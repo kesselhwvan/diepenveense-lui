@@ -149,6 +149,14 @@ Then apply new migrations, before releasing code that needs them:
 
 `supabase/tests` checks the rules as a logged-out visitor, a non-member and a member.
 
+## Push notifications
+
+`npm run setup-push` sets them up, once, after applying the migrations. It makes the keys, stores them in Supabase as the secret `VAPID_KEYS`, and puts the Edge Function `supabase/functions/push` online. Run it again after a change to that function; the keys then stay the same. Until it has run, the app does not mention push notifications.
+
+A new notice starts `private.start_push`, which calls the Edge Function with a random, one-time number. The function collects the messages with that, encrypts each one for one phone, and sends it to the service of Apple, Google, Mozilla or Microsoft. They cannot read it. Phones that no longer exist are forgotten.
+
+A phone only allows notifications after a tap on "Aanzetten". An iPhone needs iOS 16.4 and the app on the home screen. If nothing arrives, look in the Supabase dashboard at the logs of the function and at the table `net._http_response`.
+
 ## Login settings
 
 These are set in the Supabase dashboard, because they cannot be stored as SQL:
@@ -161,6 +169,7 @@ These are set in the Supabase dashboard, because they cannot be stored as SQL:
 - Open apps show changes by others at once (`src/data/live.ts`). A trigger on every table, `private.tell_changed`, sends a signal without any details over Supabase Realtime, and the app then gets the latest data. A new table needs this trigger too. If two people change the same expense, the second gets a message instead of overwriting the first (`version` in `expenses`).
 - People on a list sign off with "Ik ben klaar" (`ready` in `trip_members`). Settling is always possible, but asks first if someone has not signed off. Reopening a list clears it.
 - The bell shows `notices`, which triggers in the database write: when someone adds you, when everyone has signed off, and when a list is settled. Notices that are read go after 60 days.
+- Every notice also goes to phones as a push notification, if someone turned that on there. Which kinds are sent is set on the page "Toegang", under "Meldingen" (`push_kinds`). "Nieuwe uitgave" also gives no notice in the app while it is off.
 - An admin can use the app as a regular user, with "Bekijk als gewone gebruiker" behind the profile icon. The app then sends the header `x-as-member` with every request, and `private.is_admin` and `private.can_use` ignore the admin rights for it. Nothing changes in `profiles`. New rules must use these two functions and not read `is_admin` themselves.
 - Table Editor, `profiles`: `is_admin` makes someone an admin, who can see, change and delete everything, except answers in a date poll. Others can change every expense on the lists they are on. In a date poll they are on, they can change the name, the people and the dates to choose from, but only their own answers. Buttons that only an admin sees say "(admin)".
 - Every saved change to a list is recorded in `trip_log`, by triggers in the database. The people on a settled list can download this record as a text file ("Logboek"). Emptying the trash deletes it.

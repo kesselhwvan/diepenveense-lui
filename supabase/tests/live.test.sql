@@ -108,12 +108,12 @@ reset role;
 select is((select string_agg(relname, ',' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
       select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'tell_changed')),
-  'expense_shares,notices,trip_log', 'only tables that never change alone have no signal');
+  'expense_shares,notices,push_phones,trip_log', 'only tables that never change alone have no signal');
 -- And every table of a service checks the access.
 select is((select string_agg(relname, ',' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
       select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'check_access')),
-  'notices,profiles,services,trip_log', 'only tables that nobody writes to directly have no check');
+  'notices,profiles,push_kinds,push_phones,services,trip_log', 'only tables that nobody writes to directly have no check');
 
 set local role anon;
 select set_config('realtime.topic', 'changes', true);

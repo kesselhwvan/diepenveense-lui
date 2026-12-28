@@ -4,6 +4,7 @@ import { access, canUse } from '../data/people'
 import { services } from '../services'
 import { saveSnapshot } from '../snapshot'
 import { LogoPage } from './LogoPage'
+import { PushQuestion } from './PushQuestion'
 import { useStore } from './useStore'
 
 export function ServicesPage() {
@@ -19,6 +20,7 @@ export function ServicesPage() {
 
   return (
     <LogoPage title="Start" hideTitle>
+      <PushQuestion />
       <nav className="services">
         {count === 0 && <p>Je hebt op dit moment nergens toegang toe.</p>}
         {allowed.map((service) => (

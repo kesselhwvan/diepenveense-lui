@@ -12,6 +12,9 @@ const publishableKey =
 // library (`@supabase/supabase-js`) makes the app a fifth larger to download.
 // Only files in src/data may use these.
 
+/** Where the Edge Functions are. */
+export const functionsUrl = `${url}/functions/v1`
+
 /** The name that the complete library uses too. Changing it logs everyone out. */
 const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
 

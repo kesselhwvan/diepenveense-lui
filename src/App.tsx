@@ -43,7 +43,7 @@ function Pages() {
     <Routes>
       <Route path="/" element={<ServicesPage />} />
       <Route
-        path="/access"
+        path="/access/:tab?"
         element={
           <SectionName value="Toegang">
             <AccessPage />

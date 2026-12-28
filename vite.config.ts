@@ -50,7 +50,7 @@ export default defineConfig({
       // A new version is stored at once. src/update.ts decides when to show it.
       registerType: 'autoUpdate',
       injectRegister: false,
-      workbox: { skipWaiting: true, clientsClaim: true },
+      workbox: { skipWaiting: true, clientsClaim: true, importScripts: ['push-sw.js'] },
       includeAssets: ['favicon.png', 'logo.webp'],
       // Phones download these once, when installing the app. The app does not use them.
       includeManifestIcons: false,

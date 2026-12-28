@@ -9,6 +9,7 @@ const notice: Notice = {
   groupId: 'x',
   groupName: 'Reis',
   actorName: 'Anna',
+  description: null,
   cents: null,
   at: '2027-01-09T12:00:00',
   seen: false,
@@ -25,6 +26,9 @@ it('says what happened', () => {
   expect(text({ kind: 'ready' })).toBe('Iedereen is klaar met Reis. Jullie kunnen verrekenen.')
   expect(text({ kind: 'settled', cents: -2900 })).toBe('Reis is verrekend. Jij betaalt €29,00.')
   expect(text({ kind: 'settled', cents: 105400 })).toBe('Reis is verrekend. Jij krijgt €1.054,00 terug.')
+  expect(text({ kind: 'expense', cents: 400, description: 'Bier' })).toBe(
+    'Anna heeft Bier toegevoegd aan Reis. Jouw deel: €4,00.',
+  )
   expect(text({ kind: 'settled', cents: 0 })).toBe('Reis is verrekend. Je hoeft niets te betalen.')
 })
 

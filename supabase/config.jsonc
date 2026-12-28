@@ -1,4 +1,8 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  "project_id": "diepenveense-lui"
+  "project_id": "diepenveense-lui",
+  "functions": {
+    // The database calls it without a login. A random, one-time number is the permission.
+    "push": { "verify_jwt": false }
+  }
 }

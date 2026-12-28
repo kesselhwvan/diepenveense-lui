@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "setup-push": "node scripts/setup-push.mjs",
     "preversion": "npm test && npm run build",
     "postversion": "git push --atomic --follow-tags origin main"
   },

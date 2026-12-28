@@ -4,6 +4,7 @@ import { getStoredEmail, logOut, switchAsMember } from '../data/auth'
 import { access } from '../data/people'
 import { isOffline } from '../data/store'
 import { BarMenu } from './BarMenu'
+import { PushSwitch } from './PushSwitch'
 import { Switch } from './Switch'
 import { UpdateButton } from './UpdateButton'
 import { useStore } from './useStore'
@@ -46,6 +47,7 @@ function Profile() {
         {email && <small>{email}</small>}
         {you?.rights.admin && <small>Admin</small>}
       </p>
+      <PushSwitch />
       {/* Always there while it is on, so there is always a way back. */}
       {(data?.isReallyAdmin || isAsMember()) && (
         <label>
