@@ -18,9 +18,6 @@ const shortestFlash = 150
 
 /** Lights up an icon in the yellow bar, once the page that it opens is there. */
 function lightUpAfterOpening(icon: HTMLElement) {
-  // The icon of the page that is already open, such as the house on the start page.
-  if (icon.ariaCurrent) return flash(icon)
-
   const label = icon.getAttribute('aria-label')
   const giveUpAt = Date.now() + 1000
   function look() {

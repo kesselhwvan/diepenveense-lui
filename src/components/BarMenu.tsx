@@ -5,12 +5,14 @@ interface BarMenuProps {
   label: string
   /** The shapes of the icon, in a square of 24 by 24. */
   icon: ReactNode
+  /** A red number on the icon. Zero shows nothing. */
+  count?: number
   /** Only made while the menu is open. */
   children: ReactNode
 }
 
-/** An icon in the yellow bar that opens a small menu. Closes with a tap on the icon or outside. */
-export function BarMenu({ label, icon, children }: BarMenuProps) {
+/** An icon in the yellow bar that opens a small menu. Closes with a tap on the icon, a link in it or outside. */
+export function BarMenu({ label, icon, count = 0, children }: BarMenuProps) {
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
 
@@ -43,8 +45,19 @@ export function BarMenu({ label, icon, children }: BarMenuProps) {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {icon}
         </svg>
+        {count > 0 && <span className="count">{count}</span>}
       </button>
-      {open && <div className="bar-menu">{children}</div>}
+      {open && (
+        <div
+          className="bar-menu"
+          onClick={(event) => {
+            // The page that opens can be this one, which would leave the menu open.
+            if ((event.target as Element).closest('a')) setOpen(false)
+          }}
+        >
+          {children}
+        </div>
+      )}
     </div>
   )
 }

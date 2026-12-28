@@ -211,6 +211,7 @@ it('still stores data in the format that the last version can read', () => {
     name: true,
     members: true,
     settled: true,
+    readyIds: true,
     locked: true,
     deleted: true,
     canManage: true,
@@ -254,6 +255,6 @@ it('still stores data in the format that the last version can read', () => {
     isOwner: true,
   }
   expect([access, personAccess, person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
-    'people,you,isReallyAdmin,enabled id,name,rights,isOwner id,name people,currentPersonId,isAdmin id,name,members,settled,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares,version personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
+    'people,you,isReallyAdmin,enabled id,name,rights,isOwner id,name people,currentPersonId,isAdmin id,name,members,settled,readyIds,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares,version personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
   )
 })

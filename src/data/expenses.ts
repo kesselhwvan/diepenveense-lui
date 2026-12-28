@@ -12,7 +12,7 @@ interface TripRow {
   locked: boolean
   deleted: boolean
   created_by: string | null
-  trip_members: { user_id: string }[]
+  trip_members: { user_id: string; ready: boolean }[]
 }
 
 interface ExpenseRow {
@@ -52,7 +52,7 @@ export const lists = createStore<Lists>('lists', async () => {
     readAll<TripRow>((from, to) =>
       db
         .from('trips')
-        .select('id, name, settled, locked, deleted, created_by, trip_members (user_id)')
+        .select('id, name, settled, locked, deleted, created_by, trip_members (user_id, ready)')
         .order('created_at', { ascending: false })
         .order('id')
         .range(from, to),
@@ -161,6 +161,18 @@ export function setTripLocked(tripId: string, locked: boolean): Promise<void> {
   return lists.changeAtOnce(
     () => call('set_trip_locked', { p_trip_id: tripId, p_locked: locked }),
     (data) => withTrip(data, tripId, { locked }),
+  )
+}
+
+/** Whether the current person has put all their expenses on the list. */
+export function setReady(tripId: string, ready: boolean): Promise<void> {
+  return lists.changeAtOnce(
+    () => call('set_ready', { p_trip_id: tripId, p_ready: ready }),
+    (data) => {
+      const you = data.currentPersonId
+      const others = data.trips.find((trip) => trip.id === tripId)?.readyIds.filter((id) => id !== you) ?? []
+      return withTrip(data, tripId, { readyIds: ready ? [...others, you].sort() : others })
+    },
   )
 }
 
@@ -282,6 +294,10 @@ function toTrip(row: TripRow, { people, isAdmin }: People): Trip {
     canManage: isAdmin,
     createdById: row.created_by,
     members: people.filter((person) => memberIds.has(person.id)),
+    readyIds: row.trip_members
+      .filter((member) => member.ready)
+      .map((member) => member.user_id)
+      .sort(),
   }
 }
 
