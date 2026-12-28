@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
 import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
@@ -64,7 +64,8 @@ export function ExpenseForm({
     !busy && expense !== undefined && draft.version !== undefined && draft.version !== expense.version
 
   const isBlocked = isOutdated && isChanged
-  useEffect(() => onBlocked(isBlocked), [isBlocked, onBlocked])
+  // Before the screen is drawn, so the button and the notice change together.
+  useLayoutEffect(() => onBlocked(isBlocked), [isBlocked, onBlocked])
 
   function showNewVersion() {
     if (expense) startOver(draftFromExpense(expense))
