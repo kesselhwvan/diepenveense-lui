@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from '../../components/month'
-import { bestDays, isPast, progress, withAnswer } from './polls'
+import { bestDays, isPast, progress, toggleDay, withAnswer } from './polls'
 import type { Poll, PollDate } from './types'
 
 function date(day: string, yes: number, no = 0): PollDate {
@@ -43,6 +43,12 @@ it('keeps a poll current until its last date has passed', () => {
   expect(isPast(dated, '2027-01-16')).toBe(false)
   expect(isPast(dated, '2027-01-17')).toBe(true)
   expect(isPast(poll(), '2027-01-17')).toBe(false)
+})
+
+it('chooses a day in order, and takes it out again', () => {
+  const two = toggleDay(['2027-01-16'], '2027-01-09')
+  expect(two).toEqual(['2027-01-09', '2027-01-16'])
+  expect(toggleDay(two, '2027-01-09')).toEqual(['2027-01-16'])
 })
 
 it('adds or changes one answer, in the order of the people', () => {

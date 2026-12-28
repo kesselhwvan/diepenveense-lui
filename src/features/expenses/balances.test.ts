@@ -96,6 +96,15 @@ describe('splitAgain', () => {
     expect(splitAgain(10000, once([...ids, 'x']), before)).toHaveLength(14)
     expect(total(splitAgain(10000, once(ids)))).toBe(10000)
   })
+
+  it('splits again if the same people count differently', () => {
+    const two = expense('0', 900, ['0', '1'])
+    const changed = [
+      { personId: '0', times: 1 },
+      { personId: '1', times: 2 },
+    ]
+    expect(splitAgain(900, changed, two).map((share) => share.cents)).toEqual([300, 600])
+  })
 })
 
 it('finds both payers and sharers', () => {
@@ -147,6 +156,29 @@ it('tells what someone paid and used', () => {
 describe('settle', () => {
   it('returns no payments when everyone is even', () => {
     expect(settle([{ personId: 'a', cents: 0 }])).toEqual([])
+  })
+
+  it('leaves out people who are even', () => {
+    const balances = [
+      { personId: 'even', cents: 0 },
+      { personId: 'owes', cents: -500 },
+      { personId: 'gets', cents: 500 },
+    ]
+    expect(settle(balances)).toEqual([{ fromId: 'owes', toId: 'gets', cents: 500 }])
+  })
+
+  it('starts with the largest debt and the largest credit', () => {
+    const balances = [
+      { personId: 'gets little', cents: 100 },
+      { personId: 'gets much', cents: 900 },
+      { personId: 'owes little', cents: -200 },
+      { personId: 'owes much', cents: -800 },
+    ]
+    expect(settle(balances)).toEqual([
+      { fromId: 'owes much', toId: 'gets much', cents: 800 },
+      { fromId: 'owes little', toId: 'gets much', cents: 100 },
+      { fromId: 'owes little', toId: 'gets little', cents: 100 },
+    ])
   })
 
   it('brings every balance to zero', () => {

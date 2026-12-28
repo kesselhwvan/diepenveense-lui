@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { centsToInput, formatBalance, formatCents, parseCents } from './money'
+import { centsToInput, formatBalance, formatCents, maxExpenseCents, parseCents } from './money'
 
 it.each([
   ['12', 1200],
@@ -21,6 +21,10 @@ it.each(['', '0', '-5', 'abc', '1.23.456', '1.2345', '1,234', ',50'])('refuses %
 
 it.each([5, 1250, 1999, 32000, 999999999])('fills in %i cents so it reads back the same', (cents) => {
   expect(parseCents(centsToInput(cents))).toBe(cents)
+})
+
+it('allows at most the amount that the database allows', () => {
+  expect(formatCents(maxExpenseCents)).toBe('€10.000,00')
 })
 
 it('formats cents as euros', () => {
