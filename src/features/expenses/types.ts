@@ -1,9 +1,11 @@
-import type { Group } from '../groups/types'
+import type { Group, Person } from '../groups/types'
 
 /** Shown to the user as a "lijst": a holiday, a dinner or anything else. */
 export interface Trip extends Group {
   /** Settled lists show who pays whom and cannot be changed until an admin reopens them. */
   settled: boolean
+  /** Who has put all their expenses on it. */
+  readyIds: string[]
 }
 
 /** For the lists that one person made. Keep in step with `max_open_trips` in the database. */
@@ -12,6 +14,11 @@ export const maxOpenTrips = 10
 /** Settled lists and lists in the trash do not count towards the limit. */
 export function isOpen(trip: Trip): boolean {
   return !trip.settled && !trip.deleted
+}
+
+/** The people who still have to sign off. */
+export function notReady(trip: Trip): Person[] {
+  return trip.members.filter((member) => !trip.readyIds.includes(member.id))
 }
 
 export interface ExpenseShare {

@@ -102,6 +102,58 @@ body {
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 15%);
 }
 
+.bar-button .count {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  min-width: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-tiny);
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.bar-menu:has(> .notices) {
+  width: 20rem;
+  max-width: calc(100vw - 5rem);
+  max-height: calc(100svh - 6rem - env(safe-area-inset-top));
+  padding: 0;
+  overflow-y: auto;
+}
+
+.notices h2,
+.bar-menu .notices p {
+  margin: 0;
+  padding: 0.75rem var(--space-medium);
+}
+
+.notices h2 {
+  font-size: var(--font-size-normal);
+}
+
+.notices p,
+.notices a {
+  display: block;
+  border-top: 1px solid var(--color-border);
+}
+
+.notices a {
+  padding: 0.75rem var(--space-medium);
+  color: inherit;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.notices .new {
+  padding-left: calc(var(--space-medium) - 0.375rem);
+  border-left: 0.375rem solid var(--color-accent);
+}
+
 .bar-menu p {
   margin: 0 0 var(--space-medium);
   overflow-wrap: anywhere;
@@ -673,6 +725,56 @@ button.text-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-medium);
+}
+
+/* Signing off, and who still has to. */
+.ready {
+  margin-top: var(--space-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.ready label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  padding: var(--space-small) var(--space-medium);
+}
+
+.ready small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.ready .toggle {
+  flex: none;
+}
+
+.ready label ~ details,
+.ready label ~ p {
+  border-top: 1px solid var(--color-border);
+}
+
+.ready p {
+  margin: 0;
+  padding: 0.625rem var(--space-medium);
+}
+
+.ready summary {
+  padding: 0.625rem var(--space-medium);
+}
+
+.ready details p {
+  padding-top: 0;
+}
+
+.ready + .list,
+.ready + .button,
+.list + .ready {
+  margin-top: var(--space-medium);
 }
 
 /* Something to know before going on. */

@@ -26,9 +26,10 @@ import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
 import { ExpenseList } from './ExpenseList'
 import { formatLogbook, logbookFileName } from './logbook'
+import { ReadyCard } from './ReadyCard'
 import { SettlementSummary } from './SettlementSummary'
 import { TripTabs } from './TripTabs'
-import { maxOpenTrips, type Expense, type Trip } from './types'
+import { maxOpenTrips, notReady, type Expense, type Trip } from './types'
 
 const back = '/expenses'
 
@@ -116,6 +117,9 @@ function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProp
           Uitgave toevoegen
         </Link>
       )}
+      {!trip.settled && expenses.length > 0 && (
+        <ReadyCard trip={trip} currentPersonId={currentPersonId} />
+      )}
       <ExpenseList
         expenses={expenses}
         members={trip.members}
@@ -133,7 +137,12 @@ function Balance({ trip, expenses, data: { currentPersonId } }: ContentProps) {
         members={trip.members}
         currentPersonId={currentPersonId}
       />
-      {!trip.settled && expenses.length > 0 && <SettleButton tripId={trip.id} />}
+      {!trip.settled && expenses.length > 0 && (
+        <>
+          <ReadyCard trip={trip} />
+          <SettleButton trip={trip} />
+        </>
+      )}
     </>
   )
 }
@@ -143,7 +152,8 @@ function Settlement({ trip, expenses, data: { people, currentPersonId } }: Conte
     return expenses.length > 0 ? (
       <>
         <p>Deze lijst is nog niet verrekend.</p>
-        <SettleButton tripId={trip.id} />
+        <ReadyCard trip={trip} />
+        <SettleButton trip={trip} />
       </>
     ) : (
       <p>Er is nog niets om te verrekenen.</p>
@@ -186,16 +196,17 @@ function Settlement({ trip, expenses, data: { people, currentPersonId } }: Conte
   )
 }
 
-function SettleButton({ tripId }: { tripId: string }) {
+function SettleButton({ trip }: { trip: Trip }) {
   const navigate = useNavigate()
+  const isEveryoneReady = notReady(trip).length === 0
   return (
     <ActionButton
       label="Verrekenen"
       look="secondary"
-      question="Deze lijst verrekenen? Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen."
+      question={`${isEveryoneReady ? 'Deze lijst verrekenen?' : 'Nog niet iedereen is klaar. Toch verrekenen?'} Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen.`}
       action={async () => {
-        await settleTrip(tripId)
-        navigate(`/expenses/${tripId}/settlement`, { replace: true })
+        await settleTrip(trip.id)
+        navigate(`/expenses/${trip.id}/settlement`, { replace: true })
       }}
       errorText="De lijst kon niet worden verrekend. Probeer het opnieuw."
     />
