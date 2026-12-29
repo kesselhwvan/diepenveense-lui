@@ -11,6 +11,7 @@ interface NoticeRow {
   actor: { display_name: string } | null
   trips: { id: string; name: string } | null
   polls: { id: string; name: string } | null
+  expenses: { description: string } | null
 }
 
 const mostShown = 20
@@ -19,7 +20,7 @@ const mostShown = 20
 export const notices = createStore<Notice[]>('notices', async () => {
   const { data } = await db
     .from('notices')
-    .select('id, kind, cents, at, seen, actor:profiles!actor_id (display_name), trips (id, name), polls (id, name)')
+    .select('id, kind, cents, at, seen, actor:profiles!actor_id (display_name), trips (id, name), polls (id, name), expenses (description)')
     .order('id', { ascending: false })
     .limit(mostShown)
     .overrideTypes<NoticeRow[], { merge: false }>()
@@ -34,6 +35,7 @@ export const notices = createStore<Notice[]>('notices', async () => {
       groupId: group.id,
       groupName: group.name,
       actorName: row.actor?.display_name ?? null,
+      description: row.expenses?.description ?? null,
       cents: row.cents,
       at: row.at,
       seen: row.seen,

@@ -1,26 +1,16 @@
-import { Link } from 'react-router'
+import { Tabs } from '../../components/Tabs'
 
-const tabs = [
-  { path: undefined, name: 'Transacties' },
-  { path: 'balance', name: 'Balans' },
-  { path: 'settlement', name: 'Verrekening' },
-]
-
-/** The three parts of a list. The back arrow leaves the list, whatever tab is open. */
+/** The three parts of a list. */
 export function TripTabs({ tripId, current }: { tripId: string; current?: string }) {
+  const path = `/expenses/${tripId}`
   return (
-    <nav className="tabs">
-      {tabs.map(({ path, name }) => (
-        <Link
-          key={name}
-          to={path ? `/expenses/${tripId}/${path}` : `/expenses/${tripId}`}
-          replace
-          aria-current={path === current ? 'page' : undefined}
-          data-press-now
-        >
-          {name}
-        </Link>
-      ))}
-    </nav>
+    <Tabs
+      tabs={[
+        { name: 'Transacties', path },
+        { name: 'Balans', path: `${path}/balance` },
+        { name: 'Verrekening', path: `${path}/settlement` },
+      ]}
+      current={current ? `${path}/${current}` : path}
+    />
   )
 }

@@ -13,7 +13,7 @@ export function AppBar({ back }: { back?: string }) {
   const goBack = useGoBack(back ?? '/')
   const name = useContext(SectionName)
   const isAdmin = useStore(access).data?.you?.rights.admin
-  const isAccessOpen = useLocation().pathname === '/access'
+  const isAccessOpen = useLocation().pathname.startsWith('/access')
 
   return (
     <header className="app-bar">
