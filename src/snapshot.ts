@@ -4,6 +4,8 @@
  * is still starting. The app then takes its place.
  */
 
+import { recall, remember } from './storage'
+
 // index.html reads this too.
 const storageKey = 'data:snapshots'
 const startPage = '#/'
@@ -26,20 +28,11 @@ export function saveSnapshot() {
   if (copy.innerHTML.length > largest) return
 
   const page = window.location.hash || startPage
-  try {
-    const old = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-    const snapshots = { [startPage]: old[startPage], [page]: copy.innerHTML }
-    localStorage.setItem(storageKey, JSON.stringify(snapshots))
-  } catch {
-    // Storage can be full or blocked. The app then starts with only the yellow bar.
-  }
+  const old = recall<Record<string, string>>(storageKey)
+  remember(storageKey, { [startPage]: old?.[startPage], [page]: copy.innerHTML })
 }
 
 /** For when someone logs out. */
 export function clearSnapshots() {
-  try {
-    localStorage.removeItem(storageKey)
-  } catch {
-    // Nothing was stored.
-  }
+  remember(storageKey)
 }

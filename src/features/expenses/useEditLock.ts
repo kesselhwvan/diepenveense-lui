@@ -15,11 +15,14 @@ export function useEditLock(
   useEffect(() => {
     if (!expenseId || !personId) return
     let isOpen = true
+    let asked: Promise<unknown> = Promise.resolve()
 
     async function goOn() {
       if (document.visibilityState !== 'visible') return
       // Without an answer, saving still checks that nobody else changed it.
-      const editorId = await startEdit(expenseId!).catch(() => personId)
+      const answer = startEdit(expenseId!).catch(() => personId)
+      asked = answer
+      const editorId = await answer
       if (isOpen && editorId !== personId) tellTaken(editorId!)
     }
 
@@ -30,7 +33,8 @@ export function useEditLock(
       isOpen = false
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', goOn)
-      void stopEdit(expenseId).catch(() => {})
+      // Not before the answer, or it would start after it stopped.
+      void asked.then(() => stopEdit(expenseId)).catch(() => {})
     }
   }, [expenseId, personId])
 }

@@ -3,6 +3,7 @@
  * allows them after its owner has tapped a button. See `public/push-sw.js` for
  * how they show, and `supabase/functions/push` for how they are sent.
  */
+import { recall, remember } from '../storage'
 import { getCurrentUserId } from './auth'
 import { createStore } from './store'
 import { call, db, functionsUrl } from './supabase'
@@ -40,11 +41,11 @@ const declinedKey = 'push-declined'
 const savedKey = 'push-saved'
 
 export function hasDeclinedPush(): boolean {
-  return localStorage.getItem(declinedKey) !== null
+  return recall(declinedKey) !== undefined
 }
 
 export function declinePush() {
-  localStorage.setItem(declinedKey, '1')
+  remember(declinedKey, true)
   listeners.forEach((listener) => listener())
 }
 
@@ -92,7 +93,7 @@ export async function turnOnPush(): Promise<PushState> {
   if (permission === 'granted') {
     const registration = await navigator.serviceWorker.ready
     await subscribe(registration)
-    localStorage.removeItem(declinedKey)
+    remember(declinedKey)
     setState('on')
   } else {
     setState(permission === 'denied' ? 'blocked' : 'off')
@@ -111,7 +112,7 @@ export async function forgetPhone(): Promise<void> {
   if (!('serviceWorker' in navigator && 'PushManager' in window)) return
   const registration = await navigator.serviceWorker.getRegistration()
   const phone = await registration?.pushManager.getSubscription()
-  localStorage.removeItem(savedKey)
+  remember(savedKey)
   if (!phone) return
   // The phone itself is enough to stop it. The server then hears that the address is gone.
   await phone.unsubscribe()
@@ -138,9 +139,9 @@ async function subscribe(registration: ServiceWorkerRegistration): Promise<void>
 async function save(phone: PushSubscription): Promise<void> {
   const { endpoint, keys } = phone.toJSON()
   const saved = `${await getCurrentUserId()} ${endpoint}`
-  if (localStorage.getItem(savedKey) === saved) return
+  if (recall(savedKey) === saved) return
   await call('save_push_phone', { p_endpoint: endpoint, p_p256dh: keys?.p256dh, p_auth: keys?.auth })
-  localStorage.setItem(savedKey, saved)
+  remember(savedKey, saved)
 }
 
 /** Opens the page of a notification that was tapped while the app was open. */
