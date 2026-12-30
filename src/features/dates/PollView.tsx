@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { formatDay, formatShortDays } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
-import { addPollDates, answerPoll, answerRest, pickPollDate } from '../../data/polls'
+import { addPollDates, answerPoll, pickPollDate } from '../../data/polls'
 import { AddDates } from './AddDates'
 import { AnswerRow } from './AnswerRow'
 import { WhoCan } from './Favorites'
@@ -38,21 +38,11 @@ export function Answers({ poll, answererId }: PollViewProps) {
   return (
     <>
       {answererId && (
-        <div className="answered">
-          <span>
-            {open === 0
-              ? 'Je hebt alles ingevuld.'
-              : `${poll.dates.length - open} van ${poll.dates.length} ingevuld`}
-          </span>
-          {open > 0 && (
-            <ActionButton
-              label="Rest op ja"
-              look="secondary"
-              action={() => answerRest(poll.id)}
-              errorText="Dat is niet gelukt. Probeer het opnieuw."
-            />
-          )}
-        </div>
+        <p className="answered">
+          {open === 0
+            ? 'Je hebt alles ingevuld.'
+            : `${poll.dates.length - open} van ${poll.dates.length} ingevuld`}
+        </p>
       )}
       <ErrorText text={error} />
       {months.map((month) => (

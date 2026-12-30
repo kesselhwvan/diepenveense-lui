@@ -1,5 +1,5 @@
 import type { Choice } from '../features/dates/choices'
-import { withAnswer, withRest } from '../features/dates/polls'
+import { withAnswer } from '../features/dates/polls'
 import type { Answer, Poll } from '../features/dates/types'
 import { changedPeople, loadPeople, type People } from './people'
 import { createStore } from './store'
@@ -110,14 +110,6 @@ export function answerPoll(
       }),
     (data) =>
       withPoll(data, pollId, (poll) => withAnswer(poll, day, data.currentPersonId, answer, reason)),
-  )
-}
-
-/** Yes to every date that the current person has not answered. */
-export function answerRest(pollId: string): Promise<void> {
-  return polls.changeAtOnce(
-    () => call('answer_rest', { p_poll_id: pollId }),
-    (data) => withPoll(data, pollId, (poll) => withRest(poll, data.currentPersonId)),
   )
 }
 

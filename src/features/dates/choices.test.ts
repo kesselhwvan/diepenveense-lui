@@ -6,17 +6,20 @@ import {
   repeat,
   toggleDay,
   toggleMonth,
-  togglePattern,
-  weekdays,
-  weekends,
+  haveNeighbors,
+  isOver,
+  toggleWeekday,
+  toPatterns,
   type Choice,
   type Frequency,
   type Pattern,
   type Selection,
 } from './choices'
 
-const [weekend, longFriday, longMonday] = weekends as [Pattern, Pattern, Pattern]
-const friday = weekdays[4]!
+const friday: Pattern = { weekday: 4, days: 1 }
+const saturday: Pattern = { weekday: 5, days: 1 }
+const sunday: Pattern = { weekday: 6, days: 1 }
+const weekend: Pattern = { weekday: 5, days: 2 }
 const text = (choices: Choice[]) => choices.map(({ day, days }) => `${day.slice(5)}/${days}`).join(' ')
 const list = (patterns: Pattern[], frequency: Frequency, from: string, to: string) =>
   text(repeat(patterns, frequency, from, to))
@@ -24,8 +27,7 @@ const list = (patterns: Pattern[], frequency: Frequency, from: string, to: strin
 it('knows the weekends', () => {
   // 1 March 2027 is a Monday.
   expect(list([weekend], 'week', '2027-03-01', '2027-03-31')).toBe('03-06/2 03-13/2 03-20/2 03-27/2')
-  expect(list([longFriday], 'week', '2027-03-01', '2027-03-14')).toBe('03-05/3 03-12/3')
-  expect(list([longMonday], 'week', '2027-03-01', '2027-03-14')).toBe('03-06/3 03-13/3')
+  expect(list([{ weekday: 4, days: 3 }], 'week', '2027-03-01', '2027-03-14')).toBe('03-05/3 03-12/3')
 })
 
 it('includes both ends, and a weekend that starts on the last day', () => {
@@ -43,13 +45,13 @@ it('keeps its place in the month', () => {
   expect(list([friday], 'month', '2027-03-01', '2027-06-30')).toBe('03-05/1 04-02/1 05-07/1 06-04/1')
   expect(list([friday], 'month', '2027-03-08', '2027-05-31')).toBe('03-12/1 04-09/1 05-14/1')
   // The fifth Saturday is the last one in other months.
-  expect(list([weekdays[5]!], 'month', '2027-05-29', '2027-07-31')).toBe('05-29/1 06-26/1 07-31/1')
+  expect(list([saturday], 'month', '2027-05-29', '2027-07-31')).toBe('05-29/1 06-26/1 07-31/1')
 })
 
 it('stays right when the clock changes', () => {
   // Summer time starts on 28 March 2027 and ends on 31 October 2027.
-  expect(list([weekdays[6]!], 'week', '2027-03-21', '2027-04-04')).toBe('03-21/1 03-28/1 04-04/1')
-  expect(list([weekdays[6]!], 'week', '2027-10-24', '2027-11-07')).toBe('10-24/1 10-31/1 11-07/1')
+  expect(list([sunday], 'week', '2027-03-21', '2027-04-04')).toBe('03-21/1 03-28/1 04-04/1')
+  expect(list([sunday], 'week', '2027-10-24', '2027-11-07')).toBe('10-24/1 10-31/1 11-07/1')
 })
 
 const today = '2027-03-10'
@@ -59,32 +61,32 @@ const tap = (selection: Selection, ...days: string[]) =>
   days.reduce((current, day) => toggleDay(current, [], day, today), selection)
 
 it('combines several days and months, from today on', () => {
-  expect(result(select({ patterns: [friday, weekend], months: ['2027-05', '2027-03'] }))).toBe(
-    '03-12/1 03-13/2 03-19/1 03-20/2 03-26/1 03-27/2 05-01/2 05-07/1 05-08/2 05-14/1 05-15/2 05-21/1 05-22/2 05-28/1 05-29/2',
+  expect(result(select({ weekdays: [2, 5, 6], months: ['2027-04', '2027-03'] }))).toBe(
+    '03-10/1 03-13/2 03-17/1 03-20/2 03-24/1 03-27/2 03-31/1 04-03/2 04-07/1 04-10/2 04-14/1 04-17/2 04-21/1 04-24/2 04-28/1',
   )
-  expect(result(select({ patterns: [friday] }))).toBe('')
+  expect(result(select({ weekdays: [4] }))).toBe('')
   expect(result(select({ months: ['2027-03'] }))).toBe('')
 })
 
 it('goes on every other week through a month that is not chosen', () => {
   // 12 and 26 March, (9 and 23 April), 7 and 21 May.
-  const selection = select({ patterns: [friday], frequency: 'twoWeeks', months: ['2027-03', '2027-05'] })
+  const selection = select({ weekdays: [4], frequency: 'twoWeeks', months: ['2027-03', '2027-05'] })
   expect(result(selection)).toBe('03-12/1 03-26/1 05-07/1 05-21/1')
 })
 
 it('takes a period instead of months', () => {
-  const selection = select({ patterns: [friday], period: { from: '2027-03-01', to: '2027-03-26' } })
+  const selection = select({ weekdays: [4], period: { from: '2027-03-01', to: '2027-03-26' } })
   expect(result(selection)).toBe('03-12/1 03-19/1 03-26/1')
   expect(toggleMonth(selection, '2027-04')).toMatchObject({ period: null, months: ['2027-04'] })
 })
 
 it('leaves out what is in the poll already', () => {
-  const selection = select({ patterns: [friday], months: ['2027-03'], added: ['2027-03-16'] })
+  const selection = select({ weekdays: [4], months: ['2027-03'], added: ['2027-03-16'] })
   expect(result(selection, [{ day: '2027-03-19', days: 3 }])).toBe('03-12/1 03-16/1 03-26/1')
 })
 
 it('changes single days in the calendar', () => {
-  const start = select({ patterns: [weekend], months: ['2027-03'] })
+  const start = select({ weekdays: [5, 6], months: ['2027-03'] })
   // The Sunday belongs to its weekend.
   const changed = tap(start, '2027-03-21', '2027-03-18')
   expect(result(changed)).toBe('03-13/2 03-18/1 03-27/2')
@@ -94,22 +96,25 @@ it('changes single days in the calendar', () => {
 })
 
 it('keeps those changes when something else changes', () => {
-  const changed = tap(select({ patterns: [weekend], months: ['2027-03'] }), '2027-03-20', '2027-03-18')
+  const changed = tap(select({ weekdays: [5, 6], months: ['2027-03'] }), '2027-03-20', '2027-03-18')
   expect(result(toggleMonth(changed, '2027-04'))).toBe('03-13/2 03-18/1 03-27/2 04-03/2 04-10/2 04-17/2 04-24/2')
-  expect(result(togglePattern(changed, longMonday))).toBe('03-13/3 03-18/1 03-27/3')
-  expect(result(togglePattern(changed, weekend))).toBe('03-18/1')
+  // With Monday too, it is a long weekend.
+  expect(result(toggleWeekday(changed, 0))).toBe('03-13/3 03-18/1 03-27/3')
+  expect(result({ ...changed, areTogether: false })).toBe('03-13/1 03-14/1 03-18/1 03-21/1 03-27/1 03-28/1')
 })
 
 it('makes a tapped day part of a weekend that is chosen later', () => {
-  const later = togglePattern(tap(select({ months: ['2027-03'] }), '2027-03-13', '2027-03-21'), weekend)
+  const later = {
+    ...tap(select({ months: ['2027-03'] }), '2027-03-13', '2027-03-21'),
+    weekdays: [5, 6],
+  }
   expect(result(later)).toBe('03-13/2 03-20/2 03-27/2')
   expect(result(tap(later, '2027-03-13', '2027-03-21'))).toBe('03-27/2')
 })
 
 it('has one choice for each first day', () => {
-  const both = select({ patterns: [friday], months: ['2027-03'], added: ['2027-03-12'] })
+  const both = select({ weekdays: [4], months: ['2027-03'], added: ['2027-03-12'] })
   expect(result(both)).toBe('03-12/1 03-19/1 03-26/1')
-  expect(togglePattern(select({ patterns: [weekdays[5]!] }), weekend).patterns).toEqual([weekend])
 })
 
 it('knows the last day of a month', () => {
@@ -119,4 +124,32 @@ it('knows the last day of a month', () => {
     '2027-04-30',
     '2027-12-31',
   ])
+})
+
+it('puts weekdays next to each other together', () => {
+  const show = (weekdays: number[], areTogether = true) =>
+    toPatterns(weekdays, areTogether)
+      .map(({ weekday, days }) => `${weekday}/${days}`)
+      .sort()
+      .join(' ')
+  expect(show([6, 5])).toBe('5/2')
+  expect(show([6, 5], false)).toBe('5/1 6/1')
+  expect(show([4, 5, 6])).toBe('4/3')
+  // Around the end of the week.
+  expect(show([0, 5, 6, 2])).toBe('2/1 5/3')
+  expect(show([0, 1, 3, 4])).toBe('0/2 3/2')
+  expect(show([0, 1, 2, 3, 4, 5, 6])).toBe('0/7')
+  expect(show([1, 2, 3, 4, 5, 6])).toBe('1/6')
+  expect([[], [4], [2, 4], [6, 0]].map(haveNeighbors)).toEqual([false, false, false, true])
+})
+
+it('knows when a month has none of the days left', () => {
+  const over = (weekdays: number[], month: string, changed = {}) =>
+    isOver(select({ weekdays, ...changed }), month, '2026-12-30')
+  // 30 December 2026 is a Wednesday.
+  expect(over([4], '2026-12')).toBe(true)
+  expect(over([4, 3], '2026-12', { areTogether: false })).toBe(false)
+  expect(over([2], '2026-12')).toBe(false)
+  expect(over([4], '2027-01', { frequency: 'month' })).toBe(false)
+  expect(over([], '2026-12')).toBe(false)
 })

@@ -6,6 +6,8 @@
  *   it for icon buttons that can be undone, not for wide buttons and rows: people
  *   also touch those to scroll.
  *
+ * A button that is on or off changes color itself, at once, so it does not light up either.
+ *
  * Links do not light up. A phone takes a picture of the page when a link opens,
  * and shows it when someone swipes back, with the link still lit up in it. An icon
  * in the yellow bar lights up on the page that it opens instead.
@@ -47,7 +49,7 @@ export function startPressFeedback() {
   let handled = false
 
   function show() {
-    if (!pressed || pressed.matches('a')) return
+    if (!pressed || pressed.matches('a, [aria-pressed]')) return
     pressed.dataset.pressed = ''
     shownAt = Date.now()
   }

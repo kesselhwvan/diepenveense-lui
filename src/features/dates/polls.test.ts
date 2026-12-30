@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from '../../components/month'
-import { bestDates, isPast, notDone, rank, withAnswer, withRest } from './polls'
+import { bestDates, isPast, notDone, rank, withAnswer } from './polls'
 import type { Answer, Poll, PollDate } from './types'
 
 function date(day: string, yes = 0, maybe = 0, no = 0, days = 1): PollDate {
@@ -55,14 +55,13 @@ it('adds or changes one answer, in the order of the people', () => {
   expect(twice.dates[1]).toBe(start.dates[1])
 })
 
-it('fills in the rest with yes, and tells who is not done', () => {
+it('tells who is not done', () => {
   const start = withAnswer(poll(date('2027-01-09'), date('2027-01-16')), '2027-01-09', 'a', 'no')
   expect(notDone(start)).toEqual([
     { person: { id: 'a', name: 'Anna' }, answered: 1 },
     { person: { id: 'b', name: 'Bram' }, answered: 0 },
   ])
-  const done = withRest(start, 'a')
-  expect(done.dates.map((date) => date.answers[0]!.answer)).toEqual(['no', 'yes'])
+  const done = withAnswer(start, '2027-01-16', 'a', 'yes')
   expect(notDone(done).map(({ person }) => person.id)).toEqual(['b'])
 })
 
