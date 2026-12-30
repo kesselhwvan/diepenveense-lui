@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(43);
+select plan(48);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a002', 'anna@example.com'),
@@ -89,11 +89,12 @@ select is(pg_temp.notices(), 'added seen, added, ready', 'without that person, e
 select pg_temp.log_in('d');
 select is(pg_temp.notices(), '-', 'who is removed loses the notice');
 
--- An expense that is added later changes nothing.
+-- Who adds an expense later is not ready anymore.
 select pg_temp.log_in('b');
 select save_expense(null, pg_temp.trip(), pg_temp.person('b'), 100, 'Taxi', '2027-01-01', jsonb_build_array(
   jsonb_build_object('user_id', pg_temp.person('b'), 'times', 1, 'cents', 100)));
-select is((select count(*)::int from trip_members where ready), 3, 'a later expense keeps everyone ready');
+select is((select count(*)::int from trip_members where ready), 2, 'a later expense keeps the others ready');
+select set_ready(pg_temp.trip(), true);
 
 -- Settling.
 select set_trip_settled(pg_temp.trip(), true);
@@ -157,6 +158,34 @@ select pg_temp.log_in('a');
 select set_ready(pg_temp.trip(), true);
 select pg_temp.log_in('b');
 select is(pg_temp.notices(), '-', 'nothing to settle on an empty list');
+
+
+-- Then someone, here Bram, adds something after all.
+create function pg_temp.add() returns uuid language sql as $$
+  select save_expense(null, pg_temp.trip(), pg_temp.person('b'), 200, 'Bier', '2027-01-01', jsonb_build_array(
+    jsonb_build_object('user_id', pg_temp.person('a'), 'times', 1, 'cents', 100),
+    jsonb_build_object('user_id', pg_temp.person('b'), 'times', 1, 'cents', 100)));
+$$;
+create function pg_temp.ready() returns text language sql as $$
+  select coalesce(string_agg(display_name, ',' order by display_name), '-')
+  from trip_members join profiles on id = user_id where trip_id = pg_temp.trip() and ready;
+$$;
+select set_config('test.expense', pg_temp.add()::text, true);
+select is(pg_temp.ready(), 'anna', 'who adds an expense is no longer ready, the others are');
+select pg_temp.log_in('a');
+select is(pg_temp.notices(), 'added', 'so there is no notice yet');
+select pg_temp.log_in('b');
+select set_ready(pg_temp.trip(), true);
+select pg_temp.log_in('a');
+select is(pg_temp.notices(), 'added, ready', 'there is once they sign off again');
+select pg_temp.log_in('b');
+select save_expense(current_setting('test.expense')::uuid, pg_temp.trip(), pg_temp.person('b'), 300, 'Bier', '2027-01-01',
+  jsonb_build_array(jsonb_build_object('user_id', pg_temp.person('b'), 'times', 1, 'cents', 300)), false, 1);
+select is(pg_temp.ready(), 'anna,bram', 'changing one leaves everyone ready');
+select pg_temp.add();
+select pg_temp.log_in('a');
+select is(pg_temp.notices(), 'added', 'another expense takes the notice back');
+select pg_temp.log_in('b');
 
 -- Old notices go when someone reads.
 reset role;

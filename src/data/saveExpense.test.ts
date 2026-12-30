@@ -36,7 +36,7 @@ async function open() {
   lists.set({ trips: [], expenses: [], people: [], currentPersonId: 'a', isAdmin: false })
   const stop = app.startSending()
   await settle()
-  return { ...app, stop, shown: () => lists.read().data!.expenses.map((e) => e.description) }
+  return { ...app, stop, lists, shown: () => lists.read().data!.expenses.map((e) => e.description) }
 }
 
 const sent = () => server.call.mock.calls.map(([name, p]) => `${name} ${p.p_version ?? ''}`.trim())
@@ -66,6 +66,20 @@ it('sends a new expense at once if there is a connection', async () => {
   expect(app.shown()).toEqual(['Bier'])
   expect(app.getWaiting()).toEqual([])
   expect(phone.size).toBe(0)
+})
+
+it('takes back signing off for a new expense, not for a change', async () => {
+  const app = await open()
+  const trip = { id: 't', readyIds: ['a', 'b'] } as unknown as Lists['trips'][number]
+  const ready = () => app.lists.read().data!.trips[0]!.readyIds
+  app.lists.set({ ...app.lists.read().data!, trips: [trip] })
+  await app.saveExpense(beer)
+  await settle()
+  expect(ready()).toEqual(['b'])
+  const { id } = app.lists.read().data!.expenses[0]!
+  app.lists.set({ ...app.lists.read().data!, trips: [trip] })
+  await app.saveExpense({ ...beer, cents: 700 }, id, 1)
+  expect(ready()).toEqual(['a', 'b'])
 })
 
 it('keeps it without a connection, also after closing the app, and sends it later', async () => {

@@ -2,7 +2,7 @@
  * Saves expenses. A new one is first kept on the phone and then sent, so adding
  * also works without a connection. It stays on the phone until the server has it.
  */
-import type { NewExpense } from '../features/expenses/types'
+import { withoutReady, type NewExpense } from '../features/expenses/types'
 import { recall, remember } from '../storage'
 import { getCurrentUserId } from './auth'
 import { lists, type Lists } from './expenses'
@@ -203,6 +203,7 @@ function withExpense(data: Lists, expense: NewExpense, id: string, version: numb
   const enteredById = old ? old.enteredById : data.currentPersonId
   return {
     ...data,
+    trips: old ? data.trips : withoutReady(data.trips, expense.tripId, data.currentPersonId),
     expenses: [
       { ...expense, id, enteredById, version, editorId: null },
       ...data.expenses.filter((other) => other !== old),

@@ -16,6 +16,15 @@ export function isOpen(trip: Trip): boolean {
   return !trip.settled && !trip.deleted
 }
 
+/** Who adds an expense after signing off is not ready anymore. The database does the same. */
+export function withoutReady(trips: Trip[], tripId: string, personId: string): Trip[] {
+  return trips.map((trip) =>
+    trip.id === tripId && trip.readyIds.includes(personId)
+      ? { ...trip, readyIds: trip.readyIds.filter((id) => id !== personId) }
+      : trip,
+  )
+}
+
 /** The people who still have to sign off. */
 export function notReady(trip: Trip): Person[] {
   return trip.members.filter((member) => !trip.readyIds.includes(member.id))

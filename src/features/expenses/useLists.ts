@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { useStore } from '../../components/useStore'
 import { lists, type Lists } from '../../data/expenses'
 import { getWaiting, subscribeWaiting, type WaitingExpense } from '../../data/saveExpense'
-import { isOpen } from './types'
+import { isOpen, withoutReady } from './types'
 
 /** The lists, with the expenses that are still only on this phone. */
 export function useLists() {
@@ -22,6 +22,10 @@ export function withWaiting(data: Lists, waiting: WaitingExpense[]): Lists {
   if (added.length === 0) return data
   return {
     ...data,
+    trips: added.reduce(
+      (trips, { expense }) => withoutReady(trips, expense.tripId, data.currentPersonId),
+      data.trips,
+    ),
     expenses: [
       ...added.map(({ id, personId, expense, problem }) => ({
         ...expense,
