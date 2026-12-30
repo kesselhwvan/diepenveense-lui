@@ -593,6 +593,15 @@ h2 {
   opacity: 0.55;
 }
 
+/* Still only on this phone. */
+.expense-row.waiting .paid-for {
+  color: var(--color-negative);
+}
+
+.expense-row.waiting .amount {
+  opacity: 0.45;
+}
+
 /* Both sides have the same lines, with room between them. */
 .expense-row .expense-text,
 .expense-row .amount {

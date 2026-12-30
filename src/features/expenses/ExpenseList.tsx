@@ -103,7 +103,7 @@ const ExpenseRow = memo(function ExpenseRow({
   }
   return (
     <Link
-      className="list-row expense-row"
+      className={`list-row expense-row ${expense.waiting ? 'waiting' : ''}`}
       to={`/expenses/${expense.tripId}/expense/${expense.id}`}
     >
       {content}

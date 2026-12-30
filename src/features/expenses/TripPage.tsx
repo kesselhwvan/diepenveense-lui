@@ -208,6 +208,8 @@ function SettleButton({ trip, expenses }: { trip: Trip; expenses: Expense[] }) {
   const isWaiting = expenses.some((expense) => expense.waiting)
   return (
     <ActionButton
+      // Forgets the error once everything is sent.
+      key={String(isWaiting)}
       label="Verrekenen"
       look="secondary"
       question={`${isEveryoneReady ? 'Deze lijst verrekenen?' : 'Nog niet iedereen is klaar. Toch verrekenen?'} Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen.`}
