@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { today } from '../../components/days'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { addPoll, polls } from '../../data/polls'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
 import { tooManyText } from './AddDates'
-import { ChooseDates, pendingText } from './ChooseDates'
-import { mostChoices, type Choice } from './choices'
+import { ChooseDates } from './ChooseDates'
+import { chosen, mostChoices, nothingSelected } from './choices'
 
 export function NewPollPage() {
   const navigate = useNavigate()
   const { data, failed } = useStore(polls)
   const [locked, setLocked] = useState(false)
-  const [isPending, setIsPending] = useState(false)
-  const [choices, setChoices] = useState<Choice[]>([])
+  const [selection, setSelection] = useState(nothingSelected)
+  const choices = chosen(selection, [], today())
 
   return (
     <Page
@@ -32,7 +33,6 @@ export function NewPollPage() {
           isAdmin={data.isAdmin}
           isLocked={locked}
           findMissing={() => {
-            if (isPending) return pendingText
             if (choices.length === 0) return 'Kies minstens één datum.'
             return choices.length > mostChoices ? tooManyText : undefined
           }}
@@ -43,7 +43,7 @@ export function NewPollPage() {
         >
           <fieldset>
             <legend>Welke datums?</legend>
-            <ChooseDates choices={choices} onChange={setChoices} onPending={setIsPending} />
+            <ChooseDates selection={selection} onChange={setSelection} />
           </fieldset>
         </GroupForm>
       )}

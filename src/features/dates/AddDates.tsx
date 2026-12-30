@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { today } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
-import { ChooseDates, pendingText } from './ChooseDates'
-import { mostChoices, type Choice } from './choices'
+import { ChooseDates } from './ChooseDates'
+import { chosen, mostChoices, nothingSelected, type Choice } from './choices'
 
 interface AddDatesProps {
   taken: Choice[]
@@ -10,19 +11,18 @@ interface AddDatesProps {
 
 export function AddDates({ taken, onAdd }: AddDatesProps) {
   const [open, setOpen] = useState(false)
-  const [isPending, setIsPending] = useState(false)
-  const [choices, setChoices] = useState<Choice[]>([])
+  const [selection, setSelection] = useState(nothingSelected)
+  const choices = chosen(selection, taken, today())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   function close() {
     setOpen(false)
-    setChoices([])
+    setSelection(nothingSelected)
     setError('')
   }
 
   async function add() {
-    if (isPending) return setError(pendingText)
     if (choices.length > mostChoices) return setError(tooManyText)
     setSaving(true)
     setError('')
@@ -46,14 +46,9 @@ export function AddDates({ taken, onAdd }: AddDatesProps) {
   return (
     <div className="form add-dates">
       <h2>Datums toevoegen</h2>
-      <ChooseDates
-        choices={choices}
-        taken={taken}
-        onChange={setChoices}
-        onPending={setIsPending}
-      />
+      <ChooseDates selection={selection} taken={taken} onChange={setSelection} />
       <ErrorText text={error} />
-      <button className="button" type="button" disabled={saving || (choices.length === 0 && !isPending)} onClick={add}>
+      <button className="button" type="button" disabled={saving || choices.length === 0} onClick={add}>
         {choices.length === 0
           ? 'Toevoegen'
           : `${choices.length} ${choices.length === 1 ? 'datum' : 'datums'} toevoegen`}

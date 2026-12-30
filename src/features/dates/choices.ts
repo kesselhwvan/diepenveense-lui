@@ -27,13 +27,10 @@ export const weekends: Pattern[] = [
   { name: 'Lang weekend (maandag)', weekday: 5, days: 3 },
 ]
 
-/** For one tap in the calendar. The others are the weekdays above it. */
-export const quickPatterns: Pattern[] = [weekday('Vrijdagen', 4), weekday('Zaterdagen', 5), ...weekends]
-
 export type Frequency = 'week' | 'twoWeeks' | 'month'
 
 /** The weekday with Monday as 0. */
-export function weekdayOf(day: string): number {
+function weekdayOf(day: string): number {
   return (new Date(`${day}T00:00`).getDay() + 6) % 7
 }
 
@@ -79,28 +76,103 @@ export function daysOf({ day, days }: Choice): string[] {
   return Array.from({ length: days }, (_, index) => addDays(day, index))
 }
 
-/** Adds choices, earliest first. One that starts on the same day as an old one takes its place. */
-export function addChoices(choices: Choice[], added: Choice[]): Choice[] {
-  const days = new Set(added.map(({ day }) => day))
-  return [...choices.filter(({ day }) => !days.has(day)), ...added].sort((a, b) =>
-    a.day.localeCompare(b.day),
+export interface Period {
+  from: string
+  to: string
+}
+
+/** What someone filled in to choose dates. `chosen` gives the dates themselves. */
+export interface Selection {
+  /** At most one for each weekday that it starts on. */
+  patterns: Pattern[]
+  frequency: Frequency
+  /** Such as 2027-03. Not used with a period. */
+  months: string[]
+  period: Period | null
+  /** Single days that were tapped in the calendar. */
+  added: string[]
+  /** The first days of what was taken out in the calendar. */
+  removed: string[]
+}
+
+export const nothingSelected: Selection = {
+  patterns: [],
+  frequency: 'week',
+  months: [],
+  period: null,
+  added: [],
+  removed: [],
+}
+
+/** From the first to the last chosen month, or the chosen period. */
+export function periodOf({ months, period }: Selection): Period | null {
+  if (period || months.length === 0) return period
+  const sorted = [...months].sort()
+  return { from: `${sorted[0]}-01`, to: lastOfMonth(sorted.at(-1)!) }
+}
+
+export function lastOfMonth(month: string): string {
+  return addDays(`${addDays(`${month}-28`, 4).slice(0, 7)}-01`, -1)
+}
+
+/** What the pattern gives, before anything was changed in the calendar. */
+function fromPatterns(selection: Selection, today: string): Choice[] {
+  const period = periodOf(selection)
+  if (!period) return []
+  const from = period.from < today ? today : period.from
+  // Every two weeks goes on through the months in between.
+  return repeat(selection.patterns, selection.frequency, from, period.to).filter(
+    ({ day }) => selection.period !== null || selection.months.includes(day.slice(0, 7)),
   )
 }
 
-export function removeChoices(choices: Choice[], removed: Choice[]): Choice[] {
-  return choices.filter((choice) => !removed.some((other) => isSame(choice, other)))
+/** The chosen dates, earliest first, without those that are in the poll already. */
+export function chosen(selection: Selection, taken: Choice[], today: string): Choice[] {
+  const { added, removed } = selection
+  const regular = fromPatterns(selection, today).filter(({ day }) => !removed.includes(day))
+  // A single day that is part of a weekend by now does not count twice.
+  const covered = new Set(regular.flatMap(daysOf))
+  const single = added.filter((day) => !covered.has(day)).map((day) => ({ day, days: 1 }))
+  return [...regular, ...single]
+    .filter(({ day }) => !taken.some((other) => other.day === day))
+    .sort((a, b) => a.day.localeCompare(b.day))
 }
 
-export function hasAll(choices: Choice[], wanted: Choice[]): boolean {
-  return wanted.length > 0 && wanted.every((other) => choices.some((choice) => isSame(choice, other)))
+/** Turns a pattern on or off. It takes the place of one that starts on the same weekday. */
+export function togglePattern(selection: Selection, pattern: Pattern): Selection {
+  const others = selection.patterns.filter((other) => other.weekday !== pattern.weekday)
+  const isOn = selection.patterns.includes(pattern)
+  return { ...selection, patterns: isOn ? others : [...others, pattern] }
 }
 
-/** What a tap on a day does: adds it, or takes out every choice that it is part of. */
-export function toggleDay(choices: Choice[], day: string): Choice[] {
-  const touched = choices.filter((choice) => daysOf(choice).includes(day))
-  return touched.length > 0 ? removeChoices(choices, touched) : addChoices(choices, [{ day, days: 1 }])
+/** Turns a month on or off. Takes the place of a period. */
+export function toggleMonth(selection: Selection, month: string): Selection {
+  const { months } = selection
+  return {
+    ...selection,
+    period: null,
+    months: months.includes(month) ? months.filter((other) => other !== month) : [...months, month],
+  }
 }
 
-function isSame(a: Choice, b: Choice): boolean {
-  return a.day === b.day && a.days === b.days
+/**
+ * What a tap on a day in the calendar does. It takes out every choice that the day
+ * is part of. Otherwise it brings back what was taken out there, or adds the day.
+ */
+export function toggleDay(selection: Selection, taken: Choice[], day: string, today: string): Selection {
+  const { added, removed } = selection
+  const touches = (choice: Choice) => daysOf(choice).includes(day)
+  const firstDays = chosen(selection, taken, today).filter(touches).map((choice) => choice.day)
+  if (firstDays.length > 0) {
+    return {
+      ...selection,
+      added: added.filter((other) => other !== day && !firstDays.includes(other)),
+      removed: [...new Set([...removed, ...firstDays])],
+    }
+  }
+  const back = fromPatterns(selection, today).filter(touches).map((choice) => choice.day)
+  if (back.some((other) => removed.includes(other))) {
+    return { ...selection, removed: removed.filter((other) => !back.includes(other)) }
+  }
+  return { ...selection, added: [...added, day] }
 }

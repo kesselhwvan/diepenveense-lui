@@ -1351,18 +1351,36 @@ h2 {
 }
 
 /* Choosing dates. */
-.choose-dates p {
+.choose-dates h3 {
   margin: var(--space-medium) 0 var(--space-small);
+  font-size: inherit;
 }
 
-.calendar .weekday {
-  min-height: 2.25rem;
-  margin-bottom: 0.25rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-accent);
+.choose-dates h3:first-child {
+  margin-top: var(--space-small);
+}
+
+.choose-dates > .text-link {
+  display: block;
+  margin: 0 auto;
+}
+
+.chosen {
+  margin-top: var(--space-medium);
+  padding-top: var(--space-small);
+  border-top: 1px solid var(--color-border);
+}
+
+.chosen > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-size);
+}
+
+.chosen small {
+  color: var(--color-muted);
   font-size: var(--font-size-small);
-  font-weight: 700;
 }
 
 /* The days of one weekend are one block. */
@@ -1401,7 +1419,6 @@ h2 {
 }
 
 .chips button,
-.calendar .chips button,
 .weekdays button,
 .months button {
   min-width: 0;
@@ -1422,28 +1439,15 @@ h2 {
 }
 
 .chips button[aria-pressed='true'],
-.calendar .chips button[aria-pressed='true'],
 .weekdays button[aria-pressed='true'],
 .months button[aria-pressed='true'] {
   background: var(--color-text);
   color: var(--color-surface);
 }
 
-.chips button:disabled,
-.calendar .chips button:disabled {
-  color: var(--color-border);
-}
-
-.choose-dates > .button,
 .who-can + .button,
 section + .button {
   margin-top: var(--space-medium);
-}
-
-.repeat {
-  margin-top: var(--space-medium);
-  padding-top: 0.25rem;
-  border-top: 1px solid var(--color-border);
 }
 
 .frequency button {
@@ -1452,23 +1456,11 @@ section + .button {
   padding: 0 0.25rem;
 }
 
-.from-to,
-.two-buttons {
+.from-to {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-medium);
   margin-top: var(--space-medium);
-}
-
-.two-buttons .button {
-  margin: 0;
-}
-
-.chosen > div:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: var(--space-small);
 }
 
 /* Feedback for a tap: buttons light up dark at once and fade back. src/press.ts sets data-pressed. */
