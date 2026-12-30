@@ -594,12 +594,12 @@ h2 {
 }
 
 /* Still only on this phone. */
-.expense-row.waiting strong {
-  color: var(--color-waiting);
+.expense-row.waiting .paid-for {
+  color: var(--color-negative);
 }
 
-.expense-row.waiting small {
-  color: var(--color-negative);
+.expense-row.waiting .amount {
+  opacity: 0.45;
 }
 
 /* Both sides have the same lines, with room between them. */
