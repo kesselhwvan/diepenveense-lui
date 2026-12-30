@@ -272,8 +272,18 @@ it('still stores data in the format that the last version can read', () => {
     createdById: true,
     dates: true,
   }
-  const date: Record<keyof PollDate, true> = { day: true, answers: true }
-  const answer: Record<keyof PollAnswer, true> = { personId: true, name: true, available: true }
+  const date: Record<keyof PollDate, true> = {
+    day: true,
+    days: true,
+    picked: true,
+    answers: true,
+  }
+  const answer: Record<keyof PollAnswer, true> = {
+    personId: true,
+    name: true,
+    answer: true,
+    reason: true,
+  }
   const access: Record<keyof Access, true> = {
     people: true,
     you: true,
@@ -287,6 +297,6 @@ it('still stores data in the format that the last version can read', () => {
     isOwner: true,
   }
   expect([access, personAccess, person, people, trip, expense, share, poll, date, answer].map(Object.keys).join(' ')).toBe(
-    'people,you,isReallyAdmin,enabled id,name,rights,isOwner id,name people,currentPersonId,isAdmin id,name,members,settled,readyIds,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares,version,editorId personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,answers personId,name,available',
+    'people,you,isReallyAdmin,enabled id,name,rights,isOwner id,name people,currentPersonId,isAdmin id,name,members,settled,readyIds,locked,deleted,canManage,createdById id,tripId,payerId,enteredById,cents,description,date,inPercent,shares,version,editorId personId,times,cents id,name,members,locked,deleted,canManage,createdById,dates day,days,picked,answers personId,name,answer,reason',
   )
 })

@@ -1,21 +1,38 @@
 import { useState } from 'react'
-import { Calendar } from '../../components/Calendar'
-import { toggleDay } from './polls'
+import { ErrorText } from '../../components/ErrorText'
+import { ChooseDates, pendingText } from './ChooseDates'
+import { mostChoices, type Choice } from './choices'
 
 interface AddDatesProps {
-  taken: string[]
-  /** Returns whether the dates were saved. */
-  onAdd: (days: string[]) => Promise<boolean>
+  taken: Choice[]
+  onAdd: (choices: Choice[]) => Promise<void>
 }
 
 export function AddDates({ taken, onAdd }: AddDatesProps) {
   const [open, setOpen] = useState(false)
-  const [days, setDays] = useState<string[]>([])
+  const [isPending, setIsPending] = useState(false)
+  const [choices, setChoices] = useState<Choice[]>([])
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   function close() {
     setOpen(false)
-    setDays([])
+    setChoices([])
+    setError('')
+  }
+
+  async function add() {
+    if (isPending) return setError(pendingText)
+    if (choices.length > mostChoices) return setError(tooManyText)
+    setSaving(true)
+    setError('')
+    try {
+      await onAdd(choices)
+      close()
+    } catch {
+      setError('Opslaan is niet gelukt. Probeer het opnieuw.')
+    }
+    setSaving(false)
   }
 
   if (!open) {
@@ -28,18 +45,18 @@ export function AddDates({ taken, onAdd }: AddDatesProps) {
 
   return (
     <div className="form add-dates">
-      <Calendar selected={days} taken={taken} onPick={(day) => setDays(toggleDay(days, day))} />
-      <button
-        className="button"
-        type="button"
-        disabled={saving || days.length === 0}
-        onClick={async () => {
-          setSaving(true)
-          if (await onAdd(days)) close()
-          setSaving(false)
-        }}
-      >
-        Toevoegen
+      <h2>Datums toevoegen</h2>
+      <ChooseDates
+        choices={choices}
+        taken={taken}
+        onChange={setChoices}
+        onPending={setIsPending}
+      />
+      <ErrorText text={error} />
+      <button className="button" type="button" disabled={saving || (choices.length === 0 && !isPending)} onClick={add}>
+        {choices.length === 0
+          ? 'Toevoegen'
+          : `${choices.length} ${choices.length === 1 ? 'datum' : 'datums'} toevoegen`}
       </button>
       <button className="button secondary" type="button" onClick={close}>
         Annuleren
@@ -47,3 +64,5 @@ export function AddDates({ taken, onAdd }: AddDatesProps) {
     </div>
   )
 }
+
+export const tooManyText = `Kies hooguit ${mostChoices} datums tegelijk.`

@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Calendar } from '../../components/Calendar'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { addPoll, polls } from '../../data/polls'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
-import { toggleDay } from './polls'
+import { tooManyText } from './AddDates'
+import { ChooseDates, pendingText } from './ChooseDates'
+import { mostChoices, type Choice } from './choices'
 
 export function NewPollPage() {
   const navigate = useNavigate()
   const { data, failed } = useStore(polls)
   const [locked, setLocked] = useState(false)
-  const [days, setDays] = useState<string[]>([])
+  const [isPending, setIsPending] = useState(false)
+  const [choices, setChoices] = useState<Choice[]>([])
 
   return (
     <Page
@@ -29,15 +31,19 @@ export function NewPollPage() {
           currentPersonId={data.currentPersonId}
           isAdmin={data.isAdmin}
           isLocked={locked}
-          findMissing={() => (days.length === 0 ? 'Kies minstens één datum.' : undefined)}
+          findMissing={() => {
+            if (isPending) return pendingText
+            if (choices.length === 0) return 'Kies minstens één datum.'
+            return choices.length > mostChoices ? tooManyText : undefined
+          }}
           onSave={async (name, memberIds) => {
-            const pollId = await addPoll(name, days, memberIds, locked)
+            const pollId = await addPoll(name, choices, memberIds, locked)
             navigate(`/dates/${pollId}`, { replace: true })
           }}
         >
           <fieldset>
             <legend>Welke datums?</legend>
-            <Calendar selected={days} onPick={(day) => setDays(toggleDay(days, day))} />
+            <ChooseDates choices={choices} onChange={setChoices} onPending={setIsPending} />
           </fieldset>
         </GroupForm>
       )}

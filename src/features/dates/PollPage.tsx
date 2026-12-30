@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
 import { Page } from '../../components/Page'
+import { Tabs } from '../../components/Tabs'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
 import { joinPoll, polls, restorePoll } from '../../data/polls'
@@ -8,12 +9,13 @@ import { EditButton } from '../groups/EditButton'
 import { JoinPage } from '../groups/JoinPage'
 import { participants } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
-import { PollView } from './PollView'
+import { Favorites } from './Favorites'
+import { Answers, PickedDate } from './PollView'
 
 const back = '/dates'
 
 export function PollPage() {
-  const { pollId = '' } = useParams()
+  const { pollId = '', tab } = useParams()
   const goBack = useGoBack(back)
   const { data, failed, isLatest } = useStore(polls)
 
@@ -58,19 +60,39 @@ export function PollPage() {
     )
   }
 
+  const address = `/dates/${pollId}`
+  const isFavorites = tab === 'favorites'
+  const answererId = isMember(poll, data.currentPersonId) ? data.currentPersonId : undefined
+  const canPick = poll.canManage || poll.createdById === data.currentPersonId
+  const picked = poll.dates.find((date) => date.picked)
+
   return (
     <Page
       title={poll.name}
       back={back}
       action={<EditButton label="Datumprikker wijzigen" to={`/dates/${pollId}/edit`} />}
     >
-      {!isMember(poll, data.currentPersonId) && (
+      {!answererId && (
         <p>Je staat niet op deze datumprikker. Je ziet en bewerkt hem als admin.</p>
       )}
-      <PollView
-        poll={poll}
-        answererId={isMember(poll, data.currentPersonId) ? data.currentPersonId : undefined}
-      />
+      {picked ? (
+        <PickedDate poll={poll} date={picked} answererId={answererId} canPick={canPick} />
+      ) : (
+        <>
+          <Tabs
+            tabs={[
+              { name: 'Invullen', path: address },
+              { name: 'Favorieten', path: `${address}/favorites` },
+            ]}
+            current={isFavorites ? `${address}/favorites` : address}
+          />
+          {isFavorites ? (
+            <Favorites poll={poll} canPick={canPick} />
+          ) : (
+            <Answers poll={poll} answererId={answererId} />
+          )}
+        </>
+      )}
     </Page>
   )
 }

@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from '../../components/month'
-import { bestDays, isPast, progress, toggleDay, withAnswer } from './polls'
-import type { Poll, PollDate } from './types'
+import { bestDates, isPast, notDone, rank, withAnswer, withRest } from './polls'
+import type { Answer, Poll, PollDate } from './types'
 
-function date(day: string, yes: number, no = 0): PollDate {
-  const answer = (available: boolean) => (_: unknown, index: number) => ({
-    personId: `${available}${index}`,
-    name: 'x',
-    available,
-  })
+function date(day: string, yes = 0, maybe = 0, no = 0, days = 1): PollDate {
+  const some = (answer: Answer, length: number) =>
+    Array.from({ length }, (_, index) => ({ personId: `${answer}${index}`, name: 'x', answer, reason: null }))
   return {
     day,
-    answers: [
-      ...Array.from({ length: yes }, answer(true)),
-      ...Array.from({ length: no }, answer(false)),
-    ],
+    days,
+    picked: false,
+    answers: [...some('yes', yes), ...some('maybe', maybe), ...some('no', no)],
   }
 }
 
@@ -26,51 +22,48 @@ function poll(...dates: PollDate[]): Poll {
   return { id: 'p', name: 'x', members, locked: false, deleted: false, canManage: false, createdById: null, dates }
 }
 
-describe('bestDays', () => {
-  it('finds the days with the most yes answers', () => {
-    const dates = [date('2027-01-09', 2), date('2027-01-10', 1, 5), date('2027-01-16', 2)]
-    expect(bestDays(dates)).toEqual(['2027-01-09', '2027-01-16'])
-  })
+it('ranks by yes, then by maybe, and shares a place', () => {
+  const dates = [date('2027-01-09', 1, 5), date('2027-01-10', 2), date('2027-01-16', 2, 1), date('2027-01-17', 2, 1, 4)]
+  expect(rank(dates).map(({ date, place }) => `${date.day.slice(-2)}:${place}`)).toEqual(['16:1', '17:1', '10:3', '09:4'])
+  expect(bestDates(dates).map(({ day }) => day)).toEqual(['2027-01-16', '2027-01-17'])
+})
 
-  it('finds nothing when nobody said yes', () => {
-    expect(bestDays([date('2027-01-09', 0, 3)])).toEqual([])
-    expect(bestDays([])).toEqual([])
-  })
+it('has no favorite if nobody said yes', () => {
+  expect(bestDates([date('2027-01-09', 0, 2, 3)])).toEqual([])
+  expect(bestDates([])).toEqual([])
 })
 
 it('keeps a poll current until its last date has passed', () => {
-  const dated = poll(date('2027-01-09', 0), date('2027-01-16', 0))
-  expect(isPast(dated, '2027-01-16')).toBe(false)
-  expect(isPast(dated, '2027-01-17')).toBe(true)
+  const dated = poll(date('2027-01-09'), date('2027-01-16', 0, 0, 0, 2))
+  expect(isPast(dated, '2027-01-17')).toBe(false)
+  expect(isPast(dated, '2027-01-18')).toBe(true)
   expect(isPast(poll(), '2027-01-17')).toBe(false)
-})
-
-it('chooses a day in order, and takes it out again', () => {
-  const two = toggleDay(['2027-01-16'], '2027-01-09')
-  expect(two).toEqual(['2027-01-09', '2027-01-16'])
-  expect(toggleDay(two, '2027-01-09')).toEqual(['2027-01-16'])
+  const picked = poll({ ...date('2027-01-09'), picked: true }, date('2027-01-16'))
+  expect(isPast(picked, '2027-01-09')).toBe(false)
+  expect(isPast(picked, '2027-01-10')).toBe(true)
 })
 
 it('adds or changes one answer, in the order of the people', () => {
-  const start = poll({ day: '2027-01-09', answers: [] }, date('2027-01-16', 1))
-  const once = withAnswer(start, '2027-01-09', 'b', true)
-  const twice = withAnswer(once, '2027-01-09', 'a', false)
-  expect(withAnswer(twice, '2027-01-09', 'b', false).dates[0]!.answers).toEqual([
-    { personId: 'a', name: 'Anna', available: false },
-    { personId: 'b', name: 'Bram', available: false },
+  const start = poll(date('2027-01-09'), date('2027-01-16', 1))
+  const once = withAnswer(start, '2027-01-09', 'b', 'maybe', 'Werk')
+  const twice = withAnswer(once, '2027-01-09', 'a', 'no')
+  expect(twice.dates[0]!.answers).toEqual([
+    { personId: 'a', name: 'Anna', answer: 'no', reason: null },
+    { personId: 'b', name: 'Bram', answer: 'maybe', reason: 'Werk' },
   ])
+  expect(withAnswer(twice, '2027-01-09', 'b', 'yes').dates[0]!.answers[1]).toMatchObject({ answer: 'yes', reason: null })
   expect(twice.dates[1]).toBe(start.dates[1])
 })
 
-it('tells who has answered every date', () => {
-  let current = poll({ day: '2027-01-09', answers: [] }, { day: '2027-01-16', answers: [] })
-  current = withAnswer(current, '2027-01-09', 'a', true)
-  current = withAnswer(current, '2027-01-16', 'a', false)
-  current = withAnswer(current, '2027-01-16', 'b', true)
-  expect(progress(current)).toEqual({
-    done: [{ id: 'a', name: 'Anna' }],
-    waiting: [{ person: { id: 'b', name: 'Bram' }, answered: 1 }],
-  })
+it('fills in the rest with yes, and tells who is not done', () => {
+  const start = withAnswer(poll(date('2027-01-09'), date('2027-01-16')), '2027-01-09', 'a', 'no')
+  expect(notDone(start)).toEqual([
+    { person: { id: 'a', name: 'Anna' }, answered: 1 },
+    { person: { id: 'b', name: 'Bram' }, answered: 0 },
+  ])
+  const done = withRest(start, 'a')
+  expect(done.dates.map((date) => date.answers[0]!.answer)).toEqual(['no', 'yes'])
+  expect(notDone(done).map(({ person }) => person.id)).toEqual(['b'])
 })
 
 describe('daysInMonth', () => {

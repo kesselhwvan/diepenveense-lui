@@ -9,7 +9,13 @@ interface CalendarProps {
   /** The day whose month is shown first. Leave out for today. */
   start?: string
   allowPast?: boolean
+  /** Days that belong together with the next one. */
+  joined?: string[]
   onPick: (day: string) => void
+  /** Makes the weekdays buttons too. Gets all such days of the month, also those in the past. */
+  onPickWeekday?: (days: string[]) => void
+  /** Below the days. Gets the first and the last day of the month. */
+  footer?: (first: string, last: string) => ReactNode
 }
 
 const weekdays = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
@@ -24,7 +30,10 @@ export function Calendar({
   taken = [],
   start = today(),
   allowPast = false,
+  joined = [],
   onPick,
+  onPickWeekday,
+  footer,
 }: CalendarProps) {
   const now = new Date()
   const thisYear = now.getFullYear()
@@ -108,6 +117,8 @@ export function Calendar({
     )
   }
 
+  const days = daysInMonth(year, month)
+
   return (
     <div className="calendar">
       <Header
@@ -118,10 +129,24 @@ export function Calendar({
         onZoomOut={() => setView('months')}
       />
       <div className="calendar-grid">
-        {weekdays.map((weekday) => (
-          <small key={weekday}>{weekday}</small>
-        ))}
-        {daysInMonth(year, month).map((day, index) =>
+        {weekdays.map((weekday, index) =>
+          onPickWeekday ? (
+            <button
+              key={weekday}
+              className="weekday"
+              type="button"
+              aria-label={`Elke ${weekday}`}
+              onClick={() =>
+                onPickWeekday(days.filter((day, place) => day !== null && place % 7 === index) as string[])
+              }
+            >
+              {weekday}
+            </button>
+          ) : (
+            <small key={weekday}>{weekday}</small>
+          ),
+        )}
+        {days.map((day, index) =>
           day === null ? (
             <span key={index} />
           ) : (
@@ -130,7 +155,9 @@ export function Calendar({
               type="button"
               aria-label={formatDay(day, { day: 'numeric', month: 'long', year: 'numeric' })}
               aria-pressed={selected.includes(day)}
-              className={taken.includes(day) ? 'taken' : undefined}
+              className={
+                taken.includes(day) ? 'taken' : joined.includes(day) ? 'joined' : undefined
+              }
               disabled={(!allowPast && day < today()) || taken.includes(day)}
               onClick={() => onPick(day)}
             >
@@ -139,6 +166,7 @@ export function Calendar({
           ),
         )}
       </div>
+      {footer?.(toDay(year, month, 1), days.at(-1)!)}
     </div>
   )
 }

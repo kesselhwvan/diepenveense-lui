@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { formatDay } from '../../components/days'
+import { formatShortDays } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
@@ -92,8 +92,8 @@ function DeleteDates({ poll }: { poll: Poll }) {
     <>
       <h2>Datums verwijderen (admin)</h2>
       <ul className="list">
-        {poll.dates.map(({ day }) => {
-          const label = formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
+        {poll.dates.map(({ day, days }) => {
+          const label = formatShortDays(day, days)
           return (
             <li key={day} className="list-row">
               <span>{label}</span>

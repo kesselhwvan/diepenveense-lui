@@ -9,7 +9,7 @@ export function DatesFeature() {
     <Routes>
       <Route index element={<PollsPage />} />
       <Route path="new" element={<NewPollPage />} />
-      <Route path=":pollId" element={<PollPage />} />
+      <Route path=":pollId/:tab?" element={<PollPage />} />
       <Route path=":pollId/edit" element={<EditPollPage />} />
       <Route path="*" element={<Navigate to="/dates" replace />} />
     </Routes>

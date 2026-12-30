@@ -1,5 +1,6 @@
-import { withAnswer } from '../features/dates/polls'
-import type { Poll } from '../features/dates/types'
+import type { Choice } from '../features/dates/choices'
+import { withAnswer, withRest } from '../features/dates/polls'
+import type { Answer, Poll } from '../features/dates/types'
 import { changedPeople, loadPeople, type People } from './people'
 import { createStore } from './store'
 import { call, db } from './supabase'
@@ -11,7 +12,13 @@ interface PollRow {
   deleted: boolean
   created_by: string | null
   poll_members: { user_id: string }[]
-  poll_dates: { day: string; poll_answers: { user_id: string; available: boolean }[] }[]
+  poll_dates: {
+    day: string
+    days: number
+    picked: boolean
+    /** Neither available nor unavailable means maybe. */
+    poll_answers: { user_id: string; available: boolean | null; reason: string | null }[]
+  }[]
 }
 
 export interface Polls extends People {
@@ -25,7 +32,7 @@ export const polls = createStore<Polls>('polls', async () => {
     db
       .from('polls')
       .select(
-        'id, name, locked, deleted, created_by, poll_members (user_id), poll_dates (day, poll_answers (user_id, available))',
+        'id, name, locked, deleted, created_by, poll_members (user_id), poll_dates (day, days, picked, poll_answers (user_id, available, reason))',
       )
       .order('created_at', { ascending: false })
       .overrideTypes<PollRow[], { merge: false }>()
@@ -37,12 +44,17 @@ export const polls = createStore<Polls>('polls', async () => {
 /** Returns the new poll's id. Unless they are an admin, the current person is always on it. */
 export function addPoll(
   name: string,
-  days: string[],
+  choices: Choice[],
   memberIds: string[],
   locked: boolean,
 ): Promise<string> {
   return polls.change(() =>
-    call('create_poll', { p_name: name, p_days: days, p_member_ids: memberIds, p_locked: locked }),
+    call('create_poll', {
+      p_name: name,
+      p_member_ids: memberIds,
+      p_locked: locked,
+      ...choiceParameters(choices),
+    }),
   )
 }
 
@@ -71,16 +83,53 @@ export function setPollLocked(pollId: string, locked: boolean): Promise<void> {
   )
 }
 
-export function addPollDates(pollId: string, days: string[]): Promise<void> {
-  return polls.change(() => call('add_poll_dates', { p_poll_id: pollId, p_days: days }))
+export function addPollDates(pollId: string, choices: Choice[]): Promise<void> {
+  return polls.change(() =>
+    call('add_poll_dates', { p_poll_id: pollId, ...choiceParameters(choices) }),
+  )
+}
+
+function choiceParameters(choices: Choice[]) {
+  return { p_days: choices.map(({ day }) => day), p_lengths: choices.map(({ days }) => days) }
 }
 
 /** Saves the current person's own answer. */
-export function answerPoll(pollId: string, day: string, available: boolean): Promise<void> {
+export function answerPoll(
+  pollId: string,
+  day: string,
+  answer: Answer,
+  reason: string | null = null,
+): Promise<void> {
   return polls.changeAtOnce(
-    () => call('answer_poll', { p_poll_id: pollId, p_day: day, p_available: available }),
+    () =>
+      call('answer_poll', {
+        p_poll_id: pollId,
+        p_day: day,
+        p_available: answer === 'maybe' ? null : answer === 'yes',
+        p_reason: reason,
+      }),
     (data) =>
-      withPoll(data, pollId, (poll) => withAnswer(poll, day, data.currentPersonId, available)),
+      withPoll(data, pollId, (poll) => withAnswer(poll, day, data.currentPersonId, answer, reason)),
+  )
+}
+
+/** Yes to every date that the current person has not answered. */
+export function answerRest(pollId: string): Promise<void> {
+  return polls.changeAtOnce(
+    () => call('answer_rest', { p_poll_id: pollId }),
+    (data) => withPoll(data, pollId, (poll) => withRest(poll, data.currentPersonId)),
+  )
+}
+
+/** Makes this the final date, or none. For who made the poll, and admins. */
+export function pickPollDate(pollId: string, day: string | null): Promise<void> {
+  return polls.change(
+    () => call('pick_poll_date', { p_poll_id: pollId, p_day: day }),
+    (data) =>
+      withPoll(data, pollId, (poll) => ({
+        ...poll,
+        dates: poll.dates.map((date) => ({ ...date, picked: date.day === day })),
+      })),
   )
 }
 
@@ -131,10 +180,14 @@ function toPoll(row: PollRow, { people, isAdmin }: People): Poll {
     dates: row.poll_dates
       .map((date) => ({
         day: date.day,
+        days: date.days,
+        picked: date.picked,
         // In the order of the people, so by name.
         answers: members.flatMap(({ id, name }) => {
-          const answer = date.poll_answers.find((other) => other.user_id === id)
-          return answer ? { personId: id, name, available: answer.available } : []
+          const row = date.poll_answers.find((other) => other.user_id === id)
+          if (!row) return []
+          const answer: Answer = row.available === null ? 'maybe' : row.available ? 'yes' : 'no'
+          return { personId: id, name, answer, reason: row.reason }
         }),
       }))
       .sort((a, b) => a.day.localeCompare(b.day)),
