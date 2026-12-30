@@ -57,7 +57,7 @@ export function Answers({ poll, answererId }: PollViewProps) {
       <ErrorText text={error} />
       {months.map((month) => (
         <section key={month}>
-          <h2 className="month">
+          <h2 className="small-heading">
             {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
           </h2>
           <ul className="list">
