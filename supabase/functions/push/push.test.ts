@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { toMessage, type PushRow } from './message'
-import { authorize, encrypt, fromBase64Url, readSender, toBase64Url } from './webPush'
+import { authorize, encrypt, fromBase64Url, readSender, sendPush, toBase64Url } from './webPush'
 
 // The example in RFC 8291, section 5.
 const example = {
@@ -60,6 +60,29 @@ it('signs who sends it, for one service and a limited time', async () => {
   const signed = new TextEncoder().encode(`${head}.${claims}`)
   const isValid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publicKey, fromBase64Url(signature), signed)
   expect(isValid).toBe(true)
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('sends only what a push service needs', async () => {
+  const send = vi.fn(async (_url: string, _request: RequestInit) => new Response(null, { status: 201 }))
+  vi.stubGlobal('fetch', send)
+  const sender = await readSender(`${example.publicKey}.${example.privateKey}`)
+  const answer = await sendPush('Anna heeft je toegevoegd.', example.phone, sender, 'https://example.com')
+  expect(answer.status).toBe(201)
+
+  const [url, request] = send.mock.calls[0]!
+  expect(url).toBe(example.phone.endpoint)
+  expect(request.method).toBe('POST')
+  // Following a redirect could lead to another server than the one that was checked.
+  expect(request.redirect).toBe('manual')
+  expect(request.headers).toEqual({
+    Authorization: expect.stringMatching(/^vapid t=.+, k=.+$/),
+    'Content-Encoding': 'aes128gcm',
+    'Content-Type': 'application/octet-stream',
+    TTL: '86400',
+  })
+  expect(new TextDecoder('latin1').decode(request.body as Uint8Array)).not.toContain('Anna')
 })
 
 const row: PushRow = {

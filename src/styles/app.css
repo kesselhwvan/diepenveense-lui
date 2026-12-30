@@ -500,29 +500,23 @@ h2 {
   text-decoration: none;
 }
 
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-size);
-  color: var(--color-accent);
-  text-decoration: none;
-}
-
-/* A button that looks like a link inside a sentence. */
+/* Buttons that look like a link. */
+.text-link,
 .inline-link {
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-accent);
   font: inherit;
-  text-decoration: underline;
 }
 
-button.text-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
+.text-link {
+  min-height: var(--touch-size);
+}
+
+/* Inside a sentence. */
+.inline-link {
+  text-decoration: underline;
 }
 
 .round-button {

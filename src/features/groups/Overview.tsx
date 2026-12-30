@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { ActionButton } from '../../components/ActionButton'
-import { LinkList } from '../../components/LinkList'
-import { NewButton } from '../../components/NewButton'
 import { LockIcon } from './LockIcon'
 import { participants } from './personName'
 import { isMember, type Group, type Person } from './types'
@@ -58,7 +57,18 @@ export function Overview<G extends Group>({
           {mine.length === 0 && !fullText && <p>Start een {noun} met de plusknop.</p>}
           <GroupList people={people} groups={mine} path={path} detail={detail} showLock />
         </details>
-        {!fullText && <NewButton to={`${path}/new`} label={`Nieuwe ${noun}`} />}
+        {!fullText && (
+          <Link
+            className="round-button"
+            to={`${path}/new`}
+            aria-label={`Nieuwe ${noun}`}
+            data-press-now
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </Link>
+        )}
       </div>
       {others.length > 0 && (
         <details className="archive">
@@ -107,14 +117,20 @@ export function GroupList<G extends Group>({
 }: GroupListProps<G>) {
   if (groups.length === 0) return null
   return (
-    <LinkList
-      items={groups.map((group) => ({
-        to: `${path}/${group.id}`,
-        title: group.name,
-        subtitle: participants(group, people),
-        detail: detail?.(group),
-        icon: showLock && <LockIcon locked={group.locked} />,
-      }))}
-    />
+    <ul className="list">
+      {groups.map((group) => (
+        <li key={group.id}>
+          <Link className="list-row" to={`${path}/${group.id}`}>
+            <span className="list-row-text">
+              <strong>{group.name}</strong>
+              <small>{participants(group, people)}</small>
+              {detail?.(group) && <small>{detail(group)}</small>}
+            </span>
+            {showLock && <LockIcon locked={group.locked} />}
+            <span aria-hidden="true">›</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

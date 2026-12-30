@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a004', 'anna@example.com'),
@@ -43,6 +43,8 @@ select is(start_edit(pg_temp.expense()), pg_temp.person('a'), 'the first one get
 select is(pg_temp.signals(), 1, 'and the others hear that');
 select is(start_edit(pg_temp.expense()), pg_temp.person('a'), 'and can go on');
 select is(pg_temp.signals(), 0, 'which the others do not hear');
+select is((select until - now() from expense_editors), interval '50 seconds',
+  'it lasts longer than the app waits before going on');
 
 select pg_temp.log_in('b');
 select is(start_edit(pg_temp.expense()), pg_temp.person('a'), 'someone else hears who is busy');

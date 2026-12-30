@@ -2,9 +2,10 @@ import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { closedExpenses, lists } from '../../data/expenses'
+import { personName } from '../groups/personName'
 import { canOpen, memberIds } from '../groups/types'
 import { calculateBalances, settle } from './balances'
-import { PaymentList } from './PaymentList'
+import { formatCents } from './money'
 
 /** Everyone who still has to pay someone after a list is settled. */
 export function PaymentsPage() {
@@ -25,13 +26,26 @@ export function PaymentsPage() {
     )
   }
 
+  const you = data!.currentPersonId
+  const payments = settle(calculateBalances(memberIds(trip), expenses))
   return (
     <Page title={title} back={back}>
-      <PaymentList
-        payments={settle(calculateBalances(memberIds(trip), expenses))}
-        members={trip.members}
-        currentPersonId={data!.currentPersonId}
-      />
+      {payments.length === 0 && <p>Iedereen staat quitte.</p>}
+      {payments.length > 0 && (
+        <ul className="list">
+          {payments.map(({ fromId, toId, cents }) => {
+            const from = fromId === you ? 'Jij' : personName(trip.members, fromId)
+            const to = toId === you ? 'jou' : personName(trip.members, toId)
+            const text = `${from} betaalt ${to}`
+            return (
+              <li key={`${fromId}-${toId}`} className="list-row">
+                {[fromId, toId].includes(you) ? <strong>{text}</strong> : <span>{text}</span>}
+                <span className="amount">{formatCents(cents)}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </Page>
   )
 }
