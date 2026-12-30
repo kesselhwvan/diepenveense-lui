@@ -119,7 +119,7 @@ function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProp
           Uitgave toevoegen
         </Link>
       )}
-      {!trip.settled && expenses.length > 0 && (
+      {!trip.settled && (
         <ReadyCard
           trip={trip}
           currentPersonId={currentPersonId}

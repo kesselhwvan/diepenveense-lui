@@ -38,7 +38,7 @@ export function ReadyCard({ trip, currentPersonId, isWaiting }: ReadyCardProps) 
         <label>
           <span>
             <strong>Ik ben klaar</strong>
-            <small>Al mijn uitgaven staan erin</small>
+            <small>Alles staat erin, of ik had niets</small>
           </span>
           <Switch isOn={trip.readyIds.includes(currentPersonId)} onChange={change} />
         </label>
