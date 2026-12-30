@@ -6,6 +6,7 @@ import { ServicesPage } from './components/ServicesPage'
 import { isAsMember, subscribeAsMember } from './data/asMember'
 import { startLive } from './data/live'
 import { access, canUse } from './data/people'
+import { startSending } from './data/saveExpense'
 import { AccessPage } from './features/access/AccessPage'
 import { LoginPage } from './login/LoginPage'
 import { useLogin } from './login/useLogin'
@@ -29,6 +30,7 @@ export function App() {
   }, [loggedIn])
 
   useEffect(() => (loggedIn ? startLive() : undefined), [loggedIn])
+  useEffect(() => (loggedIn ? startSending() : undefined), [loggedIn])
 
   if (!loggedIn) return <LoginPage />
   // Starts over when an admin switches, so everything is loaded again.

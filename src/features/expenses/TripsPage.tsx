@@ -4,6 +4,7 @@ import { useStore } from '../../components/useStore'
 import { eraseTrips, lists, preloadClosedExpenses, type Lists } from '../../data/expenses'
 import { GroupList, Overview } from '../groups/Overview'
 import { canOpen } from '../groups/types'
+import { RefusedExpenses } from './RefusedExpenses'
 import { isOpen, maxOpenTrips } from './types'
 
 export function TripsPage() {
@@ -12,6 +13,7 @@ export function TripsPage() {
   return (
     <Page title="WieBetaaltWat" hideTitle back="/" loading={!data && !failed}>
       {failed && <p>De lijsten konden niet worden geladen.</p>}
+      {data && <RefusedExpenses data={data} />}
       {data && <Trips data={data} />}
     </Page>
   )

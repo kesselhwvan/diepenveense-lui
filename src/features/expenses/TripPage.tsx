@@ -11,7 +11,6 @@ import {
   isTooManyTrips,
   joinTrip,
   listLog,
-  lists,
   reopenTrip,
   restoreTrip,
   settleTrip,
@@ -26,16 +25,18 @@ import { BalanceList } from './BalanceList'
 import { calculateBalances } from './balances'
 import { ExpenseList } from './ExpenseList'
 import { formatLogbook, logbookFileName } from './logbook'
-import { ReadyCard } from './ReadyCard'
+import { notSentText, ReadyCard } from './ReadyCard'
+import { RefusedExpenses } from './RefusedExpenses'
 import { SettlementSummary } from './SettlementSummary'
 import { TripTabs } from './TripTabs'
 import { maxOpenTrips, notReady, type Expense, type Trip } from './types'
+import { useLists } from './useLists'
 
 const back = '/expenses'
 
 export function TripPage() {
   const { tripId = '', tab } = useParams()
-  const { data, failed, isLatest } = useStore(lists)
+  const { data, failed, isLatest } = useLists()
 
   const trip = data?.trips.find((other) => other.id === tripId)
   // The same array as long as the data stays the same, so the page does not draw it again.
@@ -89,6 +90,7 @@ export function TripPage() {
       }
     >
       <TripTabs tripId={tripId} current={tab} />
+      <RefusedExpenses data={data} tripId={tripId} />
       {!isMember(trip, data.currentPersonId) && (
         <p>Je staat niet op deze lijst. Je ziet en bewerkt hem als admin.</p>
       )}
@@ -118,7 +120,11 @@ function Transactions({ trip, expenses, data: { currentPersonId } }: ContentProp
         </Link>
       )}
       {!trip.settled && expenses.length > 0 && (
-        <ReadyCard trip={trip} currentPersonId={currentPersonId} />
+        <ReadyCard
+          trip={trip}
+          currentPersonId={currentPersonId}
+          isWaiting={expenses.some((expense) => expense.waiting)}
+        />
       )}
       <ExpenseList
         expenses={expenses}
@@ -140,7 +146,7 @@ function Balance({ trip, expenses, data: { currentPersonId } }: ContentProps) {
       {!trip.settled && expenses.length > 0 && (
         <>
           <ReadyCard trip={trip} />
-          <SettleButton trip={trip} />
+          <SettleButton trip={trip} expenses={expenses} />
         </>
       )}
     </>
@@ -153,7 +159,7 @@ function Settlement({ trip, expenses, data: { people, currentPersonId } }: Conte
       <>
         <p>Deze lijst is nog niet verrekend.</p>
         <ReadyCard trip={trip} />
-        <SettleButton trip={trip} />
+        <SettleButton trip={trip} expenses={expenses} />
       </>
     ) : (
       <p>Er is nog niets om te verrekenen.</p>
@@ -196,19 +202,21 @@ function Settlement({ trip, expenses, data: { people, currentPersonId } }: Conte
   )
 }
 
-function SettleButton({ trip }: { trip: Trip }) {
+function SettleButton({ trip, expenses }: { trip: Trip; expenses: Expense[] }) {
   const navigate = useNavigate()
   const isEveryoneReady = notReady(trip).length === 0
+  const isWaiting = expenses.some((expense) => expense.waiting)
   return (
     <ActionButton
       label="Verrekenen"
       look="secondary"
       question={`${isEveryoneReady ? 'Deze lijst verrekenen?' : 'Nog niet iedereen is klaar. Toch verrekenen?'} Daarna kun je geen uitgaven meer toevoegen of wijzigen. Alleen een admin kan de lijst weer heropenen.`}
       action={async () => {
+        if (isWaiting) throw new Error('Not everything is sent.')
         await settleTrip(trip.id)
         navigate(`/expenses/${trip.id}/settlement`, { replace: true })
       }}
-      errorText="De lijst kon niet worden verrekend. Probeer het opnieuw."
+      errorText={isWaiting ? notSentText : 'De lijst kon niet worden verrekend. Probeer het opnieuw.'}
     />
   )
 }

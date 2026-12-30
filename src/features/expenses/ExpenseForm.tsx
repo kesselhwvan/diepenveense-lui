@@ -79,7 +79,9 @@ export function ExpenseForm({
     }
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
-    if (isOffline()) return setError('Je hebt geen verbinding. Probeer het straks opnieuw.')
+    if (isOffline() && expense && !expense.waiting) {
+      return setError('Zonder verbinding kun je alleen nieuwe uitgaven toevoegen.')
+    }
     onSave(
       {
         tripId: trip.id,

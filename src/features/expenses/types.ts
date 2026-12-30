@@ -49,6 +49,8 @@ export interface Expense {
   version: number
   /** Who is changing it right now. */
   editorId: string | null
+  /** Still only on this phone: without a connection, or because the server refused it. */
+  waiting?: 'connection' | 'refused'
 }
 
-export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'version' | 'editorId'>
+export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'version' | 'editorId' | 'waiting'>

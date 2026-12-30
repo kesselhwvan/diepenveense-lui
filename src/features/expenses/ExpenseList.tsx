@@ -70,6 +70,10 @@ const ExpenseRow = memo(function ExpenseRow({
         <small className="paid-for">
           {isTaken ? (
             <span>{personName(members, editorId)} is dit aan het wijzigen</span>
+          ) : expense.waiting ? (
+            <span>
+              {expense.waiting === 'refused' ? 'Kon niet worden toegevoegd' : 'Wacht op verbinding'}
+            </span>
           ) : (
             <>
               <span>{personName(members, expense.payerId)}</span>

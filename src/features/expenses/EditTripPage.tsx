@@ -1,18 +1,18 @@
 import { Navigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
-import { useStore } from '../../components/useStore'
-import { deleteTrip, lists, setTripLocked, updateTrip, type Lists } from '../../data/expenses'
+import { deleteTrip, setTripLocked, updateTrip, type Lists } from '../../data/expenses'
 import { DeleteGroupButton } from '../groups/DeleteGroupButton'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
 import { canOpen } from '../groups/types'
 import { peopleInExpenses } from './balances'
 import { isOpen, type Trip } from './types'
+import { useLists } from './useLists'
 
 export function EditTripPage() {
   const { tripId = '' } = useParams()
-  const { data, failed, isLatest } = useStore(lists)
+  const { data, failed, isLatest } = useLists()
   const title = 'Lijst wijzigen'
   const back = `/expenses/${tripId}`
 

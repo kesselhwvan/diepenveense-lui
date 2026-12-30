@@ -3,13 +3,8 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import {
-  closedExpenses,
-  deleteExpense,
-  isChangedByOther,
-  lists,
-  saveExpense,
-} from '../../data/expenses'
+import { closedExpenses } from '../../data/expenses'
+import { deleteExpense, isChangedByOther, saveExpense } from '../../data/saveExpense'
 import { personName } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
 import { ExpenseDetails } from './ExpenseDetails'
@@ -17,6 +12,7 @@ import { ExpenseForm } from './ExpenseForm'
 import { isOpen, type Expense, type NewExpense } from './types'
 import { useEditLock } from './useEditLock'
 import { keepDraft, type ExpenseDraft } from './useExpenseDraft'
+import { useLists } from './useLists'
 
 /** Adds an expense, or shows one if the address contains an expense. */
 export function ExpensePage() {
@@ -26,7 +22,7 @@ export function ExpensePage() {
   const formId = useId()
   const navigate = useNavigate()
   const hasLeft = useRef(false)
-  const { data, failed, isLatest } = useStore(lists)
+  const { data, failed, isLatest } = useLists()
   const trip = data?.trips.find((other) => other.id === tripId)
   const isClosed = trip !== undefined && !isOpen(trip)
   const closed = useStore(isClosed ? closedExpenses(tripId) : null)
@@ -38,7 +34,8 @@ export function ExpensePage() {
   const expense = shown.current
   const title = expenseId ? 'Uitgave wijzigen' : 'Uitgave toevoegen'
 
-  useEditLock(isClosed ? undefined : expenseId, data?.currentPersonId, (editorId) => {
+  // One that is only on this phone cannot be changed by someone else.
+  useEditLock(isClosed || expense?.waiting ? undefined : expenseId, data?.currentPersonId, (editorId) => {
     window.alert(`${personName(data!.people, editorId)} is deze uitgave aan het wijzigen.`)
     goBack()
   })
@@ -89,7 +86,10 @@ export function ExpensePage() {
     )
   }
 
-  /** Does not wait. Only if saving fails, the form opens again. */
+  /**
+   * Does not wait. Only if saving fails, the form opens again. A new expense stays on the phone
+   * until it is sent, so that fails only if the phone is full.
+   */
   function save(changed: NewExpense, draft: ExpenseDraft) {
     if (!leave()) return
     saveExpense(changed, expenseId, draft.version).catch((failure) => {
