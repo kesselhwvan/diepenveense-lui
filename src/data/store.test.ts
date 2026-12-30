@@ -248,7 +248,7 @@ it('still stores data in the format that the last version can read', () => {
     canManage: true,
     createdById: true,
   }
-  const expense: Record<keyof Expense, true> = {
+  const expense: Record<keyof Omit<Expense, 'waiting'>, true> = {
     id: true,
     tripId: true,
     payerId: true,

@@ -18,7 +18,7 @@ Private web app for a group of friends. Friends log in with a code sent by email
 - `src/features/notices`: the bell with notices
 - `src/features/groups`: what lists and date polls share: people, the lock, the overview and the trash
 - `src/login`: the login screen
-- `src/data`: the data layer, the only code that talks to Supabase. `store.ts` keeps the data ready, so pages show at once and are then brought up to date. The phone remembers it until logging out.
+- `src/data`: the data layer, the only code that talks to Supabase. `store.ts` keeps the data ready, so pages show at once and are then brought up to date. The phone remembers it until logging out. `saveExpense.ts` first keeps a new expense on the phone and then sends it, so adding also works without a connection. The app chooses the id, and `save_expense` with version 0 never adds the same id twice.
 - `src/snapshot.ts`: shows the last screen at once while the app starts, together with the script in `index.html`
 - `src/update.ts`: finds and shows new versions of the installed app
 - `src/styles/theme.css`: colors, fonts and spacing

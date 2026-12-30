@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router'
 import { isAsMember } from '../data/asMember'
 import { getStoredEmail, logOut, switchAsMember } from '../data/auth'
 import { access } from '../data/people'
+import { forgetWaiting, hasWaiting } from '../data/saveExpense'
 import { isOffline } from '../data/store'
 import { BarMenu } from './BarMenu'
 import { PushSwitch } from './PushSwitch'
@@ -40,6 +41,14 @@ function Profile() {
     switchAsMember(asMember)
   }
 
+  function leave() {
+    const question =
+      'Er staan nog uitgaven alleen op je telefoon. Als je uitlogt, ben je die kwijt. Toch uitloggen?'
+    if (hasWaiting() && !window.confirm(question)) return
+    forgetWaiting()
+    void logOut()
+  }
+
   return (
     <>
       <p>
@@ -56,7 +65,7 @@ function Profile() {
         </label>
       )}
       <UpdateButton />
-      <button className="button secondary" type="button" onClick={logOut}>
+      <button className="button secondary" type="button" onClick={leave}>
         Uitloggen
       </button>
     </>

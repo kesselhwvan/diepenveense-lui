@@ -1,5 +1,5 @@
 import type { LogLine } from '../features/expenses/logbook'
-import type { Expense, NewExpense, Trip } from '../features/expenses/types'
+import type { Expense, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
 import { changedPeople, loadPeople, type People } from './people'
 import { createStore, type Store } from './store'
@@ -124,11 +124,6 @@ export function isTooManyTrips(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'DL001'
 }
 
-/** Whether a change failed because someone else changed or deleted the same expense first. */
-export function isChangedByOther(error: unknown): boolean {
-  return ['DL002', 'P0002'].includes((error as { code?: string } | null)?.code ?? '')
-}
-
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
 export function addTrip(name: string, memberIds: string[], locked: boolean): Promise<string> {
   return lists.change(() =>
@@ -209,46 +204,6 @@ export function eraseTrips(tripIds: string[]): Promise<void> {
   )
 }
 
-/**
- * Adds an expense, or changes the one with this id. The list shows it at once. If saving fails,
- * such as because it no longer has this version, the list goes back to how it was.
- */
-export function saveExpense(expense: NewExpense, expenseId?: string, version = 0): Promise<void> {
-  return lists.changeAtOnce(
-    () =>
-      call('save_expense', {
-        p_expense_id: expenseId ?? null,
-        p_trip_id: expense.tripId,
-        p_payer_id: expense.payerId,
-        p_cents: expense.cents,
-        p_description: expense.description,
-        p_expense_date: expense.date,
-        p_in_percent: expense.inPercent,
-        p_version: expenseId ? version : null,
-        p_shares: expense.shares.map((share) => ({
-          user_id: share.personId,
-          times: share.times,
-          cents: share.cents,
-        })),
-      }),
-    (data) => ({
-      ...data,
-      expenses: [
-        {
-          ...expense,
-          // A new one gets its real id with the latest data.
-          id: expenseId ?? `new-${Date.now()}`,
-          enteredById:
-            data.expenses.find((old) => old.id === expenseId)?.enteredById ?? data.currentPersonId,
-          version: version + 1,
-          editorId: null,
-        },
-        ...data.expenses.filter((old) => old.id !== expenseId),
-      ].sort((a, b) => b.date.localeCompare(a.date)),
-    }),
-  )
-}
-
 /** Starts or goes on with changing an expense. Returns who has it, which can be someone else. */
 export function startEdit(expenseId: string): Promise<string> {
   return call<string>('start_edit', { p_expense_id: expenseId })
@@ -256,14 +211,6 @@ export function startEdit(expenseId: string): Promise<string> {
 
 export function stopEdit(expenseId: string): Promise<void> {
   return call('stop_edit', { p_expense_id: expenseId })
-}
-
-/** Gone from the list at once. If that fails, it comes back. */
-export function deleteExpense(expenseId: string): Promise<void> {
-  return lists.changeAtOnce(
-    () => call('delete_expense', { p_expense_id: expenseId }),
-    (data) => ({ ...data, expenses: data.expenses.filter((other) => other.id !== expenseId) }),
-  )
 }
 
 /** Every saved change to a list, oldest first. */

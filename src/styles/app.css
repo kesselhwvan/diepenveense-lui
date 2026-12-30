@@ -792,11 +792,13 @@ h2 {
   margin: 0 0 var(--space-medium);
 }
 
-.push-question {
+.push-question,
+.refused {
   margin-bottom: var(--space-large);
 }
 
-.push-question p {
+.push-question p,
+.refused p {
   margin-top: 0.25rem;
 }
 
