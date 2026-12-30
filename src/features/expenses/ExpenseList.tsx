@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react'
+import { memo, useDeferredValue, useEffect } from 'react'
 import { Link } from 'react-router'
 import { lists } from '../../data/expenses'
 import { LockIcon } from '../groups/LockIcon'
@@ -15,6 +15,10 @@ interface ExpenseListProps {
 }
 
 const checkAgainAfter = 15 * 1000
+// More than fit on a screen. The others follow right after.
+const drawnFirst = 15
+// As in app.css, with the line in between.
+const rowHeight = 4.25
 
 /** Like its rows, only made again if something changed, because a list can have hundreds. */
 export const ExpenseList = memo(function ExpenseList({
@@ -30,10 +34,13 @@ export const ExpenseList = memo(function ExpenseList({
     return () => window.clearInterval(timer)
   }, [isSomeoneBusy])
 
+  const drawn = useDeferredValue(Infinity, drawnFirst)
+
   if (expenses.length === 0) return <p>Nog geen uitgaven.</p>
   return (
-    <ul className="list">
-      {expenses.map((expense) => (
+    // At once as high as it will be, so going back ends at the same place.
+    <ul className="list" style={{ minHeight: `${expenses.length * rowHeight}rem` }}>
+      {expenses.slice(0, drawn).map((expense) => (
         <li key={expense.id}>
           <ExpenseRow expense={expense} members={members} currentPersonId={currentPersonId} />
         </li>

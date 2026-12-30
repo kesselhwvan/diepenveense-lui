@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
 import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
-import { isChangedByOther } from '../../data/expenses'
+import { isOffline } from '../../data/store'
 import { splitAgain } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
 import { formatPercent, parsePercent, percentToInput } from './percent'
@@ -13,18 +13,16 @@ import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 interface ExpenseFormProps {
   /** For the button that saves, which is outside the form. */
   id: string
-  onBusy: (busy: boolean) => void
   trip: Trip
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
   expense?: Expense
-  /** Gets the version that someone started from, and fails if there is a newer one by now. */
-  onSave: (expense: NewExpense, version?: number) => Promise<void>
+  /** Also gets what was typed, to show it again if saving fails. */
+  onSave: (expense: NewExpense, draft: ExpenseDraft) => void
 }
 
 export function ExpenseForm({
   id,
-  onBusy,
   trip,
   currentPersonId,
   expense,
@@ -35,7 +33,7 @@ export function ExpenseForm({
   const defaultPayerId = isMember(currentPersonId)
     ? currentPersonId
     : (trip.members[0]?.id ?? currentPersonId)
-  const { draft, setDraft, clearDraft } = useExpenseDraft(
+  const [draft, setDraft] = useExpenseDraft(
     expense?.id ?? trip.id,
     expense
       ? draftFromExpense(expense)
@@ -62,7 +60,7 @@ export function ExpenseForm({
   // A draft from an older version of the app can be without a date.
   const date = draft.date || today()
 
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault()
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
@@ -81,29 +79,19 @@ export function ExpenseForm({
     }
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
-    onBusy(true)
-    try {
-      await onSave(
-        {
-          tripId: trip.id,
-          payerId,
-          cents,
-          description,
-          date,
-          inPercent: draft.inPercent,
-          shares: splitAgain(cents, people, expense),
-        },
-        draft.version,
-      )
-      clearDraft()
-    } catch (failure) {
-      setError(
-        isChangedByOther(failure)
-          ? 'Iemand anders heeft deze uitgave net gewijzigd of verwijderd. Open hem opnieuw.'
-          : 'De uitgave kon niet worden opgeslagen. Probeer het opnieuw.',
-      )
-      onBusy(false)
-    }
+    if (isOffline()) return setError('Je hebt geen verbinding. Probeer het straks opnieuw.')
+    onSave(
+      {
+        tripId: trip.id,
+        payerId,
+        cents,
+        description,
+        date,
+        inPercent: draft.inPercent,
+        shares: splitAgain(cents, people, expense),
+      },
+      draft,
+    )
   }
 
   return (

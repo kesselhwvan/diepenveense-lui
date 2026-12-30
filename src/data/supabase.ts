@@ -44,7 +44,8 @@ async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) 
   headers.set('apikey', publishableKey)
   headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
   if (isAsMember()) headers.set('x-as-member', '1')
-  return fetch(input, { ...init, headers })
+  // A change goes on if someone closes the app right after saving.
+  return fetch(input, { ...init, headers, keepalive: init?.method === 'POST' })
 }
 
 /** Whether someone logged in on this device before. Does not wait for the server. */

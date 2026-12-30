@@ -34,15 +34,20 @@ export function useExpenseDraft(id: string, initial: ExpenseDraft) {
   useEffect(() => () => removeDraft(key), [key])
 
   useEffect(() => {
-    if (JSON.stringify(draft) === JSON.stringify(start)) return removeDraft(key)
-    try {
-      sessionStorage.setItem(key, JSON.stringify(draft))
-    } catch {
-      // Storage can be full or blocked. The form still works without it.
-    }
-  }, [key, draft, start])
+    if (JSON.stringify(draft) === JSON.stringify(start)) removeDraft(key)
+    else keepDraft(id, draft)
+  }, [id, key, draft, start])
 
-  return { draft, setDraft, clearDraft: () => removeDraft(key) }
+  return [draft, setDraft] as const
+}
+
+/** The form opens with this the next time. */
+export function keepDraft(id: string, draft: ExpenseDraft) {
+  try {
+    sessionStorage.setItem(`expense-draft:${id}`, JSON.stringify(draft))
+  } catch {
+    // Storage can be full or blocked. The form still works without it.
+  }
 }
 
 function removeDraft(key: string) {

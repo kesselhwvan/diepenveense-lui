@@ -209,15 +209,14 @@ export function eraseTrips(tripIds: string[]): Promise<void> {
   )
 }
 
-/** Adds an expense, or changes the one with this id. Fails if it no longer has this version. */
-export async function saveExpense(
-  expense: NewExpense,
-  expenseId?: string,
-  version?: number,
-): Promise<void> {
-  await lists.change(
+/**
+ * Adds an expense, or changes the one with this id. The list shows it at once. If saving fails,
+ * such as because it no longer has this version, the list goes back to how it was.
+ */
+export function saveExpense(expense: NewExpense, expenseId?: string, version = 0): Promise<void> {
+  return lists.changeAtOnce(
     () =>
-      call<string>('save_expense', {
+      call('save_expense', {
         p_expense_id: expenseId ?? null,
         p_trip_id: expense.tripId,
         p_payer_id: expense.payerId,
@@ -225,24 +224,27 @@ export async function saveExpense(
         p_description: expense.description,
         p_expense_date: expense.date,
         p_in_percent: expense.inPercent,
-        p_version: version ?? null,
+        p_version: expenseId ? version : null,
         p_shares: expense.shares.map((share) => ({
           user_id: share.personId,
           times: share.times,
           cents: share.cents,
         })),
       }),
-    (data, id) => ({
+    (data) => ({
       ...data,
-      expenses: (expenseId
-        ? data.expenses.map((old) => 
-            old.id === id ? { ...old, ...expense, version: old.version + 1, editorId: null } : old,
-          )
-        : [
-            { ...expense, id, enteredById: data.currentPersonId, version: 1, editorId: null },
-            ...data.expenses,
-          ]
-      ).sort((a, b) => b.date.localeCompare(a.date)),
+      expenses: [
+        {
+          ...expense,
+          // A new one gets its real id with the latest data.
+          id: expenseId ?? `new-${Date.now()}`,
+          enteredById:
+            data.expenses.find((old) => old.id === expenseId)?.enteredById ?? data.currentPersonId,
+          version: version + 1,
+          editorId: null,
+        },
+        ...data.expenses.filter((old) => old.id !== expenseId),
+      ].sort((a, b) => b.date.localeCompare(a.date)),
     }),
   )
 }
@@ -256,8 +258,9 @@ export function stopEdit(expenseId: string): Promise<void> {
   return call('stop_edit', { p_expense_id: expenseId })
 }
 
+/** Gone from the list at once. If that fails, it comes back. */
 export function deleteExpense(expenseId: string): Promise<void> {
-  return lists.change(
+  return lists.changeAtOnce(
     () => call('delete_expense', { p_expense_id: expenseId }),
     (data) => ({ ...data, expenses: data.expenses.filter((other) => other.id !== expenseId) }),
   )
