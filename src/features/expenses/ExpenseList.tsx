@@ -84,12 +84,15 @@ const ExpenseRow = memo(function ExpenseRow({
           )}
         </small>
       </span>
-      <span className="amount">
-        {formatCents(expense.cents)}
-        {effect !== 0 && (
-          <small className={effect > 0 ? 'positive' : 'negative'}>{formatBalance(effect)}</small>
-        )}
-      </span>
+      {/* The amounts show once it is really on the list. */}
+      {!expense.waiting && (
+        <span className="amount">
+          {formatCents(expense.cents)}
+          {effect !== 0 && (
+            <small className={effect > 0 ? 'positive' : 'negative'}>{formatBalance(effect)}</small>
+          )}
+        </span>
+      )}
     </>
   )
 
@@ -103,7 +106,7 @@ const ExpenseRow = memo(function ExpenseRow({
   }
   return (
     <Link
-      className="list-row expense-row"
+      className={`list-row expense-row ${expense.waiting ? 'waiting' : ''}`}
       to={`/expenses/${expense.tripId}/expense/${expense.id}`}
     >
       {content}

@@ -43,7 +43,7 @@ export function ReadyCard({ trip, currentPersonId, isWaiting }: ReadyCardProps) 
           <Switch isOn={trip.readyIds.includes(currentPersonId)} onChange={change} />
         </label>
       )}
-      <ErrorText text={error} />
+      <ErrorText text={error === notSentText && !isWaiting ? '' : error} />
       {waiting.length === 0 ? (
         <p className="positive">
           <strong>Iedereen is klaar</strong>

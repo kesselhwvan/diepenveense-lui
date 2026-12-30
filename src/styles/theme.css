@@ -19,6 +19,8 @@
   --color-on-highlight: var(--gae-zwart);
   --color-positive: #1c7040;
   --color-negative: var(--gae-rood);
+  /* As light as an orange can be that is still easy to read on white. */
+  --color-waiting: #c25700;
 
   --font-family: system-ui, sans-serif;
   --font-size-tiny: 0.6875rem;
