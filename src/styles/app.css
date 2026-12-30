@@ -15,6 +15,99 @@ body {
   font-size: var(--font-size-normal);
 }
 
+/* What several parts of the app have in common. */
+
+.bar-menu,
+.summary,
+.square-button,
+.service,
+.list,
+.form input:not([type='checkbox']),
+.form select,
+.form fieldset,
+.ready,
+.notice,
+.field-button,
+.stepper button {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.bar-menu label,
+.list-row,
+.ready label,
+.push-kinds label,
+.poll-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-medium);
+}
+
+.square-button,
+.round-button,
+.button,
+.switch button,
+.stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.list-row small,
+.ready small,
+.push-kinds small,
+.poll-date small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.bar-button svg,
+.round-button svg,
+.switch svg,
+.stepper svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.square-button svg,
+.round-button svg,
+.switch svg,
+.stepper svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Two joined buttons, of which one is on. */
+.answer,
+.switch {
+  display: flex;
+}
+
+.answer button,
+.switch button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+:is(.answer, .switch) button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+:is(.answer, .switch) button:last-child {
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+:is(.answer, .switch) button[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
 /* Stays at the top. Also fills the space behind the clock of the phone. */
 .app-bar {
   position: sticky;
@@ -72,10 +165,7 @@ body {
 .bar-button svg {
   width: 1.625rem;
   height: 1.625rem;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.75;
-  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -96,9 +186,6 @@ body {
   min-width: 14rem;
   max-width: min(20rem, 100vw - 5rem);
   padding: var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 15%);
 }
 
@@ -160,15 +247,7 @@ body {
 }
 
 .bar-menu label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-medium);
   margin-bottom: var(--space-medium);
-}
-
-.bar-menu .toggle {
-  flex: none;
 }
 
 /* With the version below the text. */
@@ -296,9 +375,6 @@ h2 {
 .summary {
   margin: 0;
   padding: var(--space-small) var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .summary div {
@@ -323,22 +399,11 @@ h2 {
 
 /* A square button with only an icon. */
 .square-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 3.25rem;
   height: 3.25rem;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   color: inherit;
   touch-action: manipulation;
-}
-
-.square-button svg {
-  width: 1.5rem;
-  height: 1.5rem;
 }
 
 .square-button.primary {
@@ -428,10 +493,7 @@ h2 {
   justify-content: space-between;
   min-height: 4.5rem;
   padding: var(--space-medium);
-  border: 1px solid var(--color-border);
   border-left: 0.375rem solid var(--color-accent);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   color: inherit;
   font-size: var(--font-size-page-title);
   font-weight: 700;
@@ -463,22 +525,7 @@ button.text-link {
   font: inherit;
 }
 
-.heading-row {
-  gap: var(--space-medium);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-small);
-}
-
-.heading-row h2 {
-  margin: 0;
-}
-
 .round-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: var(--touch-size);
   height: var(--touch-size);
   border-radius: 50%;
@@ -488,21 +535,13 @@ button.text-link {
 }
 
 .round-button svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 2.5;
-  stroke-linecap: round;
 }
 
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .list > li + li {
@@ -510,10 +549,6 @@ button.text-link {
 }
 
 .list-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-medium);
   min-height: var(--touch-size);
   padding: var(--space-small) var(--space-medium);
   color: inherit;
@@ -547,12 +582,6 @@ button.text-link {
   stroke: var(--color-text);
 }
 
-.list-row small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
 /* The amount is close to the arrow, which leaves more room for the text. */
 .expense-row {
   /* The phone skips rows that are not on the screen. Until then, their text counts as this high. */
@@ -560,6 +589,11 @@ button.text-link {
   contain-intrinsic-height: auto 2.6875rem;
   gap: var(--space-small);
   padding: 0.75rem var(--space-small) 0.75rem var(--space-medium);
+}
+
+/* Someone else is changing it. */
+.expense-row.taken {
+  opacity: 0.55;
 }
 
 /* Both sides have the same lines, with room between them. */
@@ -612,9 +646,6 @@ button.text-link {
 }
 
 .button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   min-height: var(--touch-size);
   border: 0;
@@ -706,9 +737,6 @@ button.text-link {
   min-height: var(--touch-size);
   margin-top: var(--space-small);
   padding: 0 var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   color: inherit;
   font: inherit;
 }
@@ -730,27 +758,10 @@ button.text-link {
 /* Signing off, and who still has to. */
 .ready {
   margin-top: var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .ready label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-medium);
   padding: var(--space-small) var(--space-medium);
-}
-
-.ready small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
-.ready .toggle {
-  flex: none;
 }
 
 .ready label ~ details,
@@ -781,8 +792,6 @@ button.text-link {
 .notice {
   padding: var(--space-medium);
   border: 1px solid var(--color-text);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .notice p {
@@ -815,21 +824,7 @@ button.text-link {
 }
 
 .push-kinds label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-medium);
   padding: 0.75rem 0;
-}
-
-.push-kinds small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
-.push-kinds .toggle {
-  flex: none;
 }
 
 .date-field-calendar {
@@ -855,9 +850,6 @@ button.text-link {
   min-height: var(--touch-size);
   margin-top: var(--space-small);
   padding: 0 var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -877,10 +869,9 @@ button.text-link {
 }
 
 .form fieldset {
+  background: none;
   margin: 0;
   padding: var(--space-small) var(--space-medium);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .checkbox {
@@ -918,44 +909,14 @@ button.text-link {
   height: var(--touch-size);
 }
 
-/* Two joined buttons, of which one is on. */
-.switch {
-  display: flex;
-}
-
 .switch button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: var(--touch-size);
   min-height: var(--touch-size);
   padding: 0;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: inherit;
-}
-
-.switch button:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
-}
-
-.switch button:last-child {
-  border-left: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.switch button[aria-pressed='true'] {
-  background: var(--color-text);
-  color: var(--color-surface);
 }
 
 .switch svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .percent-row {
@@ -1006,25 +967,14 @@ button.text-link {
 }
 
 .stepper button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: var(--touch-size);
   height: var(--touch-size);
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   touch-action: manipulation;
 }
 
 .stepper svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 2.5;
-  stroke-linecap: round;
 }
 
 .stepper button:disabled {
@@ -1072,10 +1022,6 @@ button.text-link {
     min-height: 0;
     padding: calc((var(--touch-size) - 1cap) / 2) 0;
     line-height: normal;
-    text-box: trim-both cap alphabetic;
-  }
-
-  .heading-row h2 {
     text-box: trim-both cap alphabetic;
   }
 }
@@ -1164,10 +1110,6 @@ button.text-link {
 }
 
 .poll-date {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-medium);
   padding: var(--space-small) var(--space-medium);
 }
 
@@ -1176,43 +1118,19 @@ button.text-link {
   overflow-wrap: anywhere;
 }
 
-.poll-date small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
 .favorites {
   border-left: 0.375rem solid var(--color-highlight);
-}
-
-.answer {
-  display: flex;
 }
 
 /* A little lower than other buttons, so many dates fit on the screen. */
 .answer button {
   min-width: var(--touch-size);
   min-height: 2.5rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: inherit;
   font: inherit;
   touch-action: manipulation;
 }
 
-.answer button:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
-}
-
-.answer button:last-child {
-  border-left: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
 .answer button[aria-pressed='true'] {
-  background: var(--color-text);
-  color: var(--color-surface);
   font-weight: 700;
 }
 
@@ -1295,6 +1213,7 @@ summary {
   -webkit-appearance: none;
   appearance: none;
   position: relative;
+  flex: none;
   width: 2.75rem;
   height: 1.625rem;
   margin: 0;

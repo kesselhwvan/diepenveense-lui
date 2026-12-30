@@ -47,6 +47,8 @@ export interface Expense {
   shares: ExpenseShare[]
   /** Goes up with every change. */
   version: number
+  /** Who is changing it right now. */
+  editorId: string | null
 }
 
-export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'version'>
+export type NewExpense = Omit<Expense, 'id' | 'enteredById' | 'version' | 'editorId'>

@@ -1,5 +1,6 @@
 import { AuthClient } from '@supabase/auth-js'
 import { PostgrestClient } from '@supabase/postgrest-js'
+import { recall } from '../storage'
 import { isAsMember } from './asMember'
 
 // Both values are public: the security rules in the database protect the data.
@@ -44,25 +45,18 @@ async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) 
   headers.set('apikey', publishableKey)
   headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
   if (isAsMember()) headers.set('x-as-member', '1')
-  return fetch(input, { ...init, headers })
+  // A change goes on if someone closes the app right after saving.
+  return fetch(input, { ...init, headers, keepalive: init?.method === 'POST' })
 }
 
 /** Whether someone logged in on this device before. Does not wait for the server. */
 export function hasStoredLogin(): boolean {
-  try {
-    return localStorage.getItem(storageKey) !== null
-  } catch {
-    return false
-  }
+  return recall(storageKey) !== undefined
 }
 
 /** The address that someone logged in with on this device. Does not wait for the server. */
 export function getStoredEmail(): string | undefined {
-  try {
-    return JSON.parse(localStorage.getItem(storageKey) ?? 'null')?.user?.email
-  } catch {
-    return undefined
-  }
+  return recall<{ user?: { email?: string } }>(storageKey)?.user?.email
 }
 
 /** Runs one of the functions in the database, which make all changes. */

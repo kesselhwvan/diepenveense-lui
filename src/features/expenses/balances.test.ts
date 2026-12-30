@@ -17,6 +17,7 @@ function expense(payerId: string, cents: number, sharedBy: string[]): Expense {
     enteredById: payerId,
     inPercent: false,
     version: 1,
+    editorId: null,
     cents,
     description: '',
     date: '2026-01-01',

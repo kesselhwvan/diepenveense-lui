@@ -1,5 +1,5 @@
-import { useId, useRef, useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { useId, useRef } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
@@ -14,7 +14,9 @@ import { personName } from '../groups/personName'
 import { canOpen, isMember } from '../groups/types'
 import { ExpenseDetails } from './ExpenseDetails'
 import { ExpenseForm } from './ExpenseForm'
-import { isOpen, type Expense } from './types'
+import { isOpen, type Expense, type NewExpense } from './types'
+import { useEditLock } from './useEditLock'
+import { keepDraft, type ExpenseDraft } from './useExpenseDraft'
 
 /** Adds an expense, or shows one if the address contains an expense. */
 export function ExpensePage() {
@@ -22,8 +24,8 @@ export function ExpensePage() {
   const back = `/expenses/${tripId}`
   const goBack = useGoBack(back)
   const formId = useId()
-  const [busy, setBusy] = useState(false)
-  const [blocked, setBlocked] = useState(false)
+  const navigate = useNavigate()
+  const hasLeft = useRef(false)
   const { data, failed, isLatest } = useStore(lists)
   const trip = data?.trips.find((other) => other.id === tripId)
   const isClosed = trip !== undefined && !isOpen(trip)
@@ -35,6 +37,11 @@ export function ExpensePage() {
   shown.current = expenses?.find((other) => other.id === expenseId) ?? shown.current
   const expense = shown.current
   const title = expenseId ? 'Uitgave wijzigen' : 'Uitgave toevoegen'
+
+  useEditLock(isClosed ? undefined : expenseId, data?.currentPersonId, (editorId) => {
+    window.alert(`${personName(data!.people, editorId)} is deze uitgave aan het wijzigen.`)
+    goBack()
+  })
 
   if (failed || closed.failed) {
     return (
@@ -65,18 +72,36 @@ export function ExpensePage() {
     )
   }
 
+  /** Goes back at once, and returns whether this is the first tap. */
+  function leave(): boolean {
+    if (hasLeft.current) return false
+    hasLeft.current = true
+    goBack()
+    return true
+  }
+
   /** Deletes the expense, or discards a new one. */
-  async function remove() {
+  function remove() {
     if (!window.confirm(expense ? 'Deze uitgave verwijderen?' : 'Deze uitgave weggooien?')) return
-    if (!expense) return goBack()
-    setBusy(true)
-    try {
-      await deleteExpense(expense.id)
-      goBack()
-    } catch {
-      window.alert('De uitgave kon niet worden verwijderd. Probeer het opnieuw.')
-      setBusy(false)
-    }
+    if (!leave() || !expense) return
+    deleteExpense(expense.id).catch(() =>
+      window.alert(`${expense.description} is niet verwijderd. Probeer het opnieuw.`),
+    )
+  }
+
+  /** Does not wait. Only if saving fails, the form opens again. */
+  function save(changed: NewExpense, draft: ExpenseDraft) {
+    if (!leave()) return
+    saveExpense(changed, expenseId, draft.version).catch((failure) => {
+      const isChanged = isChangedByOther(failure)
+      const reason = isChanged
+        ? 'Iemand anders heeft deze uitgave net gewijzigd.'
+        : 'Probeer het opnieuw.'
+      window.alert(`${changed.description} is niet opgeslagen. ${reason}`)
+      if (isChanged) return
+      keepDraft(expenseId ?? tripId, draft)
+      void navigate(expenseId ? `${back}/expense/${expenseId}` : `${back}/add`)
+    })
   }
 
   // Only an admin gets this far without being on the list.
@@ -94,7 +119,6 @@ export function ExpensePage() {
             className="square-button"
             type="button"
             aria-label={expense ? 'Uitgave verwijderen' : 'Uitgave weggooien'}
-            disabled={busy}
             onClick={remove}
           >
             <BinIcon />
@@ -104,7 +128,6 @@ export function ExpensePage() {
             type="submit"
             form={formId}
             aria-label="Opslaan"
-            disabled={busy || blocked}
           >
             <SaveIcon />
           </button>
@@ -113,23 +136,10 @@ export function ExpensePage() {
     >
       <ExpenseForm
         id={formId}
-        busy={busy}
-        onBusy={setBusy}
-        onBlocked={setBlocked}
         trip={trip}
         currentPersonId={data!.currentPersonId}
         expense={expense}
-        onSave={async (changed, version) => {
-          try {
-            await saveExpense(changed, expenseId, version)
-          } catch (failure) {
-            if (!isChangedByOther(failure)) throw failure
-            await lists.refresh()
-            return false
-          }
-          goBack()
-          return true
-        }}
+        onSave={save}
       />
     </Page>
   )

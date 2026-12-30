@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ErrorText } from '../../components/ErrorText'
 import { DateField } from '../../components/DateField'
 import { today } from '../../components/days'
-import { isDeletedByOther } from '../../data/expenses'
+import { isOffline } from '../../data/store'
 import { splitAgain } from './balances'
 import { centsToInput, maxExpenseCents, parseCents } from './money'
 import { formatPercent, parsePercent, percentToInput } from './percent'
@@ -13,26 +13,16 @@ import { type ExpenseDraft, useExpenseDraft } from './useExpenseDraft'
 interface ExpenseFormProps {
   /** For the button that saves, which is outside the form. */
   id: string
-  /** Whether it is being saved or deleted right now. */
-  busy: boolean
-  onBusy: (busy: boolean) => void
-  /** Tells whether the notice about a newer version is there, which has to be answered before saving. */
-  onBlocked: (blocked: boolean) => void
   trip: Trip
   currentPersonId: string
   /** The expense to edit. Leave out for a new expense. */
   expense?: Expense
-  /** Gets the version that someone started from. Returns false if there is a newer one by now. */
-  onSave: (expense: NewExpense, version?: number) => Promise<boolean>
+  /** Also gets what was typed, to show it again if saving fails. */
+  onSave: (expense: NewExpense, draft: ExpenseDraft) => void
 }
-
-const changedByOther = 'Iemand anders heeft deze uitgave net gewijzigd.'
 
 export function ExpenseForm({
   id,
-  busy,
-  onBusy,
-  onBlocked,
   trip,
   currentPersonId,
   expense,
@@ -43,7 +33,7 @@ export function ExpenseForm({
   const defaultPayerId = isMember(currentPersonId)
     ? currentPersonId
     : (trip.members[0]?.id ?? currentPersonId)
-  const { draft, setDraft, isChanged, startOver, clearDraft } = useExpenseDraft(
+  const [draft, setDraft] = useExpenseDraft(
     expense?.id ?? trip.id,
     expense
       ? draftFromExpense(expense)
@@ -59,24 +49,6 @@ export function ExpenseForm({
   )
   const [error, setErrorText] = useState('')
 
-  // Someone else changed the expense while this form was open.
-  const isOutdated =
-    !busy && expense !== undefined && draft.version !== undefined && draft.version !== expense.version
-
-  const isBlocked = isOutdated && isChanged
-  // Before the screen is drawn, so the button and the notice change together.
-  useLayoutEffect(() => onBlocked(isBlocked), [isBlocked, onBlocked])
-
-  function showNewVersion() {
-    if (expense) startOver(draftFromExpense(expense))
-    setErrorText('')
-  }
-
-  // Nothing is lost if nothing was typed.
-  useEffect(() => {
-    if (isOutdated && !isChanged) showNewVersion()
-  })
-
   // A saved draft can name a payer who has since been removed from the list.
   const payerId = isMember(draft.payerId) ? draft.payerId : defaultPayerId
   /** Below the title, so it goes there in case someone has scrolled down. */
@@ -88,10 +60,8 @@ export function ExpenseForm({
   // A draft from an older version of the app can be without a date.
   const date = draft.date || today()
 
-  async function save(event: FormEvent) {
+  function save(event: FormEvent) {
     event.preventDefault()
-    // The button is off, but the Enter key still works. The form says why at the top.
-    if (isOutdated) return window.scrollTo(0, 0)
     const cents = parseCents(draft.amount)
     if (cents === null) return setError('Vul een bedrag in, bijvoorbeeld 12,50.')
     if (cents > maxExpenseCents) return setError('Het bedrag mag niet hoger zijn dan €10.000.')
@@ -109,45 +79,24 @@ export function ExpenseForm({
     }
     if (people.every((person) => person.times === 0)) return setError('Kies minstens één persoon.')
 
-    onBusy(true)
-    try {
-      const isSaved = await onSave(
-        {
-          tripId: trip.id,
-          payerId,
-          cents,
-          description,
-          date,
-          inPercent: draft.inPercent,
-          shares: splitAgain(cents, people, expense),
-        },
-        draft.version,
-      )
-      if (isSaved) return clearDraft()
-      setError(changedByOther)
-      onBusy(false)
-    } catch (failure) {
-      setError(
-        isDeletedByOther(failure)
-          ? 'Iemand anders heeft deze uitgave net verwijderd.'
-          : 'De uitgave kon niet worden opgeslagen. Probeer het opnieuw.',
-      )
-      onBusy(false)
-    }
+    if (isOffline()) return setError('Je hebt geen verbinding. Probeer het straks opnieuw.')
+    onSave(
+      {
+        tripId: trip.id,
+        payerId,
+        cents,
+        description,
+        date,
+        inPercent: draft.inPercent,
+        shares: splitAgain(cents, people, expense),
+      },
+      draft,
+    )
   }
 
   return (
     <form id={id} className="form" onSubmit={save} noValidate>
-      {isBlocked ? (
-        <div className="notice" role="alert">
-          <p>{changedByOther}</p>
-          <button className="button secondary" type="button" onClick={showNewVersion}>
-            Nieuwe versie tonen
-          </button>
-        </div>
-      ) : (
-        <ErrorText text={error} />
-      )}
+      <ErrorText text={error} />
       <div className="amount-and-payer">
         <label>
           Bedrag (€)

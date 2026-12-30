@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { recall, remember } from '../../storage'
 
 export interface ExpenseDraft {
   amount: string
@@ -26,45 +27,23 @@ export interface ExpenseDraft {
  * to another page or closing the app discards it.
  */
 export function useExpenseDraft(id: string, initial: ExpenseDraft) {
-  const key = `expense-draft:${id}`
-  const [start, setStart] = useState(initial)
-  const [draft, setDraft] = useState<ExpenseDraft>(() => ({ ...initial, ...readDraft(key) }))
-
-  const isChanged = JSON.stringify(draft) !== JSON.stringify(start)
+  const [start] = useState(initial)
+  const [draft, setDraft] = useState<ExpenseDraft>(() => ({
+    ...initial,
+    ...recall<ExpenseDraft>(`expense-draft:${id}`, 'sessionStorage'),
+  }))
 
   // Leaving the page runs this clean-up; a reload does not.
-  useEffect(() => () => removeDraft(key), [key])
+  useEffect(() => () => keepDraft(id), [id])
 
   useEffect(() => {
-    if (!isChanged) return removeDraft(key)
-    try {
-      sessionStorage.setItem(key, JSON.stringify(draft))
-    } catch {
-      // Storage can be full or blocked. The form still works without it.
-    }
-  }, [key, draft, isChanged])
+    keepDraft(id, JSON.stringify(draft) === JSON.stringify(start) ? undefined : draft)
+  }, [id, draft, start])
 
-  /** Throws away what was typed. */
-  function startOver(from: ExpenseDraft) {
-    setStart(from)
-    setDraft(from)
-  }
-
-  return { draft, setDraft, isChanged, startOver, clearDraft: () => removeDraft(key) }
+  return [draft, setDraft] as const
 }
 
-function removeDraft(key: string) {
-  try {
-    sessionStorage.removeItem(key)
-  } catch {
-    // Nothing was stored.
-  }
-}
-
-function readDraft(key: string): Partial<ExpenseDraft> | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(key) ?? 'null')
-  } catch {
-    return null
-  }
+/** The form opens with this the next time. Without a draft, it starts fresh. */
+export function keepDraft(id: string, draft?: ExpenseDraft) {
+  remember(`expense-draft:${id}`, draft, 'sessionStorage')
 }
