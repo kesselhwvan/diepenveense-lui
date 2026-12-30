@@ -24,12 +24,12 @@ export const services: Service[] = [
     path: 'expenses',
     name: 'WieBetaaltWat',
     component: ExpensesFeature,
-    preload: lists.refresh,
+    preload: lists.refreshIfNeeded,
   },
   {
     path: 'dates',
     name: 'Datumprikker',
     component: DatesFeature,
-    preload: polls.refresh,
+    preload: polls.refreshIfNeeded,
   },
 ]

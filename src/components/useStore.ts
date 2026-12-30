@@ -8,6 +8,6 @@ const noStore = { subscribe: () => () => {}, read: () => nothing }
 export function useStore<T>(store: Store<T> | null): StoreState<T> {
   const { subscribe, read } = store ?? noStore
   const state = useSyncExternalStore<StoreState<T>>(subscribe, read)
-  useEffect(() => void store?.refresh(), [store])
+  useEffect(() => void store?.refreshIfNeeded(), [store])
   return state
 }

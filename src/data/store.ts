@@ -17,6 +17,8 @@ export interface Store<T> {
   subscribe: (onChange: () => void) => () => void
   /** Gets the latest data. Never fails: the state tells how it went. */
   refresh: () => Promise<void>
+  /** The same, unless live updates have kept the data up to date. */
+  refreshIfNeeded: () => Promise<void>
   set: (data: T) => void
   /**
    * Saves a change. With `apply`, the change shows as soon as it is saved;
@@ -33,7 +35,11 @@ const dataFormat = 9
 const prefix = `data:${dataFormat}:`
 const clearers = new Set<() => void>()
 const refreshers = new Map<() => void, number>()
-const renewers = new Map<() => void, () => void>()
+const renewers = new Set<() => void>()
+// Whether live updates arrive, so what is loaded stays right by itself.
+let isLive = false
+// Just in case a signal gets lost.
+const trustedFor = 30 * 1000
 
 let offline = false
 const offlineListeners = new Set<() => void>()
@@ -50,6 +56,8 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
   let saving = 0
   // Another person can log in after clearing, who must not get an old answer.
   let session = 0
+  // When the data was right. Zero if something changed since.
+  let rightAt = 0
 
   function update(changed: Partial<StoreState<T>>) {
     state = { ...state, ...changed }
@@ -77,6 +85,7 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
         // A change that is still being saved asks for the latest data itself.
         if (saving > 0) return
         set(data)
+        rightAt = Date.now()
         update({ failed: false, isLatest: true })
       } catch {
         if (startedIn !== session) return
@@ -98,6 +107,7 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
 
   async function save<R>(action: () => Promise<R>): Promise<R> {
     version++
+    rightAt = 0
     saving++
     const turn = queue.then(action)
     queue = turn.catch(() => {})
@@ -106,17 +116,22 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
     } finally {
       version++
       saving--
+      // The change can also matter to what other stores have.
+      renewers.forEach((other) => other !== renew && other())
     }
   }
 
-  renewers.set(refresh, () => {
+  function renew() {
     // An answer that is still on its way can be from before the change.
     version++
-    void refresh()
-  })
+    rightAt = 0
+    if (refreshers.has(refresh)) void refresh()
+  }
+  renewers.add(renew)
 
   clearers.add(() => {
     session++
+    rightAt = 0
     busy = undefined
     text = undefined
     update({ data: undefined, failed: false, isLatest: false })
@@ -136,6 +151,9 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
       }
     },
     refresh,
+    async refreshIfNeeded() {
+      if (!isLive || Date.now() - rightAt > trustedFor) await refresh()
+    },
     set,
     async change(action, apply) {
       const result = await save(action)
@@ -190,9 +208,14 @@ function setOffline(value: boolean) {
   offlineListeners.forEach((listener) => listener())
 }
 
-/** Gets the latest data for the open page, because something changed just now. */
-export function renewOpenStores() {
-  refreshers.forEach((_, refresh) => renewers.get(refresh)?.())
+/** Something changed just now. The open page gets the latest data, the others when they open. */
+export function renewStores() {
+  renewers.forEach((renew) => renew())
+}
+
+/** Whether changes by others come in by themselves from now on. */
+export function setLive(value: boolean) {
+  isLive = value
 }
 
 /** Brings the open page up to date when someone returns to the app. */

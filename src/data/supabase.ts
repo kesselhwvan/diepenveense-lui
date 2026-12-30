@@ -39,11 +39,15 @@ export async function openRealtime() {
   return client
 }
 
+/** Tells this open app from others. The database repeats it in its signal for a change. */
+export const appId = Math.random().toString(36).slice(2)
+
 async function fetchAsCurrentUser(input: RequestInfo | URL, init?: RequestInit) {
   const { data } = await auth.getSession()
   const headers = new Headers(init?.headers)
   headers.set('apikey', publishableKey)
   headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`)
+  headers.set('x-app', appId)
   if (isAsMember()) headers.set('x-as-member', '1')
   // A change goes on if someone closes the app right after saving.
   return fetch(input, { ...init, headers, keepalive: init?.method === 'POST' })

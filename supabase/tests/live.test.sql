@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'anna@example.com'),
@@ -99,7 +99,14 @@ select is((select name from polls), 'Borrel', 'a date poll keeps its name too');
 
 select set_config('realtime.topic', 'changes', true);
 select ok((select count(*) > 0 from realtime.messages), 'someone who is logged in can listen');
-select is((select count(*)::int from realtime.messages where payload <> '{}'), 0, 'and hears no details');
+select is((select count(*)::int from realtime.messages 
+  where payload - 'by' <> '{}' or payload ->> 'by' is not null), 0, 'and hears no details');
+select set_config('request.headers', json_build_object('x-app', repeat('x', 100))::text, true);
+select pg_temp.signals();
+select set_trip_locked(current_setting('test.trip')::uuid, true);
+select is((select payload from realtime.messages order by id desc limit 1),
+  jsonb_build_object('by', repeat('x', 36)), 'except which open app did it, at most 36 letters');
+select set_trip_locked(current_setting('test.trip')::uuid, false);
 select throws_ok($$ insert into realtime.messages (topic, extension) values ('changes', 'broadcast') $$,
   '42501', null, 'but cannot send');
 select set_config('realtime.topic', 'x', true);

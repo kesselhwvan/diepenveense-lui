@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { version } from './package.json' with { type: 'json' }
+import packageJson from './package.json' with { type: 'json' }
 
 // The part of the web address after the domain. Change to '/' on a custom domain.
 const basePath = '/diepenveense-lui/'
@@ -42,7 +42,7 @@ function showPageFirst(): Plugin {
 
 export default defineConfig({
   base: basePath,
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
   plugins: [
     react(),
     showPageFirst(),

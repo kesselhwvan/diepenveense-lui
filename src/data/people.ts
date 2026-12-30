@@ -113,14 +113,16 @@ function withoutAdmin(person: PersonAccess, enabled: ServicePath[]): PersonAcces
   return { ...person, isOwner: false, rights: { ...rights, admin: false } }
 }
 
+async function changeRights(name: string, parameters: Record<string, unknown>) {
+  await call(name, parameters)
+  // An answer that is still on its way can be from before this change.
+  busy = undefined
+}
+
 /** Admins only. Only the owner can make someone an admin. */
 export function setAccess(personId: string, right: Right, allowed: boolean): Promise<void> {
   return access.changeAtOnce(
-    async () => {
-      await call('set_access', { p_user_id: personId, p_right: right, p_allowed: allowed })
-      // An answer that is still on its way can be from before this change.
-      busy = undefined
-    },
+    () => changeRights('set_access', { p_user_id: personId, p_right: right, p_allowed: allowed }),
     (data) => {
       const people = data.people.map((person) =>
         person.id === personId
@@ -135,7 +137,7 @@ export function setAccess(personId: string, right: Right, allowed: boolean): Pro
 /** Admins only. Turns a service on or off for everyone but the owner. People can be changed after. */
 export function setServiceEnabled(service: ServicePath, enabled: boolean): Promise<void> {
   return access.changeAtOnce(
-    () => call('set_service_enabled', { p_service: service, p_enabled: enabled }),
+    () => changeRights('set_service_enabled', { p_service: service, p_enabled: enabled }),
     (data) => {
       const others = data.enabled.filter((other) => other !== service)
       const people = data.people.map((person) =>
