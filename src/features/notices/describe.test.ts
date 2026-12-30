@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { describeNotice, formatAgo, noticePath } from './describe'
 import type { Notice } from './types'
 
@@ -11,9 +11,14 @@ const notice: Notice = {
   actorName: 'Anna',
   description: null,
   cents: null,
+  picked: null,
   at: '2027-01-09T12:00:00',
   seen: false,
 }
+
+// The year is only there if it is another one.
+beforeEach(() => void vi.useFakeTimers({ now: new Date(2027, 0, 9) }))
+afterEach(() => void vi.useRealTimers())
 
 function text(changed: Partial<Notice>): string {
   const { before, after } = describeNotice({ ...notice, ...changed })
@@ -29,6 +34,11 @@ it('says what happened', () => {
   expect(text({ kind: 'expense', cents: 400, description: 'Bier' })).toBe(
     'Anna heeft Bier toegevoegd aan Reis. Jouw deel: €4,00.',
   )
+  expect(text({ kind: 'picked', picked: { day: '2027-03-13', days: 2 } })).toBe(
+    'Reis is geprikt: za 13 – zo 14 mrt.',
+  )
+  expect(text({ kind: 'picked' })).toBe('Reis is geprikt.')
+  expect(text({ kind: 'later' as Notice['kind'] })).toBe('Er is iets nieuws bij Reis.')
   expect(text({ kind: 'settled', cents: 0 })).toBe('Reis is verrekend. Je hoeft niets te betalen.')
 })
 

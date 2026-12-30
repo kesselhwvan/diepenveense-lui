@@ -1075,7 +1075,7 @@ h2 {
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.125rem;
   text-align: center;
 }
@@ -1085,7 +1085,7 @@ h2 {
 }
 
 .calendar button {
-  min-width: 2.5rem;
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -1126,10 +1126,6 @@ h2 {
   overflow-wrap: anywhere;
 }
 
-.favorites {
-  border-left: 0.375rem solid var(--color-highlight);
-}
-
 /* A little lower than other buttons, so many dates fit on the screen. */
 .answer button {
   min-width: var(--touch-size);
@@ -1142,8 +1138,337 @@ h2 {
   font-weight: 700;
 }
 
-.answer button:first-child[aria-pressed='true'] {
+/* No, maybe and yes each have their color. */
+.answer .no,
+.answer .maybe,
+.answer .yes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.answer button + button {
+  border-left: 0;
+}
+
+.answer svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.answer [aria-pressed='true'] svg {
+  stroke-width: 3;
+}
+
+.answer .no[aria-pressed='true'],
+.answer-bar .no {
+  background: var(--color-negative);
+}
+
+.answer .maybe[aria-pressed='true'],
+.answer-bar .maybe {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+
+.answer .yes[aria-pressed='true'],
+.answer-bar .yes {
   background: var(--color-positive);
+}
+
+.count-yes,
+.count-maybe,
+.count-no {
+  white-space: nowrap;
+}
+
+.count-yes {
+  color: var(--color-positive);
+  font-weight: 700;
+}
+
+.count-no {
+  color: var(--color-negative);
+}
+
+.reason {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--space-medium));
+  min-height: 2.75rem;
+  margin: 0 var(--space-medium) var(--space-small);
+  padding: 0 var(--space-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: inherit;
+  font: inherit;
+}
+
+.answered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  color: var(--color-muted);
+}
+
+.answered .button {
+  width: auto;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0 var(--space-medium);
+}
+
+.month {
+  margin: var(--space-medium) 0 0.375rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.month::first-letter {
+  text-transform: uppercase;
+}
+
+.ranking {
+  padding: 0;
+}
+
+.ranked-date {
+  display: flex;
+  gap: var(--space-medium);
+  width: 100%;
+  padding: 0.75rem var(--space-medium);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.place {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-pressed-row);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.place.best {
+  background: var(--color-highlight);
+}
+
+.ranked-date-text {
+  flex: 1;
+}
+
+.ranked-date small {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.answer-bar {
+  display: flex;
+  height: 0.625rem;
+  margin: 0.375rem 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-pressed-row);
+}
+
+/* Level with the text above it. */
+.ranked-date-details {
+  padding: 0 var(--space-medium) var(--space-medium) calc(2.25rem + 2 * var(--space-medium));
+}
+
+.who-can {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.who-can li {
+  position: relative;
+  padding: 0.125rem 0 0.125rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.who-can li::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.who-can .yes::before {
+  background: var(--color-positive);
+}
+
+.who-can .maybe::before {
+  background: var(--color-highlight);
+}
+
+.who-can .no::before {
+  background: var(--color-negative);
+}
+
+.picked-date {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-medium);
+  border: 2px solid var(--color-positive);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.picked-date small {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.picked-date strong {
+  font-size: var(--font-size-page-title);
+}
+
+/* Choosing dates. */
+.choose-dates p {
+  margin: var(--space-medium) 0 var(--space-small);
+}
+
+.calendar .weekday {
+  min-height: 2.25rem;
+  margin-bottom: 0.25rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+}
+
+/* The days of one weekend are one block. */
+.calendar button.joined {
+  margin-right: -0.125rem;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.calendar button.joined + button {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.chips,
+.weekdays,
+.months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+}
+
+.weekdays,
+.months {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.weekdays + .chips {
+  margin-top: var(--space-small);
+}
+
+.months {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.chips button,
+.calendar .chips button,
+.weekdays button,
+.months button {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.weekdays button,
+.months button {
+  padding: 0;
+  border-radius: var(--radius);
+}
+
+.chips button[aria-pressed='true'],
+.calendar .chips button[aria-pressed='true'],
+.weekdays button[aria-pressed='true'],
+.months button[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.chips button:disabled,
+.calendar .chips button:disabled {
+  color: var(--color-border);
+}
+
+.choose-dates > .button,
+.who-can + .button,
+section + .button {
+  margin-top: var(--space-medium);
+}
+
+.repeat {
+  margin-top: var(--space-medium);
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.frequency button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+}
+
+.from-to,
+.two-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-medium);
+  margin-top: var(--space-medium);
+}
+
+.two-buttons .button {
+  margin: 0;
+}
+
+.chosen > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-small);
 }
 
 /* Feedback for a tap: buttons light up dark at once and fade back. src/press.ts sets data-pressed. */

@@ -5,6 +5,7 @@ import { pushKinds, setPushKind, type PushKind } from '../../data/push'
 const kinds: { kind: PushKind; name: string; receiver: string }[] = [
   { kind: 'added_trip', name: 'Toegevoegd aan een lijst', receiver: 'Aan wie is toegevoegd' },
   { kind: 'added_poll', name: 'Toegevoegd aan een datumprikker', receiver: 'Aan wie is toegevoegd' },
+  { kind: 'picked', name: 'Datum geprikt', receiver: 'Aan iedereen op de datumprikker' },
   { kind: 'ready', name: 'Iedereen is klaar', receiver: 'Aan iedereen op de lijst' },
   { kind: 'settled', name: 'Lijst verrekend', receiver: 'Aan iedereen op de lijst' },
   { kind: 'expense', name: 'Nieuwe uitgave', receiver: 'Aan wie meebetaalt' },

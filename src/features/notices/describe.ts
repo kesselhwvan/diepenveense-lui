@@ -1,4 +1,4 @@
-import { formatDay } from '../../components/days'
+import { formatDay, formatShortDays } from '../../components/days'
 import { formatCents } from '../expenses/money'
 import type { Notice } from './types'
 
@@ -6,15 +6,23 @@ import type { Notice } from './types'
  * The text around the name of the list or date poll. Keep the wording in step
  * with the push notifications: supabase/functions/push/message.ts.
  */
-export function describeNotice({ kind, actorName, description, cents }: Notice): { before: string; after: string } {
+export function describeNotice({ kind, actorName, description, cents, picked }: Notice): { before: string; after: string } {
   const actor = actorName ?? 'Iemand'
   switch (kind) {
+    default:
+      // A kind from a newer version of the app.
+      return { before: 'Er is iets nieuws bij ', after: '.' }
     case 'added':
       return { before: `${actor} heeft je toegevoegd aan `, after: '' }
     case 'ready':
       return { before: 'Iedereen is klaar met ', after: '. Jullie kunnen verrekenen.' }
     case 'settled':
       return { before: '', after: ` is verrekend. ${describeResult(cents ?? 0)}` }
+    case 'picked':
+      return {
+        before: '',
+        after: picked ? ` is geprikt: ${formatShortDays(picked.day, picked.days)}.` : ' is geprikt.',
+      }
     case 'expense':
       return {
         before: `${actor} heeft ${description || 'een uitgave'} toegevoegd aan `,

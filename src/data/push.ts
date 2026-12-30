@@ -153,7 +153,7 @@ export function openTappedPages() {
 }
 
 /** The kinds of notifications. Admins choose which ones are sent. */
-export type PushKind = 'added_trip' | 'added_poll' | 'ready' | 'settled' | 'expense'
+export type PushKind = 'added_trip' | 'added_poll' | 'ready' | 'settled' | 'expense' | 'picked'
 
 export const pushKinds = createStore<PushKind[]>('push-kinds', async () => {
   const { data } = await db

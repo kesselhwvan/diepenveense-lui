@@ -1,3 +1,4 @@
+import type { Choice } from '../features/dates/choices'
 import type { Notice } from '../features/notices/types'
 import { createStore } from './store'
 import { call, db } from './supabase'
@@ -10,7 +11,7 @@ interface NoticeRow {
   seen: boolean
   actor: { display_name: string } | null
   trips: { id: string; name: string } | null
-  polls: { id: string; name: string } | null
+  polls: { id: string; name: string; poll_dates?: Choice[] } | null
   expenses: { description: string } | null
 }
 
@@ -20,7 +21,8 @@ const mostShown = 20
 export const notices = createStore<Notice[]>('notices', async () => {
   const { data } = await db
     .from('notices')
-    .select('id, kind, cents, at, seen, actor:profiles!actor_id (display_name), trips (id, name), polls (id, name), expenses (description)')
+    .select('id, kind, cents, at, seen, actor:profiles!actor_id (display_name), trips (id, name), polls (id, name, poll_dates (day, days)), expenses (description)')
+    .eq('polls.poll_dates.picked', true)
     .order('id', { ascending: false })
     .limit(mostShown)
     .overrideTypes<NoticeRow[], { merge: false }>()
@@ -37,6 +39,7 @@ export const notices = createStore<Notice[]>('notices', async () => {
       actorName: row.actor?.display_name ?? null,
       description: row.expenses?.description ?? null,
       cents: row.cents,
+      picked: row.polls?.poll_dates?.[0] ?? null,
       at: row.at,
       seen: row.seen,
     }

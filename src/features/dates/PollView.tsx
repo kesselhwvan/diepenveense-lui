@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { formatShortDay } from '../../components/days'
+import { ActionButton } from '../../components/ActionButton'
+import { formatDay, formatShortDays } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
-import { addPollDates, answerPoll } from '../../data/polls'
+import { addPollDates, answerPoll, answerRest, pickPollDate } from '../../data/polls'
 import { AddDates } from './AddDates'
-import { PollDateRow } from './PollDateRow'
-import { bestDays, countYes, progress } from './polls'
-import type { Poll } from './types'
+import { AnswerRow } from './AnswerRow'
+import { WhoCan } from './Favorites'
+import type { Answer, Poll, PollDate } from './types'
 
 interface PollViewProps {
   poll: Poll
@@ -13,89 +14,112 @@ interface PollViewProps {
   answererId?: string
 }
 
-export function PollView({ poll, answererId }: PollViewProps) {
+function useAnswer(poll: Poll) {
   const [error, setError] = useState('')
-
-  /** Returns whether the change was saved. */
-  async function change(save: Promise<void>): Promise<boolean> {
+  async function answer(day: string, given: Answer, reason: string | null) {
     setError('')
     try {
-      await save
-      return true
+      await answerPoll(poll.id, day, given, reason)
     } catch {
       setError('Opslaan is niet gelukt. Probeer het opnieuw.')
-      return false
     }
   }
-
-  return (
-    <>
-      <Favorites poll={poll} />
-      <Progress poll={poll} />
-      <h2>Datums</h2>
-      <ul className="list">
-        {poll.dates.map((date) => (
-          <PollDateRow
-            key={date.day}
-            date={date}
-            answererId={answererId}
-            onAnswer={(available) => change(answerPoll(poll.id, date.day, available))}
-          />
-        ))}
-      </ul>
-      <ErrorText text={error} />
-      <AddDates
-        taken={poll.dates.map((date) => date.day)}
-        onAdd={(days) => change(addPollDates(poll.id, days))}
-      />
-    </>
-  )
+  return { error, answer }
 }
 
-const mostFavorites = 3
-
-/** The date that suits most people, or a few if these suit equally many. */
-function Favorites({ poll }: { poll: Poll }) {
-  const best = bestDays(poll.dates)
-  if (best.length === 0) return null
-  const favorites = poll.dates.filter((date) => best.includes(date.day))
-  const others = favorites.length - mostFavorites
+/** All dates in order, so nothing moves while someone answers. */
+export function Answers({ poll, answererId }: PollViewProps) {
+  const { error, answer } = useAnswer(poll)
+  const open = poll.dates.filter(
+    (date) => !date.answers.some((other) => other.personId === answererId),
+  ).length
+  const months = [...new Set(poll.dates.map((date) => date.day.slice(0, 7)))]
 
   return (
     <>
-      <h2>Favoriet</h2>
-      <ul className="list favorites">
-        {favorites.slice(0, mostFavorites).map((date) => (
-          <li key={date.day} className="list-row">
-            <strong>{formatShortDay(date.day)}</strong>
-            <span>
-              {countYes(date)} van {poll.members.length} kunnen
-            </span>
-          </li>
-        ))}
-      </ul>
-      {others > 0 && (
-        <p>
-          En nog {others} {others === 1 ? 'datum' : 'datums'} met evenveel keer ja.
-        </p>
+      {answererId && (
+        <div className="answered">
+          <span>
+            {open === 0
+              ? 'Je hebt alles ingevuld.'
+              : `${poll.dates.length - open} van ${poll.dates.length} ingevuld`}
+          </span>
+          {open > 0 && (
+            <ActionButton
+              label="Rest op ja"
+              look="secondary"
+              action={() => answerRest(poll.id)}
+              errorText="Dat is niet gelukt. Probeer het opnieuw."
+            />
+          )}
+        </div>
       )}
+      <ErrorText text={error} />
+      {months.map((month) => (
+        <section key={month}>
+          <h2 className="month">
+            {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
+          </h2>
+          <ul className="list">
+            {poll.dates
+              .filter((date) => date.day.startsWith(month))
+              .map((date) => (
+                <AnswerRow
+                  key={date.day}
+                  date={date}
+                  answererId={answererId}
+                  onAnswer={(given, reason) => answer(date.day, given, reason)}
+                />
+              ))}
+          </ul>
+        </section>
+      ))}
+      <AddDates taken={poll.dates} onAdd={(choices) => addPollDates(poll.id, choices)} />
     </>
   )
 }
 
-/** How many people have answered every date, and who still has to. */
-function Progress({ poll }: { poll: Poll }) {
-  const { done, waiting } = progress(poll)
-  const names = waiting.map(({ person, answered }) =>
-    answered === 0 ? person.name : `${person.name} (${answered} van ${poll.dates.length})`,
-  )
+interface PickedDateProps extends PollViewProps {
+  date: PollDate
+  canPick: boolean
+}
 
+/** The final date, and who comes. People can still change their answer. */
+export function PickedDate({ poll, date, answererId, canPick }: PickedDateProps) {
+  const { error, answer } = useAnswer(poll)
+  const long = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } as const
   return (
     <>
-      <h2>
-        Ingevuld: {done.length} van {poll.members.length}
-      </h2>
-      <p>{names.length === 0 ? 'Iedereen heeft alles ingevuld.' : `Nog niet: ${names.join(', ')}`}</p>
+      <div className="picked-date">
+        <small>Geprikt</small>
+        <strong>
+          {date.days === 1 ? formatDay(date.day, long) : formatShortDays(date.day, date.days)}
+        </strong>
+      </div>
+      <h2>Wie komt er?</h2>
+      <WhoCan poll={poll} date={date} />
+      {answererId && (
+        <>
+          <h2>Kun jij erbij zijn?</h2>
+          <ul className="list">
+            <AnswerRow
+              date={date}
+              answererId={answererId}
+              onAnswer={(given, reason) => answer(date.day, given, reason)}
+            />
+          </ul>
+        </>
+      )}
+      <ErrorText text={error} />
+      {canPick && (
+        <ActionButton
+          label="Toch een andere datum"
+          look="secondary"
+          question="Deze datum loslaten? Daarna kun je een andere prikken."
+          action={() => pickPollDate(poll.id, null)}
+          errorText="Dat is niet gelukt. Probeer het opnieuw."
+        />
+      )}
     </>
   )
 }

@@ -97,6 +97,9 @@ const row: PushRow = {
 
 it.each([
   [{}, 'Anna heeft je toegevoegd.'],
+  [{ kind: 'picked', picked_day: '2027-03-13', picked_days: 1 }, 'Geprikt: zaterdag 13 maart.'],
+  [{ kind: 'picked', picked_day: '2027-07-31', picked_days: 2 }, 'Geprikt: za 31 jul t/m zo 1 aug.'],
+  [{ kind: 'picked' }, 'De datum is geprikt.'],
   [{ actor_name: null }, 'Iemand heeft je toegevoegd.'],
   [{ kind: 'ready' }, 'Iedereen is klaar. Jullie kunnen verrekenen.'],
   [{ kind: 'settled', cents: -2900 }, 'Verrekend. Jij betaalt €29,00.'],

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(41);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a003', 'anna@example.com'),
@@ -110,6 +110,16 @@ select pg_temp.log_in('a');
 select delete_expense(current_setting('test.expense')::uuid);
 select pg_temp.log_in('b');
 select is((select count(*)::int from notices where kind = 'expense'), 0, 'the notice goes with the expense');
+
+-- Picking the date of a poll.
+select pg_temp.log_in('a');
+select set_config('test.poll', create_poll('Borrel', '{2027-03-13}', array[pg_temp.person('b')], false, '{2}')::text, true);
+select pg_temp.collect();
+select pick_poll_date(current_setting('test.poll')::uuid, '2027-03-13');
+reset role;
+create temporary table picked as select kind, picked_day, picked_days from collect_push(pg_temp.job());
+select is((select concat_ws(' ', kind, picked_day, picked_days) from picked), 'picked 2027-03-13 2', 'says which date was picked');
+set local role authenticated;
 
 -- Settling, without access, and another person on the same phone.
 select pg_temp.log_in('a');
