@@ -27,30 +27,22 @@ export interface ExpenseDraft {
  */
 export function useExpenseDraft(id: string, initial: ExpenseDraft) {
   const key = `expense-draft:${id}`
-  const [start, setStart] = useState(initial)
+  const [start] = useState(initial)
   const [draft, setDraft] = useState<ExpenseDraft>(() => ({ ...initial, ...readDraft(key) }))
-
-  const isChanged = JSON.stringify(draft) !== JSON.stringify(start)
 
   // Leaving the page runs this clean-up; a reload does not.
   useEffect(() => () => removeDraft(key), [key])
 
   useEffect(() => {
-    if (!isChanged) return removeDraft(key)
+    if (JSON.stringify(draft) === JSON.stringify(start)) return removeDraft(key)
     try {
       sessionStorage.setItem(key, JSON.stringify(draft))
     } catch {
       // Storage can be full or blocked. The form still works without it.
     }
-  }, [key, draft, isChanged])
+  }, [key, draft, start])
 
-  /** Throws away what was typed. */
-  function startOver(from: ExpenseDraft) {
-    setStart(from)
-    setDraft(from)
-  }
-
-  return { draft, setDraft, isChanged, startOver, clearDraft: () => removeDraft(key) }
+  return { draft, setDraft, clearDraft: () => removeDraft(key) }
 }
 
 function removeDraft(key: string) {

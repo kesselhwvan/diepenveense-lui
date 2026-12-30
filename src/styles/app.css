@@ -562,6 +562,11 @@ button.text-link {
   padding: 0.75rem var(--space-small) 0.75rem var(--space-medium);
 }
 
+/* Someone else is changing it. */
+.expense-row.taken {
+  opacity: 0.55;
+}
+
 /* Both sides have the same lines, with room between them. */
 .expense-row .expense-text,
 .expense-row .amount {

@@ -26,6 +26,7 @@ interface ExpenseRow {
   in_percent: boolean
   version: number
   expense_shares: { user_id: string; times: number; cents: number }[]
+  expense_editors: { user_id: string } | null
 }
 
 interface LogRow {
@@ -44,7 +45,7 @@ export interface Lists extends People {
 }
 
 const expenseColumns =
-  'id, trip_id, payer_id, created_by, cents, description, expense_date, in_percent, version, expense_shares (user_id, times, cents)'
+  'id, trip_id, payer_id, created_by, cents, description, expense_date, in_percent, version, expense_shares (user_id, times, cents), expense_editors (user_id)'
 
 export const lists = createStore<Lists>('lists', async () => {
   const [people, trips, expenses] = await Promise.all([
@@ -63,6 +64,7 @@ export const lists = createStore<Lists>('lists', async () => {
         .select(`${expenseColumns}, trips!inner()`)
         .eq('trips.settled', false)
         .eq('trips.deleted', false)
+        .gt('expense_editors.until', 'now')
         .order('expense_date', { ascending: false })
         .order('created_at', { ascending: false })
         .order('id')
@@ -122,14 +124,9 @@ export function isTooManyTrips(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'DL001'
 }
 
-/** Whether a change failed because someone else changed the same expense first. */
+/** Whether a change failed because someone else changed or deleted the same expense first. */
 export function isChangedByOther(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === 'DL002'
-}
-
-/** Whether a change failed because someone else deleted the expense first. */
-export function isDeletedByOther(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === 'P0002'
+  return ['DL002', 'P0002'].includes((error as { code?: string } | null)?.code ?? '')
 }
 
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
@@ -239,15 +236,24 @@ export async function saveExpense(
       ...data,
       expenses: (expenseId
         ? data.expenses.map((old) => 
-            old.id === id ? { ...old, ...expense, version: old.version + 1 } : old,
+            old.id === id ? { ...old, ...expense, version: old.version + 1, editorId: null } : old,
           )
         : [
-            { ...expense, id, enteredById: data.currentPersonId, version: 1 },
+            { ...expense, id, enteredById: data.currentPersonId, version: 1, editorId: null },
             ...data.expenses,
           ]
       ).sort((a, b) => b.date.localeCompare(a.date)),
     }),
   )
+}
+
+/** Starts or goes on with changing an expense. Returns who has it, which can be someone else. */
+export function startEdit(expenseId: string): Promise<string> {
+  return call<string>('start_edit', { p_expense_id: expenseId })
+}
+
+export function stopEdit(expenseId: string): Promise<void> {
+  return call('stop_edit', { p_expense_id: expenseId })
 }
 
 export function deleteExpense(expenseId: string): Promise<void> {
@@ -313,6 +319,7 @@ function toExpense(row: ExpenseRow, people: Person[]): Expense {
     date: row.expense_date,
     inPercent: row.in_percent,
     version: row.version,
+    editorId: row.expense_editors?.user_id ?? null,
     shares: row.expense_shares
       .map((share) => ({ personId: share.user_id, times: share.times, cents: share.cents }))
       .sort((a, b) => position(a.personId) - position(b.personId)),

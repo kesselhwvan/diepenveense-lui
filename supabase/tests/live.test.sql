@@ -113,7 +113,7 @@ select is((select string_agg(relname, ',' order by relname) from pg_class
 select is((select string_agg(relname, ',' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
       select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'check_access')),
-  'notices,profiles,push_kinds,push_phones,services,trip_log', 'only tables that nobody writes to directly have no check');
+  'expense_editors,notices,profiles,push_kinds,push_phones,services,trip_log', 'only tables that nobody writes to directly have no check');
 
 set local role anon;
 select set_config('realtime.topic', 'changes', true);
