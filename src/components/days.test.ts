@@ -20,7 +20,7 @@ it('shows the year only if it is not this one', () => {
 
 it('writes a weekend as one, also across months', () => {
   expect(formatShortDays('2027-03-13', 1)).toBe('za 13 mrt')
-  expect(formatShortDays('2027-03-13', 2)).toBe('za 13 – zo 14 mrt')
-  expect(formatShortDays('2027-07-30', 3)).toBe('vr 30 jul – zo 1 aug')
-  expect(formatShortDays('2027-12-31', 3)).toBe('vr 31 dec – zo 2 jan 2028')
+  expect(formatShortDays('2027-03-13', 2)).toBe('za 13 t/m zo 14 mrt')
+  expect(formatShortDays('2027-07-30', 3)).toBe('vr 30 jul t/m zo 1 aug')
+  expect(formatShortDays('2027-12-31', 3)).toBe('vr 31 dec t/m zo 2 jan 2028')
 })

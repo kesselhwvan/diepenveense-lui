@@ -1,19 +1,20 @@
 import { Calendar } from '../../components/Calendar'
 import { DateField } from '../../components/DateField'
 import { addDays, formatDay, toDay, today } from '../../components/days'
+import { Switch } from '../../components/Switch'
 import {
   chosen,
   daysOf,
+  haveNeighbors,
+  isOver,
   nothingSelected,
   periodOf,
   toggleDay,
   toggleMonth,
-  togglePattern,
+  toggleWeekday,
   weekdays,
-  weekends,
   type Choice,
   type Frequency,
-  type Pattern,
   type Period,
   type Selection,
 } from './choices'
@@ -36,30 +37,38 @@ interface ChooseDatesProps {
  * calendar below it shows the result, in which single days can still be changed.
  */
 export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProps) {
-  const { patterns, frequency, months, period } = selection
+  const { frequency, months, period } = selection
   const choices = chosen(selection, taken, today())
   const shownPeriod = periodOf(selection)
   const start = shownPeriod && shownPeriod.from > today() ? shownPeriod.from : today()
   const change = (changed: Partial<Selection>) => onChange({ ...selection, ...changed })
 
-  const patternButton = (pattern: Pattern) => (
-    <button
-      key={pattern.name}
-      type="button"
-      aria-pressed={patterns.includes(pattern)}
-      onClick={() => onChange(togglePattern(selection, pattern))}
-    >
-      {pattern.name}
-    </button>
-  )
-
   return (
     <div className="choose-dates">
-      <h3>Welke dagen?</h3>
-      <div className="weekdays">{weekdays.map(patternButton)}</div>
-      <div className="chips">{weekends.map(patternButton)}</div>
+      <h3>Dagen</h3>
+      <div className="weekdays">
+        {weekdays.map((name, weekday) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={selection.weekdays.includes(weekday)}
+            onClick={() => onChange(toggleWeekday(selection, weekday))}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {haveNeighbors(selection.weekdays) && (
+        <label className="together">
+          Samen als 1 keuze
+          <Switch
+            isOn={selection.areTogether}
+            onChange={(areTogether) => change({ areTogether })}
+          />
+        </label>
+      )}
 
-      <h3>Hoe vaak?</h3>
+      <h3>Herhaling</h3>
       <div className="answer frequency">
         {frequencies.map((other) => (
           <button
@@ -73,19 +82,23 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
         ))}
       </div>
 
-      <h3>Wanneer?</h3>
+      <h3>Maand(en)</h3>
       <div className="months">
-        {nextMonths().map((month) => (
-          <button
-            key={month}
-            type="button"
-            aria-pressed={!period && months.includes(month)}
-            aria-label={formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
-            onClick={() => onChange(toggleMonth(selection, month))}
-          >
-            {formatDay(`${month}-01`, { month: 'short' })}
-          </button>
-        ))}
+        {nextMonths().map((month) => {
+          const isPast = isOver(selection, month, today())
+          return (
+            <button
+              key={month}
+              type="button"
+              disabled={isPast}
+              aria-pressed={!period && !isPast && months.includes(month)}
+              aria-label={formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
+              onClick={() => onChange(toggleMonth(selection, month))}
+            >
+              {formatDay(`${month}-01`, { month: 'short' })}
+            </button>
+          )
+        })}
       </div>
       {period ? (
         <FromTo period={period} onChange={(changed) => change({ period: changed })} />
@@ -128,8 +141,8 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
 function describe(selection: Selection, count: number): string {
   if (count > 0) return `${count} ${count === 1 ? 'datum' : 'datums'} gekozen`
   const hasPeriod = periodOf(selection) !== null
-  if (selection.patterns.length > 0 && !hasPeriod) return 'Kies nog wanneer'
-  if (selection.patterns.length === 0 && hasPeriod) return 'Kies nog welke dagen'
+  if (selection.weekdays.length > 0 && !hasPeriod) return 'Kies nog een maand'
+  if (selection.weekdays.length === 0 && hasPeriod) return 'Kies nog een dag'
   return 'Nog geen datums gekozen'
 }
 

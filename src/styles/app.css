@@ -1395,14 +1395,6 @@ h2 {
   border-bottom-left-radius: 0;
 }
 
-.chips,
-.weekdays,
-.months {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-small);
-}
-
 .weekdays,
 .months {
   display: grid;
@@ -1410,39 +1402,50 @@ h2 {
   gap: 0.375rem;
 }
 
-.weekdays + .chips {
-  margin-top: var(--space-small);
-}
-
 .months {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.chips button,
 .weekdays button,
 .months button {
   min-width: 0;
   min-height: 2.5rem;
-  padding: 0 0.75rem;
+  padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
+  border-radius: var(--radius);
   background: var(--color-surface);
   color: inherit;
   font: inherit;
   font-size: 0.9375rem;
 }
 
-.weekdays button,
-.months button {
-  padding: 0;
-  border-radius: var(--radius);
-}
-
-.chips button[aria-pressed='true'],
 .weekdays button[aria-pressed='true'],
 .months button[aria-pressed='true'] {
   background: var(--color-text);
   color: var(--color-surface);
+}
+
+/* A line from corner to corner: the chosen days do not come anymore in this month. */
+.months button:disabled {
+  background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--color-text) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    )
+    var(--color-surface);
+  color: var(--color-muted);
+}
+
+.form .together {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-size);
+}
+
+.form .together .toggle {
+  margin: 0;
 }
 
 .who-can + .button,
@@ -1474,6 +1477,11 @@ summary {
   transition:
     background-color 0.25s,
     color 0.25s;
+}
+
+/* What is on or off changes at once. */
+button[aria-pressed] {
+  transition: none;
 }
 
 /* Who can use what: a name with a switch in each column. */

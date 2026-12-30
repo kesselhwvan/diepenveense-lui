@@ -42,7 +42,7 @@ export function NewPollPage() {
           }}
         >
           <fieldset>
-            <legend>Welke datums?</legend>
+            <legend>Selecteer datums</legend>
             <ChooseDates selection={selection} onChange={setSelection} />
           </fieldset>
         </GroupForm>

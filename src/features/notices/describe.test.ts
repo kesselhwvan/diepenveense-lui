@@ -35,7 +35,7 @@ it('says what happened', () => {
     'Anna heeft Bier toegevoegd aan Reis. Jouw deel: €4,00.',
   )
   expect(text({ kind: 'picked', picked: { day: '2027-03-13', days: 2 } })).toBe(
-    'Reis is geprikt: za 13 – zo 14 mrt.',
+    'Reis is geprikt: za 13 t/m zo 14 mrt.',
   )
   expect(text({ kind: 'picked' })).toBe('Reis is geprikt.')
   expect(text({ kind: 'later' as Notice['kind'] })).toBe('Er is iets nieuws bij Reis.')
