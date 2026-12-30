@@ -66,10 +66,3 @@ export function withAnswer(
     dates: poll.dates.map((date) => (date.day === day ? { ...date, answers: answers(date) } : date)),
   }
 }
-
-/** The poll with yes for every date that this person has not answered. */
-export function withRest(poll: Poll, personId: string): Poll {
-  return poll.dates
-    .filter((date) => !date.answers.some((answer) => answer.personId === personId))
-    .reduce((changed, date) => withAnswer(changed, date.day, personId, 'yes'), poll)
-}
