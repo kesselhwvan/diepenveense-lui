@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Calendar } from '../../components/Calendar'
 import { DateField } from '../../components/DateField'
-import { addDays, formatDay, toDay, today } from '../../components/days'
+import { addDays, formatDay, today } from '../../components/days'
 import { Switch } from '../../components/Switch'
 import {
   chosen,
   daysOf,
+  firstYear,
   haveNeighbors,
   isOver,
+  monthsOf,
   nothingSelected,
   periodOf,
   toggleDay,
@@ -41,11 +44,15 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
   const choices = chosen(selection, taken, today())
   const shownPeriod = periodOf(selection)
   const start = shownPeriod && shownPeriod.from > today() ? shownPeriod.from : today()
+  // The year of the months, until someone chooses another one.
+  const [chosenYear, setChosenYear] = useState<number>()
+  const year = chosenYear ?? firstYear(selection, today())
+  const usedMonths = months.filter((month) => !isOver(selection, month, today())).sort()
   const change = (changed: Partial<Selection>) => onChange({ ...selection, ...changed })
 
   return (
     <div className="choose-dates">
-      <h3>Dagen</h3>
+      <h3>Dag(en)</h3>
       <div className="weekdays">
         {weekdays.map((name, weekday) => (
           <button
@@ -82,24 +89,52 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
         ))}
       </div>
 
-      <h3>Maand(en)</h3>
+      <div className="months-header">
+        <h3>Maand(en)</h3>
+        <button
+          type="button"
+          aria-label="Jaar eerder"
+          disabled={year <= Number(today().slice(0, 4))}
+          onClick={() => setChosenYear(year - 1)}
+        >
+          ‹
+        </button>
+        <strong>{year}</strong>
+        <button type="button" aria-label="Jaar later" onClick={() => setChosenYear(year + 1)}>
+          ›
+        </button>
+      </div>
       <div className="months">
-        {nextMonths().map((month) => {
-          const isPast = isOver(selection, month, today())
+        {monthsOf(year).map((month) => {
+          const isPast = month < today().slice(0, 7)
+          const isUseless = isPast || isOver(selection, month, today())
           return (
             <button
               key={month}
               type="button"
-              disabled={isPast}
-              aria-pressed={!period && !isPast && months.includes(month)}
+              className={isPast ? 'past' : undefined}
+              disabled={isUseless}
+              aria-pressed={!period && !isUseless && months.includes(month)}
               aria-label={formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
-              onClick={() => onChange(toggleMonth(selection, month))}
+              onClick={() => {
+                // Stays on this year, also if other days are chosen after.
+                setChosenYear(year)
+                onChange(toggleMonth(selection, month))
+              }}
             >
               {formatDay(`${month}-01`, { month: 'short' })}
             </button>
           )
         })}
       </div>
+      {usedMonths.some((month) => !month.startsWith(String(year))) && (
+        <small className="used-months">
+          Gekozen:{' '}
+          {usedMonths
+            .map((month) => formatDay(`${month}-01`, { month: 'short', year: 'numeric' }))
+            .join(', ')}
+        </small>
+      )}
       {period ? (
         <FromTo period={period} onChange={(changed) => change({ period: changed })} />
       ) : (
@@ -118,7 +153,10 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
         <div>
           <strong role="status">{describe(selection, choices.length)}</strong>
           {selection !== nothingSelected && (
-            <button className="text-link" type="button" onClick={() => onChange(nothingSelected)}>
+            <button className="text-link" type="button" onClick={() => {
+                setChosenYear(undefined)
+                onChange(nothingSelected)
+              }}>
               Alles wissen
             </button>
           )}
@@ -162,13 +200,4 @@ function FromTo({ period, onChange }: { period: Period; onChange: (period: Perio
       />
     </div>
   )
-}
-
-/** This month and the eleven after it. */
-function nextMonths(): string[] {
-  const now = new Date()
-  return Array.from({ length: 12 }, (_, index) => {
-    const month = new Date(now.getFullYear(), now.getMonth() + index, 1)
-    return toDay(month.getFullYear(), month.getMonth(), 1).slice(0, 7)
-  })
 }
