@@ -5,6 +5,8 @@
 html {
   /* The app has its own feedback for a tap. See the end of this file. */
   -webkit-tap-highlight-color: transparent;
+  /* No stretching or refreshing at the ends of a page. See src/overscroll.ts too. */
+  overscroll-behavior: none;
 }
 
 body {
@@ -210,6 +212,7 @@ body {
   max-height: calc(100svh - 6rem - env(safe-area-inset-top));
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .notices h2,
