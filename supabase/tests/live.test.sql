@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(30);
+select plan(31);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'anna@example.com'),
@@ -91,6 +91,8 @@ select set_access('00000000-0000-0000-0000-00000000b001', 'dates', false);
 select is(pg_temp.signals(), 1, 'one for access');
 select set_service_enabled('dates', true);
 select is(pg_temp.signals(), 1, 'one for the switch for everyone');
+select set_push_kind('ready', false);
+select is(pg_temp.signals(), 1, 'one for what is sent as a push notification');
 select pg_temp.log_in('b');
 select update_poll(current_setting('test.poll')::uuid, null, '{}', '{}');
 select is((select name from polls), 'Borrel', 'a date poll keeps its name too');

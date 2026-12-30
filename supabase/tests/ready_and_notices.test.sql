@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(40);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a002', 'anna@example.com'),
@@ -103,9 +103,13 @@ select pg_temp.log_in('a');
 select is(pg_temp.notices(), 'settled 600', 'someone hears what they get back');
 select pg_temp.log_in('c');
 select is(pg_temp.notices(), 'settled -300', 'or owe');
+select set_config('test.other', create_trip('Andere', '{}')::text, true);
+select set_ready(current_setting('test.other')::uuid, true);
 select pg_temp.log_in('d');
 select set_trip_settled(pg_temp.trip(), false);
-select is((select count(*)::int from trip_members where ready), 0, 'after reopening, everyone signs off again');
+select is((select count(*)::int from trip_members where ready and trip_id = pg_temp.trip()), 0,
+  'after reopening, everyone signs off again');
+select is((select count(*)::int from trip_members where ready), 1, 'but not on other lists');
 select pg_temp.log_in('c');
 select is(pg_temp.notices(), '-', 'and the notice about settling is gone');
 
@@ -129,6 +133,22 @@ select pg_temp.log_in('d');
 select set_poll_deleted(pg_temp.poll(), true);
 select pg_temp.log_in('b');
 select is(pg_temp.notices(), '-', 'nor about a date poll in the trash');
+
+-- Leaving a date poll.
+select pg_temp.log_in('a');
+select set_config('test.poll', create_poll('Etentje', '{2027-01-09}', array[pg_temp.person('b'), pg_temp.person('c')])::text, true);
+select set_config('test.other', create_poll('Bioscoop', '{2027-01-09}', array[pg_temp.person('b')])::text, true);
+select update_poll(pg_temp.poll(), null, '{}', array[pg_temp.person('b')]);
+select pg_temp.log_in('b');
+select is((select string_agg(name, ',') from notices join polls on polls.id = poll_id), 'Bioscoop',
+  'who is removed from a date poll loses only that notice');
+select pg_temp.log_in('c');
+select is((select string_agg(name, ',') from notices join polls on polls.id = poll_id), 'Etentje',
+  'and nobody else does');
+select pg_temp.log_in('a');
+select set_poll_deleted(pg_temp.poll(), true);
+select set_poll_deleted(current_setting('test.other')::uuid, true);
+select pg_temp.log_in('b');
 
 -- An empty list, and a list of one person.
 select set_config('test.trip', create_trip('Leeg', array[pg_temp.person('a')])::text, true);

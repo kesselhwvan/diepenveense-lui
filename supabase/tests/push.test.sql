@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(36);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a003', 'anna@example.com'),
@@ -96,6 +96,14 @@ select set_config('test.expense', pg_temp.save(null)::text, true);
 select is(pg_temp.collect(), 'bram expense Reis anna Bier 400 /expenses/ID', 'who shares hears their part');
 select pg_temp.save(current_setting('test.expense')::uuid);
 select is(pg_temp.jobs(), 0, 'not when it changes');
+select set_push_kind('expense', false);
+select set_config('test.wine', save_expense(null, current_setting('test.trip')::uuid, pg_temp.person('a'), 100, 'Wijn',
+  '2027-01-01', jsonb_build_array(jsonb_build_object('user_id', pg_temp.person('a'), 'times', 1, 'cents', 100)))::text, true);
+select set_push_kind('expense', true);
+select set_config('test.beer', pg_temp.save(null)::text, true);
+select is(pg_temp.collect(), 'bram expense Reis anna Bier 400 /expenses/ID', 'the message is about the right expense');
+select delete_expense(current_setting('test.beer')::uuid);
+select delete_expense(current_setting('test.wine')::uuid);
 select pg_temp.log_in('c');
 select is((select count(*)::int from notices where kind = 'expense'), 0, 'who does not share hears nothing');
 select pg_temp.log_in('a');
@@ -126,6 +134,33 @@ select pg_temp.log_in('a');
 select set_trip_settled(current_setting('test.trip')::uuid, true);
 select is(pg_temp.collect(), 'bram settled Reis anna 0 /expenses/ID/settlement',
   'a phone gets only what is for who logged in there last');
+
+-- Turning it off on one of two phones.
+select pg_temp.log_in('c');
+select pg_temp.save_phone('tablet');
+select remove_push_phone('https://web.push.apple.com/tablet');
+reset role;
+select is((select string_agg(split_part(endpoint, '/', 4), ',') from push_phones), 'bram',
+  'someone can remove only that phone');
+set local role authenticated;
+select pg_temp.log_in('a');
+
+-- A job that waited too long, and cleaning up.
+select set_trip_settled(current_setting('test.trip')::uuid, false);
+select set_trip_settled(current_setting('test.trip')::uuid, true);
+reset role;
+update private.push_jobs set at = now() - interval '61 minutes' where not collected;
+set local role authenticated;
+select is(pg_temp.collect(), '-', 'a message that is an hour late is not sent');
+reset role;
+update private.push_jobs set at = now() - interval '25 hours' where not collected;
+set local role authenticated;
+select set_trip_settled(current_setting('test.trip')::uuid, false);
+select set_trip_settled(current_setting('test.trip')::uuid, true);
+reset role;
+select is((select count(*)::int from private.push_jobs where at < now() - interval '1 day'), 0, 'old jobs are cleared');
+select ok((select count(*) > 0 from private.push_jobs where at > now() - interval '1 day'), 'newer ones are not');
+set local role authenticated;
 
 -- Phones that no longer exist, and too many phones.
 select set_trip_settled(current_setting('test.trip')::uuid, false);
