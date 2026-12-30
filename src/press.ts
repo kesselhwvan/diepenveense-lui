@@ -15,6 +15,8 @@ const tappable = 'a, button, summary, .checkbox'
 // Long enough to see the button light up, and to notice that someone is scrolling.
 const delay = 60
 const shortestFlash = 150
+// In pixels. A finger that moves further is dragging, not tapping.
+const longestMove = 10
 
 /** Lights up an icon in the yellow bar, once the page that it opens is there. */
 function lightUpAfterOpening(icon: HTMLElement) {
@@ -39,6 +41,7 @@ function flash(element: HTMLElement) {
 export function startPressFeedback() {
   let pressed: HTMLElement | null = null
   let shownAt = 0
+  let start = { x: 0, y: 0 }
   let timer: number | undefined
   // Whether the click that follows on release has already been handled.
   let handled = false
@@ -69,6 +72,7 @@ export function startPressFeedback() {
     const element = (event.target as Element).closest<HTMLElement>(tappable)
     if (!element || element.matches(':disabled') || element.querySelector(':disabled')) return
     pressed = element
+    start = { x: event.clientX, y: event.clientY }
 
     if ('pressNow' in element.dataset) {
       show()
@@ -99,6 +103,13 @@ export function startPressFeedback() {
     pressed = null
   }
 
+  // A page that fits on the screen does not scroll, so there the browser does not cancel.
+  function onMove(event: PointerEvent) {
+    if (!pressed || handled || event.pointerType !== 'touch') return
+    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y)
+    if (moved > longestMove) onCancel()
+  }
+
   // Another page can be under the finger by now, which must not get this click.
   function onClick(event: MouseEvent) {
     const byFinger = event.isTrusted && event.detail > 0
@@ -119,6 +130,7 @@ export function startPressFeedback() {
   }
 
   window.addEventListener('pointerdown', onDown, true)
+  window.addEventListener('pointermove', onMove, true)
   window.addEventListener('pointerup', onUp, true)
   window.addEventListener('pointercancel', onCancel, true)
   window.addEventListener('mousedown', onMouseDown, true)
