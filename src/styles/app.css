@@ -1425,6 +1425,45 @@ h2 {
   color: var(--color-muted);
 }
 
+/* Past months need no line. */
+.months button.past {
+  background: var(--color-surface);
+  color: var(--color-border);
+}
+
+.months-header {
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-small);
+}
+
+.choose-dates .months-header h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.months-header button {
+  width: var(--touch-size);
+  height: var(--touch-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--font-size-large);
+}
+
+.months-header button:disabled {
+  color: var(--color-border);
+}
+
+.used-months {
+  display: block;
+  margin-top: var(--space-small);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
 .form .together {
   display: flex;
   align-items: center;

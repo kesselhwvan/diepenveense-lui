@@ -166,6 +166,17 @@ export function toggleWeekday(selection: Selection, weekday: number): Selection 
   }
 }
 
+/** The twelve months of a year, such as 2027-01. */
+export function monthsOf(year: number): string[] {
+  return Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, '0')}`)
+}
+
+/** This year, or the next one if none of the chosen weekdays is still to come in this one. */
+export function firstYear(selection: Selection, today: string): number {
+  const year = Number(today.slice(0, 4))
+  return monthsOf(year).every((month) => isOver(selection, month, today)) ? year + 1 : year
+}
+
 /** Whether none of the chosen weekdays is still to come in a month. */
 export function isOver(selection: Selection, month: string, today: string): boolean {
   if (selection.weekdays.length === 0) return false

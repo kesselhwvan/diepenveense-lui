@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import {
   chosen,
+  firstYear,
   lastOfMonth,
+  monthsOf,
   nothingSelected,
   repeat,
   toggleDay,
@@ -152,4 +154,18 @@ it('knows when a month has none of the days left', () => {
   expect(over([2], '2026-12')).toBe(false)
   expect(over([4], '2027-01', { frequency: 'month' })).toBe(false)
   expect(over([], '2026-12')).toBe(false)
+})
+
+it('starts with next year if none of the days is left in this one', () => {
+  const start = (weekdays: number[], today: string) => firstYear(select({ weekdays }), today)
+  expect(start([4], '2026-12-30')).toBe(2027)
+  expect(start([3], '2026-12-30')).toBe(2026)
+  expect(start([], '2026-12-30')).toBe(2026)
+  expect(start([4], '2026-07-01')).toBe(2026)
+  expect(monthsOf(2027).join()).toMatch(/^2027-01,2027-02,.*,2027-12$/)
+})
+
+it('combines months of different years', () => {
+  const selection = select({ weekdays: [5, 6], months: ['2028-01', '2027-12'] })
+  expect(result(selection)).toBe('12-04/2 12-11/2 12-18/2 12-25/2 01-01/2 01-08/2 01-15/2 01-22/2 01-29/2')
 })
