@@ -3,8 +3,8 @@
  * The signal says only that something changed; the stores then get the latest data.
  * See `private.tell_changed` in the database.
  */
-import { renewOpenStores } from './store'
-import { openRealtime } from './supabase'
+import { renewStores, setLive } from './store'
+import { appId, openRealtime } from './supabase'
 
 // The first page goes before the connection.
 const startDelay = 1000
@@ -19,7 +19,7 @@ export function startLive(): () => void {
 
   function renewSoon() {
     window.clearTimeout(renewing)
-    renewing = window.setTimeout(renewOpenStores, gatherTime)
+    renewing = window.setTimeout(renewStores, gatherTime)
   }
 
   async function connect() {
@@ -35,10 +35,17 @@ export function startLive(): () => void {
       close = () => client.disconnect()
       client
         .channel('changes', { config: { private: true } })
-        .on('broadcast', { event: 'changed' }, renewSoon)
+        .on('broadcast', { event: 'changed' }, ({ payload }) => {
+          // Only now is it certain that signals arrive, which one of your own also shows.
+          setLive(true)
+          // The store that made the change gets the latest data itself.
+          if (payload?.by !== appId) renewSoon()
+        })
         // Something can have changed just before, also when a lost connection is back.
         .subscribe((status) => {
-          if (status === 'SUBSCRIBED' && !isStopped) renewSoon()
+          if (isStopped) return
+          if (status === 'SUBSCRIBED') renewSoon()
+          else setLive(false)
         })
     } catch {
       // The app also works without it: every page gets the latest data when it opens.
@@ -46,6 +53,7 @@ export function startLive(): () => void {
   }
 
   function stop() {
+    setLive(false)
     window.clearTimeout(starting)
     window.clearTimeout(renewing)
     disconnect?.()

@@ -3,7 +3,7 @@ import type { Poll, PollAnswer, PollDate } from '../features/dates/types'
 import type { Expense, ExpenseShare, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
 import type { Access, People, PersonAccess } from './people'
-import { clearStores, createStore, isOffline, refreshOnReturn, renewOpenStores } from './store'
+import { clearStores, createStore, isOffline, refreshOnReturn, renewStores, setLive } from './store'
 
 /** A server whose answers the test gives one by one. */
 function slowServer() {
@@ -139,14 +139,45 @@ it('asks again if something changed while an answer was on its way', async () =>
   const store = createStore(null, server.ask)
   const stop = store.subscribe(() => {})
   void store.refresh()
-  renewOpenStores()
+  renewStores()
   await server.answer('from before the change')
   expect(store.read().data).toBeUndefined()
   await server.answer('latest')
   expect(store.read().data).toBe('latest')
   stop()
-  renewOpenStores()
+  renewStores()
   expect(server.waiting.length).toBe(0)
+})
+
+it('asks again when a page opens, unless live updates keep it right', async () => {
+  const load = vi.fn(async () => 'latest')
+  const store = createStore(null, load)
+  await store.refreshIfNeeded()
+  await store.refreshIfNeeded()
+  expect(load).toHaveBeenCalledTimes(2)
+
+  setLive(true)
+  await store.refreshIfNeeded()
+  expect(load).toHaveBeenCalledTimes(2)
+  // Something changed while no page showed this.
+  renewStores()
+  expect(load).toHaveBeenCalledTimes(2)
+  await store.refreshIfNeeded()
+  expect(load).toHaveBeenCalledTimes(3)
+
+  // Neither after your own change to something else.
+  await createStore(null, async () => 'other').change(async () => {})
+  await store.refreshIfNeeded()
+  expect(load).toHaveBeenCalledTimes(4)
+
+  // Not for longer than half a minute, in case a signal got lost.
+  vi.useFakeTimers({ now: Date.now() + 31_000 })
+  await store.refreshIfNeeded()
+  vi.useRealTimers()
+  expect(load).toHaveBeenCalledTimes(5)
+  setLive(false)
+  await store.refreshIfNeeded()
+  expect(load).toHaveBeenCalledTimes(6)
 })
 
 it('waits for the latest data if it cannot show the change itself', async () => {
