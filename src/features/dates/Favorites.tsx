@@ -31,7 +31,7 @@ export function Favorites({ poll, canPick }: FavoritesProps) {
           ? 'Iedereen heeft alles ingevuld.'
           : `Nog niet klaar: ${waiting.join(', ')}`}
       </p>
-      <ol className="list ranking">
+      <ol className="list">
         {ranked.slice(0, drawn).map(({ date, place }) => {
           const isOpen = date.day === openDay
           const label = formatShortDays(date.day, date.days)
