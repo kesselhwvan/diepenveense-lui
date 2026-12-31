@@ -34,8 +34,6 @@ interface GroupFormProps {
 
 // Keep in step with `.people` in app.css.
 const columns = 3
-// Longer names get smaller letters, so they stay on one line.
-const longName = 9
 
 /** The name and the people of a list or a date poll. */
 export function GroupForm({
@@ -148,7 +146,7 @@ export function GroupForm({
                   disabled={isFixed(id)}
                   onChange={() => togglePerson(id)}
                 />
-                <span className={name.length > longName ? 'long-name' : undefined}>
+                <span>
                   {name}
                   {isYou && ' (jij)'}
                 </span>
