@@ -705,8 +705,10 @@ h2 {
 .people {
   display: grid;
   grid-auto-flow: column;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 0.25rem;
+  /* Each as wide as its longest name, with the rest of the space in between. */
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  column-gap: 0.375rem;
 }
 
 .choose-people .checkbox {
@@ -725,10 +727,6 @@ h2 {
 
 .choose-people .checkbox input {
   margin: 0;
-}
-
-.people .long-name {
-  font-size: 0.8125rem;
 }
 
 .form .hint {
@@ -1577,6 +1575,11 @@ button[aria-pressed] {
 }
 
 @media (max-width: 23rem) {
+  .people .checkbox {
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
   .access tbody th {
     font-size: var(--font-size-small);
   }
