@@ -1,5 +1,5 @@
 import type { LogLine } from '../features/expenses/logbook'
-import type { Expense, Trip } from '../features/expenses/types'
+import type { Expense, ExpenseShare, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
 import { changedPeople, loadPeople, newMembers, withPeople, type People } from './people'
 import { createStore, type Store } from './store'
@@ -74,7 +74,7 @@ export const lists = createStore<Lists>('lists', async () => {
   return {
     ...people,
     trips: trips.map((row) => toTrip(row, people)),
-    expenses: expenses.map((row) => toExpense(row, people.people)),
+    expenses: toExpenses(expenses, people.people),
   }
 })
 
@@ -116,7 +116,7 @@ async function readClosedExpenses(tripIds: string[]): Promise<Expense[]> {
       .order('id')
       .range(from, to),
   )
-  return rows.map((row) => toExpense(row, people))
+  return toExpenses(rows, people)
 }
 
 /** Whether a change failed because the person who made the list has too many open ones. */
@@ -281,9 +281,11 @@ function toTrip(row: TripRow, { people, isAdmin }: People): Trip {
   }
 }
 
-function toExpense(row: ExpenseRow, people: Person[]): Expense {
-  const position = (id: string) => people.findIndex((person) => person.id === id)
-  return {
+function toExpenses(rows: ExpenseRow[], people: Person[]): Expense[] {
+  const position = new Map(people.map((person, index) => [person.id, index]))
+  const byName = (a: ExpenseShare, b: ExpenseShare) =>
+    (position.get(a.personId) ?? -1) - (position.get(b.personId) ?? -1)
+  return rows.map((row) => ({
     id: row.id,
     tripId: row.trip_id,
     payerId: row.payer_id,
@@ -296,6 +298,6 @@ function toExpense(row: ExpenseRow, people: Person[]): Expense {
     editorId: row.expense_editors?.user_id ?? null,
     shares: row.expense_shares
       .map((share) => ({ personId: share.user_id, times: share.times, cents: share.cents }))
-      .sort((a, b) => position(a.personId) - position(b.personId)),
-  }
+      .sort(byName),
+  }))
 }
