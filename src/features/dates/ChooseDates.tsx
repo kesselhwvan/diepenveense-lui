@@ -91,6 +91,7 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
 
       <div className="months-header">
         <h3>Maand(en)</h3>
+        <h3>Jaar</h3>
         <button
           type="button"
           aria-label="Jaar eerder"
