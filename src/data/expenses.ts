@@ -1,7 +1,7 @@
 import type { LogLine } from '../features/expenses/logbook'
 import type { Expense, Trip } from '../features/expenses/types'
 import type { Person } from '../features/groups/types'
-import { changedPeople, loadPeople, type People } from './people'
+import { changedPeople, loadPeople, newMembers, withPeople, type People } from './people'
 import { createStore, type Store } from './store'
 import { call, db, readAll } from './supabase'
 
@@ -126,8 +126,25 @@ export function isTooManyTrips(error: unknown): boolean {
 
 /** Returns the new list's id. Unless they are an admin, the current person is always on it. */
 export function addTrip(name: string, memberIds: string[], locked: boolean): Promise<string> {
-  return lists.change(() =>
-    call('create_trip', { p_name: name, p_member_ids: memberIds, p_locked: locked }),
+  return lists.change(
+    () => call<string>('create_trip', { p_name: name, p_member_ids: memberIds, p_locked: locked }),
+    (data, id) => ({
+      ...data,
+      trips: [
+        {
+          id,
+          name,
+          locked,
+          settled: false,
+          deleted: false,
+          canManage: data.isAdmin,
+          createdById: data.currentPersonId,
+          members: newMembers(data, memberIds),
+          readyIds: [],
+        },
+        ...data.trips.filter((trip) => trip.id !== id),
+      ],
+    }),
   )
 }
 
@@ -143,8 +160,15 @@ export function updateTrip(
   chosenIds: string[],
   idsBefore: string[],
 ): Promise<void> {
-  return lists.change(() =>
-    call('update_trip', { p_trip_id: tripId, p_name: name, ...changedPeople(chosenIds, idsBefore) }),
+  return lists.change(
+    () =>
+      call('update_trip', { p_trip_id: tripId, p_name: name, ...changedPeople(chosenIds, idsBefore) }),
+    (data) => {
+      const trip = data.trips.find((other) => other.id === tripId)
+      if (!trip) return data
+      const members = withPeople(data.people, trip.members, chosenIds, idsBefore)
+      return withTrip(data, tripId, { name: name ?? trip.name, members })
+    },
   )
 }
 

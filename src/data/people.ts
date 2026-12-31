@@ -153,6 +153,28 @@ export function setServiceEnabled(service: ServicePath, enabled: boolean): Promi
   )
 }
 
+/** The people with some changes, in the usual order. */
+export function withPeople(
+  everyone: Person[],
+  members: Person[],
+  chosenIds: string[],
+  idsBefore: string[],
+): Person[] {
+  const ids = new Set(members.map((person) => person.id))
+  const { p_add_ids, p_remove_ids } = changedPeople(chosenIds, idsBefore)
+  p_add_ids.forEach((id) => ids.add(id))
+  p_remove_ids.forEach((id) => ids.delete(id))
+  return everyone.filter((person) => ids.has(person.id))
+}
+
+/** Who is on something new: the chosen people, and always who makes it, unless that is an admin. */
+export function newMembers({ people, currentPersonId, isAdmin }: People, chosenIds: string[]): Person[] {
+  const isAlwaysOn = !isAdmin || chosenIds.length === 0
+  return people.filter(
+    ({ id }) => chosenIds.includes(id) || (isAlwaysOn && id === currentPersonId),
+  )
+}
+
 /** Only what the user changed, so others who joined or left in the meantime are not undone. */
 export function changedPeople(chosenIds: string[], idsBefore: string[]) {
   return {
