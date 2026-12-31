@@ -45,7 +45,7 @@ export type Frequency = 'week' | 'twoWeeks' | 'month'
 
 /** The weekday with Monday as 0. */
 function weekdayOf(day: string): number {
-  return (new Date(`${day}T00:00`).getDay() + 6) % 7
+  return (new Date(day).getUTCDay() + 6) % 7
 }
 
 /**

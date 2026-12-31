@@ -107,7 +107,7 @@ body {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
-:is(.answer, .switch) button[aria-pressed='true'] {
+:is(.answer, .switch, .weekdays, .months) button[aria-pressed='true'] {
   background: var(--color-text);
   color: var(--color-surface);
 }
@@ -543,7 +543,12 @@ h2 {
   list-style: none;
 }
 
-.list > li + li {
+.list > li + li,
+.ready label ~ details,
+.ready label ~ p,
+.push-kinds li + li,
+.stepper-row + .stepper-row,
+.percent-row + .percent-row {
   border-top: 1px solid var(--color-border);
 }
 
@@ -774,15 +779,6 @@ h2 {
   margin-top: var(--space-medium);
 }
 
-.ready label {
-  padding: var(--space-small) var(--space-medium);
-}
-
-.ready label ~ details,
-.ready label ~ p {
-  border-top: 1px solid var(--color-border);
-}
-
 .ready p {
   margin: 0;
   padding: 0.625rem var(--space-medium);
@@ -833,10 +829,6 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.push-kinds li + li {
-  border-top: 1px solid var(--color-border);
 }
 
 .push-kinds label {
@@ -978,12 +970,6 @@ h2 {
 .stepper-row {
   justify-content: space-between;
   padding: 0.25rem 0;
-}
-
-/* Shows which buttons or percentage belong to which name. */
-.stepper-row + .stepper-row,
-.percent-row + .percent-row {
-  border-top: 1px solid var(--color-border);
 }
 
 .stepper button {
@@ -1138,6 +1124,7 @@ h2 {
   font-weight: 700;
 }
 
+.ready label,
 .poll-date {
   padding: var(--space-small) var(--space-medium);
 }
@@ -1286,7 +1273,9 @@ h2 {
   flex: 1;
 }
 
-.ranked-date small {
+.ranked-date small,
+.picked-date small,
+.chosen small {
   color: var(--color-muted);
   font-size: var(--font-size-small);
 }
@@ -1350,11 +1339,6 @@ h2 {
   text-align: center;
 }
 
-.picked-date small {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
 .picked-date strong {
   font-size: var(--font-size-page-title);
 }
@@ -1380,16 +1364,12 @@ h2 {
   border-top: 1px solid var(--color-border);
 }
 
-.chosen > div {
+.chosen > div,
+.form .together {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: var(--touch-size);
-}
-
-.chosen small {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
 }
 
 /* The days of one weekend are one block. */
@@ -1426,12 +1406,6 @@ h2 {
   color: inherit;
   font: inherit;
   font-size: 0.9375rem;
-}
-
-.weekdays button[aria-pressed='true'],
-.months button[aria-pressed='true'] {
-  background: var(--color-text);
-  color: var(--color-surface);
 }
 
 /* A line from corner to corner: the chosen days do not come anymore in this month. */
@@ -1489,19 +1463,12 @@ h2 {
   font-size: var(--font-size-small);
 }
 
-.form .together {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--touch-size);
-}
-
 .form .together .toggle {
   margin: 0;
 }
 
 .who-can + .button,
-section + .button {
+.all-dates + .button {
   margin-top: var(--space-medium);
 }
 

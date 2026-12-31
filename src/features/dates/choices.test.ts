@@ -169,3 +169,20 @@ it('combines months of different years', () => {
   const selection = select({ weekdays: [5, 6], months: ['2028-01', '2027-12'] })
   expect(result(selection)).toBe('12-04/2 12-11/2 12-18/2 12-25/2 01-01/2 01-08/2 01-15/2 01-22/2 01-29/2')
 })
+
+it('turns one day or month off, and leaves the others on', () => {
+  const start = select({ weekdays: [2, 4], months: ['2027-04', '2027-05'] })
+  expect(toggleWeekday(start, 2).weekdays).toEqual([4])
+  expect(toggleWeekday(start, 0).weekdays).toEqual([2, 4, 0])
+  expect(toggleMonth(start, '2027-04').months).toEqual(['2027-05'])
+})
+
+it('includes an every other week that starts on the last day', () => {
+  // 1 March 2027 is a Monday, and so is the 15th.
+  expect(list([{ weekday: 0, days: 1 }], 'twoWeeks', '2027-03-01', '2027-03-15')).toBe('03-01/1 03-15/1')
+})
+
+it('takes out only the day that is tapped', () => {
+  const start = tap(select({}), '2027-03-16', '2027-03-18', '2027-03-19')
+  expect(result(tap(start, '2027-03-18'))).toBe('03-16/1 03-19/1')
+})

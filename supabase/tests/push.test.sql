@@ -113,12 +113,12 @@ select is((select count(*)::int from notices where kind = 'expense'), 0, 'the no
 
 -- Picking the date of a poll.
 select pg_temp.log_in('a');
-select set_config('test.poll', create_poll('Borrel', '{2027-03-13}', array[pg_temp.person('b')], false, '{2}')::text, true);
+select set_config('test.poll', create_poll('Borrel', '{2027-03-06,2027-03-13}', array[pg_temp.person('b')], false, '{1,2}')::text, true);
 select pg_temp.collect();
 select pick_poll_date(current_setting('test.poll')::uuid, '2027-03-13');
 reset role;
 create temporary table picked as select kind, picked_day, picked_days from collect_push(pg_temp.job());
-select is((select concat_ws(' ', kind, picked_day, picked_days) from picked), 'picked 2027-03-13 2', 'says which date was picked');
+select is((select string_agg(concat_ws(' ', kind, picked_day, picked_days), ', ') from picked), 'picked 2027-03-13 2', 'says which date was picked');
 set local role authenticated;
 
 -- Settling, without access, and another person on the same phone.

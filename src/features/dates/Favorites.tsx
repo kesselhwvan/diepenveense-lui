@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { formatShortDays } from '../../components/days'
 import { pickPollDate } from '../../data/polls'
 import { Counts } from './AnswerRow'
 import { count, notDone, rank } from './polls'
 import type { Answer, Poll, PollDate } from './types'
+
+// More than fit on a screen. The others follow right after.
+const drawnFirst = 10
 
 interface FavoritesProps {
   poll: Poll
@@ -14,6 +17,7 @@ interface FavoritesProps {
 /** All dates, the best one first. A tap shows who can come. */
 export function Favorites({ poll, canPick }: FavoritesProps) {
   const ranked = rank(poll.dates)
+  const drawn = useDeferredValue(Infinity, drawnFirst)
   // Stays on this date, also if it gets another place.
   const [openDay, setOpenDay] = useState(ranked[0]?.date.day)
   const waiting = notDone(poll).map(({ person, answered }) =>
@@ -28,7 +32,7 @@ export function Favorites({ poll, canPick }: FavoritesProps) {
           : `Nog niet klaar: ${waiting.join(', ')}`}
       </p>
       <ol className="list ranking">
-        {ranked.map(({ date, place }) => {
+        {ranked.slice(0, drawn).map(({ date, place }) => {
           const isOpen = date.day === openDay
           const label = formatShortDays(date.day, date.days)
           return (
