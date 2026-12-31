@@ -8,6 +8,8 @@ html {
   /* No stretching or refreshing at the ends of a page. See src/overscroll.ts too.
      Sideways has to stay: that is the swipe to the previous page. */
   overscroll-behavior-y: none;
+  /* Two quick taps are two taps, not one that zooms in. */
+  touch-action: manipulation;
 }
 
 body {
@@ -59,7 +61,6 @@ body {
 }
 
 .list-row small,
-.ready small,
 .push-kinds small,
 .poll-date small {
   display: block;
@@ -709,7 +710,7 @@ h2 {
 }
 
 .choose-people .checkbox {
-  min-height: 2.25rem;
+  min-height: 2.625rem;
 }
 
 .people {
@@ -989,7 +990,7 @@ h2 {
 
 .stepper button {
   position: relative;
-  width: 2.75rem;
+  width: 2.25rem;
   height: 2.25rem;
   padding: 0;
   touch-action: manipulation;
@@ -1522,7 +1523,8 @@ section + .button {
 /* Feedback for a tap: buttons light up dark at once and fade back. src/press.ts sets data-pressed. */
 a,
 button,
-summary {
+summary,
+.checkbox {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -1667,7 +1669,7 @@ button[aria-pressed] {
 }
 
 /* Rows are too large to turn dark. */
-:root [data-pressed]:is(summary, .checkbox) {
+:root summary[data-pressed] {
   background-color: var(--color-pressed-row);
   color: inherit;
 }

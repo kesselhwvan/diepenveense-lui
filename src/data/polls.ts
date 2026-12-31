@@ -1,7 +1,7 @@
 import type { Choice } from '../features/dates/choices'
 import { withAnswer } from '../features/dates/polls'
 import type { Answer, Poll } from '../features/dates/types'
-import { changedPeople, loadPeople, type People } from './people'
+import { changedPeople, loadPeople, newMembers, withPeople, type People } from './people'
 import { createStore } from './store'
 import { call, db } from './supabase'
 
@@ -48,12 +48,29 @@ export function addPoll(
   memberIds: string[],
   locked: boolean,
 ): Promise<string> {
-  return polls.change(() =>
-    call('create_poll', {
-      p_name: name,
-      p_member_ids: memberIds,
-      p_locked: locked,
-      ...choiceParameters(choices),
+  return polls.change(
+    () =>
+      call<string>('create_poll', {
+        p_name: name,
+        p_member_ids: memberIds,
+        p_locked: locked,
+        ...choiceParameters(choices),
+      }),
+    (data, id) => ({
+      ...data,
+      polls: [
+        {
+          id,
+          name,
+          locked,
+          deleted: false,
+          canManage: data.isAdmin,
+          createdById: data.currentPersonId,
+          members: newMembers(data, memberIds),
+          dates: choices.map((choice) => ({ ...choice, picked: false, answers: [] })),
+        },
+        ...data.polls.filter((poll) => poll.id !== id),
+      ],
     }),
   )
 }
@@ -70,8 +87,15 @@ export function updatePoll(
   chosenIds: string[],
   idsBefore: string[],
 ): Promise<void> {
-  return polls.change(() =>
-    call('update_poll', { p_poll_id: pollId, p_name: name, ...changedPeople(chosenIds, idsBefore) }),
+  return polls.change(
+    () =>
+      call('update_poll', { p_poll_id: pollId, p_name: name, ...changedPeople(chosenIds, idsBefore) }),
+    (data) =>
+      withPoll(data, pollId, (poll) => ({
+        ...poll,
+        name: name ?? poll.name,
+        members: withPeople(data.people, poll.members, chosenIds, idsBefore),
+      })),
   )
 }
 

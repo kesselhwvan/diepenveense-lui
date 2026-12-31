@@ -13,7 +13,7 @@
  * in the yellow bar lights up on the page that it opens instead.
  */
 
-const tappable = 'a, button, summary, .checkbox'
+const tappable = 'a, button, summary'
 // Long enough to see the button light up, and to notice that someone is scrolling.
 const delay = 60
 const shortestFlash = 150

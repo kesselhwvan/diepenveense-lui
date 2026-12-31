@@ -36,10 +36,7 @@ export function ReadyCard({ trip, currentPersonId, isWaiting }: ReadyCardProps) 
     <div className="ready">
       {currentPersonId && isMember(trip, currentPersonId) && (
         <label>
-          <span>
-            <strong>Ik ben klaar</strong>
-            <small>Alles staat erin, of ik had niets</small>
-          </span>
+          <strong>Ik ben klaar met invullen</strong>
           <Switch isOn={trip.readyIds.includes(currentPersonId)} onChange={change} />
         </label>
       )}
