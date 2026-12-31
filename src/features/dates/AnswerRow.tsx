@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { memo, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { formatDay, formatShortDays } from '../../components/days'
 import { count } from './polls'
 import type { Answer, PollDate } from './types'
@@ -13,11 +13,12 @@ interface AnswerRowProps {
   date: PollDate
   /** Whose answer the buttons show and change. Without it, there are no buttons. */
   answererId?: string
-  onAnswer: (answer: Answer, reason: string | null) => void
+  /** Has to stay the same function, or every row is drawn again after a tap. */
+  onAnswer: (day: string, answer: Answer, reason: string | null) => void
 }
 
 /** One date with no, maybe and yes. Every tap is saved at once. */
-export function AnswerRow({ date, answererId, onAnswer }: AnswerRowProps) {
+export const AnswerRow = memo(function AnswerRow({ date, answererId, onAnswer }: AnswerRowProps) {
   const given = date.answers.find((other) => other.personId === answererId)
   // The year is already above it.
   const label = formatShortDays(date.day, date.days, false)
@@ -32,13 +33,13 @@ export function AnswerRow({ date, answererId, onAnswer }: AnswerRowProps) {
     if (answer === given?.answer) return
     // Without this, a reason that is saved later would bring back the maybe.
     typed.current = undefined
-    onAnswer(answer, null)
+    onAnswer(date.day, answer, null)
   }
 
   function saveReason() {
     const reason = typed.current?.trim()
     typed.current = undefined
-    if (reason !== undefined && reason !== (given?.reason ?? '')) onAnswer('maybe', reason || null)
+    if (reason !== undefined && reason !== (given?.reason ?? '')) onAnswer(date.day, 'maybe', reason || null)
   }
 
   const saveOnLeaving = useEffectEvent(saveReason)
@@ -80,7 +81,7 @@ export function AnswerRow({ date, answererId, onAnswer }: AnswerRowProps) {
       )}
     </li>
   )
-}
+})
 
 /** Such as "2 ja · 1 misschien". */
 export function Counts({ date }: { date: PollDate }) {

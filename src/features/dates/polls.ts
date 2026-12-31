@@ -14,12 +14,14 @@ export interface RankedDate {
 
 /** The date that suits most people first: most yes, then most maybe. */
 export function rank(dates: PollDate[]): RankedDate[] {
-  const score = (date: PollDate) => count(date, 'yes') * 1000 + count(date, 'maybe')
-  const sorted = [...dates].sort((a, b) => score(b) - score(a) || a.day.localeCompare(b.day))
-  return sorted.map((date) => ({
-    date,
-    place: sorted.findIndex((other) => score(other) === score(date)) + 1,
-  }))
+  const sorted = dates
+    .map((date) => ({ date, score: count(date, 'yes') * 1000 + count(date, 'maybe') }))
+    .sort((a, b) => b.score - a.score || (a.date.day < b.date.day ? -1 : 1))
+  let place = 1
+  return sorted.map(({ date, score }, index) => {
+    if (score !== sorted[index - 1]?.score) place = index + 1
+    return { date, place }
+  })
 }
 
 /** The dates that suit most people. Empty if nobody can on any date. */

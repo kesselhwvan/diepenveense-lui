@@ -206,3 +206,38 @@ it('knows which failures are not about the connection', async () => {
   )
   expect(problemOf(noConnection)).toBeUndefined()
 })
+
+it('changes or deletes only that expense in the list', async () => {
+  const app = await open()
+  await app.saveExpense(beer)
+  await app.saveExpense({ ...beer, description: 'Wijn' })
+  await settle()
+  const id = app.lists.read().data!.expenses.find((expense) => expense.description === 'Bier')!.id
+  await app.saveExpense({ ...beer, description: 'Bier 0,0' }, id, 1)
+  expect(app.shown().sort()).toEqual(['Bier 0,0', 'Wijn'])
+  expect(app.lists.read().data!.expenses.find((expense) => expense.id === id)!.version).toBe(2)
+  await app.deleteExpense(id)
+  expect(app.shown()).toEqual(['Wijn'])
+})
+
+it('knows what logging out would lose, and forgets only that', async () => {
+  connection.onLine = false
+  const app = await open()
+  expect(app.hasWaiting()).toBe(false)
+  await app.saveExpense(beer)
+  app.lists.set({ ...app.lists.read().data!, currentPersonId: 'b' })
+  expect(app.hasWaiting()).toBe(false)
+  await app.saveExpense({ ...beer, description: 'Van een ander' })
+  expect(app.hasWaiting()).toBe(true)
+  app.forgetWaiting()
+  expect(app.getWaiting()).toMatchObject([{ personId: 'a' }])
+})
+
+it('hears what another window of the app keeps', async () => {
+  const app = await open()
+  phone.set('waiting-expenses', JSON.stringify([{ id: 'x', personId: 'a', expense: beer, isEdited: false }]))
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'something else' }))
+  expect(app.getWaiting()).toEqual([])
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'waiting-expenses' }))
+  expect(app.getWaiting()).toMatchObject([{ id: 'x' }])
+})

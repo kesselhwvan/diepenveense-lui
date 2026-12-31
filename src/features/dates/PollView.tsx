@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useDeferredValue, useState } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { formatDay, formatShortDays } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
@@ -14,16 +14,24 @@ interface PollViewProps {
   answererId?: string
 }
 
-function useAnswer(poll: Poll) {
+// More than fit on a screen. The others follow right after.
+const drawnFirst = 12
+// In rem, as in app.css.
+const rowHeight = 3.75
+
+function useAnswer({ id }: Poll) {
   const [error, setError] = useState('')
-  async function answer(day: string, given: Answer, reason: string | null) {
-    setError('')
-    try {
-      await answerPoll(poll.id, day, given, reason)
-    } catch {
-      setError('Opslaan is niet gelukt. Probeer het opnieuw.')
-    }
-  }
+  const answer = useCallback(
+    async (day: string, given: Answer, reason: string | null) => {
+      setError('')
+      try {
+        await answerPoll(id, day, given, reason)
+      } catch {
+        setError('Opslaan is niet gelukt. Probeer het opnieuw.')
+      }
+    },
+    [id],
+  )
   return { error, answer }
 }
 
@@ -33,7 +41,9 @@ export function Answers({ poll, answererId }: PollViewProps) {
   const open = poll.dates.filter(
     (date) => !date.answers.some((other) => other.personId === answererId),
   ).length
-  const months = [...new Set(poll.dates.map((date) => date.day.slice(0, 7)))]
+  const drawn = useDeferredValue(Infinity, drawnFirst)
+  const dates = poll.dates.slice(0, drawn)
+  const months = [...new Set(dates.map((date) => date.day.slice(0, 7)))]
 
   return (
     <>
@@ -45,25 +55,28 @@ export function Answers({ poll, answererId }: PollViewProps) {
         </p>
       )}
       <ErrorText text={error} />
-      {months.map((month) => (
-        <section key={month}>
-          <h2 className="small-heading">
-            {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
-          </h2>
-          <ul className="list">
-            {poll.dates
-              .filter((date) => date.day.startsWith(month))
-              .map((date) => (
-                <AnswerRow
-                  key={date.day}
-                  date={date}
-                  answererId={answererId}
-                  onAnswer={(given, reason) => answer(date.day, given, reason)}
-                />
-              ))}
-          </ul>
-        </section>
-      ))}
+      {/* At once about as high as it will be, so the button below does not jump. */}
+      <div className="all-dates" style={{ minHeight: `${poll.dates.length * rowHeight}rem` }}>
+        {months.map((month) => (
+          <section key={month}>
+            <h2 className="small-heading">
+              {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
+            </h2>
+            <ul className="list">
+              {dates
+                .filter((date) => date.day.startsWith(month))
+                .map((date) => (
+                  <AnswerRow
+                    key={date.day}
+                    date={date}
+                    answererId={answererId}
+                    onAnswer={answer}
+                  />
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       <AddDates taken={poll.dates} onAdd={(choices) => addPollDates(poll.id, choices)} />
     </>
   )
@@ -95,7 +108,7 @@ export function PickedDate({ poll, date, answererId, canPick }: PickedDateProps)
             <AnswerRow
               date={date}
               answererId={answererId}
-              onAnswer={(given, reason) => answer(date.day, given, reason)}
+              onAnswer={answer}
             />
           </ul>
         </>

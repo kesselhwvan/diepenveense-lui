@@ -1,4 +1,5 @@
-// Days are text such as 2027-01-09, so time zones cannot shift them.
+// Days are text such as 2027-01-09, and dates made from them are in UTC, so time
+// zones and summer time cannot shift them.
 
 export function toDay(year: number, monthIndex: number, dayOfMonth: number): string {
   const month = String(monthIndex + 1).padStart(2, '0')
@@ -11,8 +12,17 @@ export function today(): string {
   return toDay(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
+// Making a formatter takes a hundred times longer than using it.
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
 export function formatDay(day: string, options: Intl.DateTimeFormatOptions): string {
-  return new Date(`${day}T00:00`).toLocaleDateString('nl-NL', options)
+  const key = JSON.stringify(options)
+  let formatter = formatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('nl-NL', { ...options, timeZone: 'UTC' })
+    formatters.set(key, formatter)
+  }
+  return formatter.format(new Date(day))
 }
 
 /** Short enough for a row, such as "za 9 jan", with the year if it is not this one. */
@@ -26,9 +36,9 @@ export function formatShortDay(day: string, withYear = day.slice(0, 4) !== today
 }
 
 export function addDays(day: string, count: number): string {
-  const date = new Date(`${day}T00:00`)
-  date.setDate(date.getDate() + count)
-  return toDay(date.getFullYear(), date.getMonth(), date.getDate())
+  const date = new Date(day)
+  date.setUTCDate(date.getUTCDate() + count)
+  return date.toISOString().slice(0, 10)
 }
 
 /** One or more days in a row, such as "za 13 mrt" or "za 13 t/m zo 14 mrt". */

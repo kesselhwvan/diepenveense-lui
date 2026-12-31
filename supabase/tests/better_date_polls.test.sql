@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(29);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a006', 'anna@example.com'),
@@ -92,6 +92,29 @@ select pg_temp.log_in('d');
 select delete_poll_date(pg_temp.poll(), '2027-03-27');
 select pg_temp.log_in('b');
 select is((select count(*)::int from notices where kind = 'picked'), 0, 'deleting the picked one does');
+
+-- One poll does not touch another, nor the other notices.
+select pg_temp.log_in('a');
+select set_config('test.other', create_poll('Borrel', '{2027-05-01,2027-05-02}', array[pg_temp.person('b')])::text, true);
+select pick_poll_date(current_setting('test.other')::uuid, '2027-05-01');
+select pick_poll_date(pg_temp.poll(), '2027-03-13');
+select pick_poll_date(pg_temp.poll(), '2027-03-20');
+select is((select string_agg(to_char(day, 'DD-MM'), ' ' order by day) from poll_dates where picked), '20-03 01-05',
+  'every poll has its own date');
+select pg_temp.log_in('b');
+select is((select string_agg(kind, ',' order by poll_id = pg_temp.poll() desc, id) from notices), 'added,picked,added,picked',
+  'and its own notices');
+select pg_temp.log_in('d');
+select delete_poll_date(pg_temp.poll(), '2027-03-20');
+select pg_temp.log_in('b');
+select is((select string_agg(kind, ',' order by poll_id = pg_temp.poll() desc, id) from notices), 'added,added,picked',
+  'deleting the picked date takes only that notice');
+select pg_temp.log_in('d');
+select set_poll_deleted(pg_temp.poll(), true);
+select throws_ok($$ select pick_poll_date(pg_temp.poll(), '2027-03-13') $$, 'P0001', null, 'no picking in the trash');
+select pg_temp.log_in('a');
+select throws_ok($$ select pick_poll_date(pg_temp.poll(), null) $$, 'P0001', null, 'nor undoing it');
+select pg_temp.log_in('b');
 select throws_ok($$ update poll_dates set picked = true $$, '42501', null, 'nobody can write past the functions');
 
 select * from finish();
