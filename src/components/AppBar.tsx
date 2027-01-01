@@ -1,6 +1,5 @@
 import { useContext } from 'react'
 import { Link } from 'react-router'
-import { isAsMember } from '../data/asMember'
 import { notices } from '../data/notices'
 import { access } from '../data/people'
 import { BarLink } from './BarLink'
@@ -34,10 +33,7 @@ export function AppBar({ back }: { back?: string }) {
             </svg>
           </Link>
         )}
-        <span className="app-bar-name">
-          {name}
-          {isAsMember() && <small>Gewone gebruiker</small>}
-        </span>
+        <span className="app-bar-name">{name}</span>
         {isAdmin && (
           <BarLink path="/access" label="Toegang">
             <path d="M4 6h16M4 12h16M4 18h16" />
