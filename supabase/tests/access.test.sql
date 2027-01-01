@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(33);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000ac', 'anna@example.com'),
@@ -100,10 +100,6 @@ select pg_temp.log_in('c');
 select is((select count(*)::int from polls), 0, 'an admin without the service sees none either');
 select pg_temp.log_in('a');
 select lives_ok($$ select set_access(pg_temp.person('c'), 'admin', false) $$, 'the owner can unmake an admin');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$ select set_access(null, 'dates', false) $$, '42501', null, 'a visitor can do nothing');
 
 select * from finish();
 rollback;

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(7);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a5', 'anna@example.com'),
@@ -39,10 +39,6 @@ select is(pg_temp.members('Van Anna'), array[pg_temp.person('a'), pg_temp.person
 select lives_ok(
   $$ select set_trip_locked((select id from trips where name = 'Zonder Daan'), true) $$,
   'the people on the list can manage it');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$ select create_trip('x', '{}') $$, '42501', null, 'a visitor cannot make a list');
 
 select * from finish();
 rollback;

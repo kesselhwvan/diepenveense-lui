@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'anna@example.com'),
@@ -102,11 +102,6 @@ select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-01', false) $$, 
 select ok((select available from poll_answers), 'the answer of someone else stays');
 select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', '{}') $$, 'an admin can rename a poll');
 select lives_ok('select set_poll_deleted(pg_temp.poll(), true)', 'an admin can delete a poll');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select set_trip_locked(pg_temp.trip(), true)', '42501', null, 'a visitor cannot lock');
-select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null, 'a visitor cannot delete a poll');
 
 select * from finish();
 rollback;

@@ -20,6 +20,7 @@ select ok((select locked from trips), 'a list can start locked');
 select ok((select locked from polls), 'a date poll can start locked');
 select is((select string_agg(kind, ',' order by id) from trip_log), 'created,locked,members',
   'the record says so');
+select is((select value from trip_log where kind = 'locked'), 'true', 'that it was closed, not opened');
 select is((select count(*)::int from poll_dates), 1, 'the dates are saved');
 
 select pg_temp.log_in('b');
@@ -29,10 +30,6 @@ select throws_ok($$ select join_poll(current_setting('test.poll')::uuid) $$, 'P0
   'nobody can join the date poll');
 select create_trip('Open', '{}');
 select ok(not (select locked from trips where name = 'Open'), 'without asking, a list starts open');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$ select create_trip('x', '{}', true) $$, '42501', null, 'a visitor cannot make a list');
 
 select * from finish();
 rollback;

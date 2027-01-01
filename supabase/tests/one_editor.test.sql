@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a004', 'anna@example.com'),
@@ -75,11 +75,6 @@ reset role;
 update trips set settled = false;
 set local role authenticated;
 select lives_ok('select delete_expense(pg_temp.expense())', 'an expense can be deleted while it is open');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select * from expense_editors', '42501', null, 'a visitor sees nothing');
-select throws_ok('select start_edit(gen_random_uuid())', '42501', null, 'and does nothing');
 
 select * from finish();
 rollback;

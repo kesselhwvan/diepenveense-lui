@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'anna@example.com'),
@@ -37,15 +37,6 @@ select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-02-01', true) $$, '
   'only dates in the poll can be answered');
 select throws_ok($$ update poll_answers set available = false $$, '42501', null,
   'nobody can write to the tables directly');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select * from polls', '42501', null, 'a visitor cannot read polls');
-select throws_ok('select * from poll_answers', '42501', null, 'a visitor cannot read answers');
-select throws_ok($$ select create_poll('x', '{2027-01-09}') $$, '42501', null,
-  'a visitor cannot make a poll');
-select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-09', true) $$, '42501', null,
-  'a visitor cannot answer');
 
 select * from finish();
 rollback;

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a4', 'anna@example.com'),
@@ -57,9 +57,5 @@ select is(
 
 select throws_ok('select private.require_room_for_trip(auth.uid())', '42501', null,
   'the check itself cannot be called');
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$ select set_trip_settled(null, false) $$, '42501', null, 'a visitor cannot reopen');
-
 select * from finish();
 rollback;

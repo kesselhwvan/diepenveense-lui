@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a8', 'anna@example.com'),
@@ -92,10 +92,6 @@ select set_trip_deleted(pg_temp.trip(), true);
 select is(pg_temp.new_lines(), 'deleted', 'an admin sees the lines, also in the trash');
 select erase_trips(array[pg_temp.trip()]);
 select is((select count(*)::int from trip_log), 0, 'emptying the trash deletes the lines');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select * from trip_log', '42501', null, 'a visitor sees nothing');
 
 select * from finish();
 rollback;

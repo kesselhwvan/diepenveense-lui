@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a005', 'anna@example.com'),
@@ -45,6 +45,9 @@ select is((select version || ' ' || cents from expenses), '2 700', 'it can be ch
 select pg_temp.send(1, 500);
 select is((select version || ' ' || cents from expenses), '2 700', 'and an old copy does not undo that');
 
+select pg_temp.log_in('b');
+select throws_ok('select pg_temp.send(1, 900)', '23505', null, 'someone else cannot send it again');
+select pg_temp.log_in('a');
 select delete_expense('00000000-0000-4000-8000-000000000001');
 select pg_temp.send(1, 500);
 select is((select count(*)::int from expenses), 0, 'nor does it bring back a deleted one');

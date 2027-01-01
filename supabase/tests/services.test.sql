@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(17);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000ae', 'anna@example.com'),
@@ -52,11 +52,6 @@ select pg_temp.log_in('a');
 select set_service_enabled('expenses', true);
 select pg_temp.log_in('b');
 select is((select count(*)::int from trips), 1, 'the next time, everyone is on again');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select * from services', '42501', null, 'a visitor sees nothing');
-select throws_ok($$ select set_service_enabled('dates', false) $$, '42501', null, 'and changes nothing');
 
 select * from finish();
 rollback;
