@@ -614,7 +614,7 @@ h2 {
   gap: 0.375rem;
 }
 
-.expense-row .amount {
+.list-row .amount {
   text-align: right;
 }
 
