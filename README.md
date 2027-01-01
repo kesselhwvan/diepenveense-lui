@@ -26,7 +26,3 @@ Een app voor onze vriendengroep:
 3. Typ de code in. Daarna blijf je ingelogd.
 
 Je kunt alleen inloggen als je e-mailadres is toegevoegd. Lukt het niet, vraag het dan aan de beheerder.
-
----
-
-Meer over hoe de app is gemaakt staat in [CONTRIBUTING.md](CONTRIBUTING.md) (Engels).

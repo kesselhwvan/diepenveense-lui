@@ -201,7 +201,7 @@ describe('settle', () => {
   })
 })
 
-it('gives the results of the example in CONTRIBUTING.md', () => {
+it('gives the right results for an example with four people', () => {
   const ids = ['anna', 'bram', 'cas', 'daan']
   const example = (payerId: string, cents: number, times: number[], chances: number[] = []) => ({
     ...expense(payerId, cents, []),
