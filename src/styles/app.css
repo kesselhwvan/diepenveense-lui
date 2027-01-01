@@ -1039,10 +1039,6 @@ h2 {
   opacity: 0.5;
 }
 
-.add-dates {
-  margin-top: var(--space-large);
-}
-
 .calendar-header {
   display: flex;
   align-items: center;
@@ -1097,11 +1093,6 @@ h2 {
 
 .calendar button:disabled {
   color: var(--color-border);
-}
-
-.calendar button.taken {
-  color: var(--color-muted);
-  text-decoration: underline;
 }
 
 .calendar button[aria-pressed='true'] {
@@ -1442,8 +1433,7 @@ h2 {
   font-size: var(--font-size-small);
 }
 
-.who-can + .button,
-.all-dates + .button {
+.who-can + .button {
   margin-top: var(--space-medium);
 }
 

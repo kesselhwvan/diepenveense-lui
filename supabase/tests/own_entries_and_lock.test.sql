@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(37);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'anna@example.com'),
@@ -95,17 +95,12 @@ select set_config('test.poll', create_poll('Borrel', '{2027-01-01,2027-01-02}'):
 select answer_poll(pg_temp.poll(), '2027-01-01', true);
 select pg_temp.log_in('b');
 select throws_ok($$ select update_poll(pg_temp.poll(), 'x', '{}', '{}') $$, '42501', null, 'nor rename a poll');
-select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, '42501', null,
-  'nor delete a date');
 select throws_ok('select set_poll_deleted(pg_temp.poll(), true)', '42501', null, 'nor delete a poll');
 select pg_temp.log_in('d');
 select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-01', false) $$, '23503', null,
   'an admin who is not on the poll has no answer');
 select ok((select available from poll_answers), 'the answer of someone else stays');
 select lives_ok($$ select update_poll(pg_temp.poll(), 'Feest', '{}', '{}') $$, 'an admin can rename a poll');
-select lives_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-01') $$, 'an admin can delete a date');
-select throws_ok($$ select delete_poll_date(pg_temp.poll(), '2027-01-02') $$, 'P0001', null,
-  'the last date stays');
 select lives_ok('select set_poll_deleted(pg_temp.poll(), true)', 'an admin can delete a poll');
 
 set local role anon;

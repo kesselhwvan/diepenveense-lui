@@ -3,7 +3,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { formatShortDays } from '../../components/days'
 import { pickPollDate } from '../../data/polls'
 import { Counts } from './AnswerRow'
-import { count, notDone, rank } from './polls'
+import { count, rank } from './polls'
 import type { Answer, Poll, PollDate } from './types'
 
 // More than fit on a screen. The others follow right after.
@@ -20,58 +20,48 @@ export function Favorites({ poll, canPick }: FavoritesProps) {
   const drawn = useDeferredValue(Infinity, drawnFirst)
   // Stays on this date, also if it gets another place.
   const [openDay, setOpenDay] = useState(ranked[0]?.date.day)
-  const waiting = notDone(poll).map(({ person, answered }) =>
-    answered === 0 ? person.name : `${person.name} (${answered}/${poll.dates.length})`,
-  )
 
   return (
-    <>
-      <p>
-        {waiting.length === 0
-          ? 'Iedereen heeft alles ingevuld.'
-          : `Nog niet klaar: ${waiting.join(', ')}`}
-      </p>
-      <ol className="list">
-        {ranked.slice(0, drawn).map(({ date, place }) => {
-          const isOpen = date.day === openDay
-          const label = formatShortDays(date.day, date.days)
-          return (
-            <li key={date.day}>
-              <button
-                className="ranked-date"
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenDay(isOpen ? undefined : date.day)}
+    <ol className="list">
+      {ranked.slice(0, drawn).map(({ date, place }) => {
+        const isOpen = date.day === openDay
+        const label = formatShortDays(date.day, date.days)
+        return (
+          <li key={date.day}>
+            <button
+              className="ranked-date"
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setOpenDay(isOpen ? undefined : date.day)}
+            >
+              <span
+                className={`place ${place === 1 && count(date, 'yes') > 0 ? 'best' : ''}`}
               >
-                <span
-                  className={`place ${place === 1 && count(date, 'yes') > 0 ? 'best' : ''}`}
-                >
-                  {place}
-                </span>
-                <span className="ranked-date-text">
-                  <strong>{label}</strong>
-                  <Bar date={date} people={poll.members.length} />
-                  <Counts date={date} />
-                </span>
-              </button>
-              {isOpen && (
-                <div className="ranked-date-details">
-                  <WhoCan poll={poll} date={date} />
-                  {canPick && (
-                    <ActionButton
-                      label="Deze datum prikken"
-                      question={`${label} prikken? Iedereen krijgt hier een melding van.`}
-                      action={() => pickPollDate(poll.id, date.day)}
-                      errorText="De datum kon niet worden geprikt. Probeer het opnieuw."
-                    />
-                  )}
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-    </>
+                {place}
+              </span>
+              <span className="ranked-date-text">
+                <strong>{label}</strong>
+                <Bar date={date} people={poll.members.length} />
+                <Counts date={date} />
+              </span>
+            </button>
+            {isOpen && (
+              <div className="ranked-date-details">
+                <WhoCan poll={poll} date={date} />
+                {canPick && (
+                  <ActionButton
+                    label="Deze datum prikken"
+                    question={`${label} prikken? Iedereen krijgt hier een melding van.`}
+                    action={() => pickPollDate(poll.id, date.day)}
+                    errorText="De datum kon niet worden geprikt. Probeer het opnieuw."
+                  />
+                )}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 

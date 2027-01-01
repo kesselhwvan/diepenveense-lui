@@ -3,11 +3,8 @@ import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { erasePolls, polls } from '../../data/polls'
 import { Overview } from '../groups/Overview'
-import { bestDates, isPast } from './polls'
-import type { Poll, PollDate } from './types'
-
-// Of the dates that suit equally many.
-const mostShown = 2
+import { isPast } from './polls'
+import type { Poll } from './types'
 
 export function PollsPage() {
   const { data, failed } = useStore(polls)
@@ -29,7 +26,7 @@ export function PollsPage() {
           people={data.people}
           currentPersonId={data.currentPersonId}
           isAdmin={data.isAdmin}
-          detail={describeBest}
+          detail={describePicked}
           onErase={erasePolls}
         />
       )}
@@ -37,13 +34,7 @@ export function PollsPage() {
   )
 }
 
-function describeBest(poll: Poll): string | undefined {
-  const format = (dates: PollDate[]) =>
-    dates.map((date) => formatShortDays(date.day, date.days)).join(', ')
-  const picked = poll.dates.filter((date) => date.picked)
-  if (picked.length > 0) return `Geprikt: ${format(picked)}`
-  const best = bestDates(poll.dates)
-  if (best.length === 0) return undefined
-  const others = best.length - mostShown
-  return `Favoriet: ${format(best.slice(0, mostShown))}${others > 0 ? ` en nog ${others}` : ''}`
+function describePicked({ dates }: Poll): string | undefined {
+  const picked = dates.find((date) => date.picked)
+  return picked && `Geprikt: ${formatShortDays(picked.day, picked.days)}`
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { daysInMonth } from '../../components/month'
-import { bestDates, isPast, notDone, rank, withAnswer } from './polls'
+import { isPast, rank, withAnswer } from './polls'
 import type { Answer, Poll, PollDate } from './types'
 
 function date(day: string, yes = 0, maybe = 0, no = 0, days = 1): PollDate {
@@ -25,12 +25,6 @@ function poll(...dates: PollDate[]): Poll {
 it('ranks by yes, then by maybe, and shares a place', () => {
   const dates = [date('2027-01-09', 1, 5), date('2027-01-10', 2), date('2027-01-16', 2, 1), date('2027-01-17', 2, 1, 4)]
   expect(rank(dates).map(({ date, place }) => `${date.day.slice(-2)}:${place}`)).toEqual(['16:1', '17:1', '10:3', '09:4'])
-  expect(bestDates(dates).map(({ day }) => day)).toEqual(['2027-01-16', '2027-01-17'])
-})
-
-it('has no favorite if nobody said yes', () => {
-  expect(bestDates([date('2027-01-09', 0, 2, 3)])).toEqual([])
-  expect(bestDates([])).toEqual([])
 })
 
 it('keeps a poll current until its last date has passed', () => {
@@ -53,16 +47,6 @@ it('adds or changes one answer, in the order of the people', () => {
   ])
   expect(withAnswer(twice, '2027-01-09', 'b', 'yes').dates[0]!.answers[1]).toMatchObject({ answer: 'yes', reason: null })
   expect(twice.dates[1]).toBe(start.dates[1])
-})
-
-it('tells who is not done', () => {
-  const start = withAnswer(poll(date('2027-01-09'), date('2027-01-16')), '2027-01-09', 'a', 'no')
-  expect(notDone(start)).toEqual([
-    { person: { id: 'a', name: 'Anna' }, answered: 1 },
-    { person: { id: 'b', name: 'Bram' }, answered: 0 },
-  ])
-  const done = withAnswer(start, '2027-01-16', 'a', 'yes')
-  expect(notDone(done).map(({ person }) => person.id)).toEqual(['b'])
 })
 
 describe('daysInMonth', () => {

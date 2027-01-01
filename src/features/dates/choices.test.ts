@@ -58,9 +58,9 @@ it('stays right when the clock changes', () => {
 
 const today = '2027-03-10'
 const select = (changed: Partial<Selection>): Selection => ({ ...nothingSelected, ...changed })
-const result = (selection: Selection, taken: Choice[] = []) => text(chosen(selection, taken, today))
+const result = (selection: Selection) => text(chosen(selection, today))
 const tap = (selection: Selection, ...days: string[]) =>
-  days.reduce((current, day) => toggleDay(current, [], day, today), selection)
+  days.reduce((current, day) => toggleDay(current, day, today), selection)
 
 it('combines several days and months, from today on', () => {
   expect(result(select({ weekdays: [2, 5, 6], months: ['2027-04', '2027-03'] }))).toBe(
@@ -80,11 +80,6 @@ it('takes a period instead of months', () => {
   const selection = select({ weekdays: [4], period: { from: '2027-03-01', to: '2027-03-26' } })
   expect(result(selection)).toBe('03-12/1 03-19/1 03-26/1')
   expect(toggleMonth(selection, '2027-04')).toMatchObject({ period: null, months: ['2027-04'] })
-})
-
-it('leaves out what is in the poll already', () => {
-  const selection = select({ weekdays: [4], months: ['2027-03'], added: ['2027-03-16'] })
-  expect(result(selection, [{ day: '2027-03-19', days: 3 }])).toBe('03-12/1 03-16/1 03-26/1')
 })
 
 it('changes single days in the calendar', () => {

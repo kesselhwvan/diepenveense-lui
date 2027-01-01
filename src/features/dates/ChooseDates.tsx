@@ -16,7 +16,6 @@ import {
   toggleMonth,
   toggleWeekday,
   weekdays,
-  type Choice,
   type Frequency,
   type Period,
   type Selection,
@@ -30,8 +29,6 @@ const frequencies: { frequency: Frequency; name: string }[] = [
 
 interface ChooseDatesProps {
   selection: Selection
-  /** What is in the poll already. */
-  taken?: Choice[]
   onChange: (selection: Selection) => void
 }
 
@@ -39,9 +36,9 @@ interface ChooseDatesProps {
  * Which days, how often and when, such as every weekend in March and April. The
  * calendar below it shows the result, in which single days can still be changed.
  */
-export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProps) {
+export function ChooseDates({ selection, onChange }: ChooseDatesProps) {
   const { frequency, months, period } = selection
-  const choices = chosen(selection, taken, today())
+  const choices = chosen(selection, today())
   const shownPeriod = periodOf(selection)
   const start = shownPeriod && shownPeriod.from > today() ? shownPeriod.from : today()
   // The year of the months, until someone chooses another one.
@@ -170,8 +167,7 @@ export function ChooseDates({ selection, taken = [], onChange }: ChooseDatesProp
         start={start}
         selected={choices.flatMap(daysOf)}
         joined={choices.flatMap((choice) => daysOf(choice).slice(0, -1))}
-        taken={taken.flatMap(daysOf)}
-        onPick={(day) => onChange(toggleDay(selection, taken, day, today()))}
+        onPick={(day) => onChange(toggleDay(selection, day, today()))}
       />
     </div>
   )

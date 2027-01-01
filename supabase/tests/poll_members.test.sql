@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(35);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000aa', 'anna@example.com'),
@@ -42,8 +42,6 @@ select is((select count(*)::int from poll_dates), 0, 'others do not see the date
 select is((select count(*)::int from poll_answers), 0, 'others do not see the answers');
 select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-01-09', true) $$, '42501', null,
   'others cannot answer');
-select throws_ok($$ select add_poll_dates(pg_temp.poll(), '{2027-01-11}') $$, '42501', null,
-  'others cannot add dates');
 select throws_ok($$ select update_poll(pg_temp.poll(), 'x', '{}', '{}') $$, '42501', null,
   'others cannot change it');
 select throws_ok('select set_poll_locked(pg_temp.poll(), true)', '42501', null, 'others cannot lock it');

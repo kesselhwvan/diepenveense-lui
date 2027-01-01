@@ -1,16 +1,12 @@
-import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { formatShortDays } from '../../components/days'
-import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { useGoBack } from '../../components/useGoBack'
 import { useStore } from '../../components/useStore'
-import { deletePoll, deletePollDate, polls, setPollLocked, updatePoll } from '../../data/polls'
+import { deletePoll, polls, setPollLocked, updatePoll } from '../../data/polls'
 import { DeleteGroupButton } from '../groups/DeleteGroupButton'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
 import { canOpen } from '../groups/types'
-import type { Poll } from './types'
 
 export function EditPollPage() {
   const { pollId = '' } = useParams()
@@ -57,7 +53,6 @@ export function EditPollPage() {
           goBack()
         }}
       />
-      {poll.canManage && !poll.locked && <DeleteDates poll={poll} />}
       <DeleteGroupButton
         group={poll}
         noun="datumprikker"
@@ -68,51 +63,5 @@ export function EditPollPage() {
         onDelete={() => deletePoll(pollId)}
       />
     </Page>
-  )
-}
-
-/** Only for admins. */
-function DeleteDates({ poll }: { poll: Poll }) {
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function remove(day: string, label: string) {
-    if (!window.confirm(`${label} verwijderen, met alle antwoorden?`)) return
-    setSaving(true)
-    setError('')
-    try {
-      await deletePollDate(poll.id, day)
-    } catch {
-      setError('Dat is niet gelukt. Probeer het opnieuw.')
-    }
-    setSaving(false)
-  }
-
-  return (
-    <>
-      <h2>Datums verwijderen (admin)</h2>
-      <ul className="list">
-        {poll.dates.map(({ day, days }) => {
-          const label = formatShortDays(day, days)
-          return (
-            <li key={day} className="list-row">
-              <span>{label}</span>
-              {poll.dates.length > 1 && (
-                <button
-                  className="text-link"
-                  type="button"
-                  aria-label={`${label} verwijderen`}
-                  disabled={saving}
-                  onClick={() => remove(day, label)}
-                >
-                  Verwijderen
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <ErrorText text={error} />
-    </>
   )
 }

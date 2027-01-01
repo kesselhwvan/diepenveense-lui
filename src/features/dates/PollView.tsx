@@ -2,8 +2,7 @@ import { useCallback, useDeferredValue, useState } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { formatDay, formatShortDays } from '../../components/days'
 import { ErrorText } from '../../components/ErrorText'
-import { addPollDates, answerPoll, pickPollDate } from '../../data/polls'
-import { AddDates } from './AddDates'
+import { answerPoll, pickPollDate } from '../../data/polls'
 import { AnswerRow } from './AnswerRow'
 import { WhoCan } from './Favorites'
 import type { Answer, Poll, PollDate } from './types'
@@ -16,8 +15,6 @@ interface PollViewProps {
 
 // More than fit on a screen. The others follow right after.
 const drawnFirst = 12
-// In rem, as in app.css.
-const rowHeight = 3.75
 
 function useAnswer({ id }: Poll) {
   const [error, setError] = useState('')
@@ -55,29 +52,25 @@ export function Answers({ poll, answererId }: PollViewProps) {
         </p>
       )}
       <ErrorText text={error} />
-      {/* At once about as high as it will be, so the button below does not jump. */}
-      <div className="all-dates" style={{ minHeight: `${poll.dates.length * rowHeight}rem` }}>
-        {months.map((month) => (
-          <section key={month}>
-            <h2 className="small-heading">
-              {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
-            </h2>
-            <ul className="list">
-              {dates
-                .filter((date) => date.day.startsWith(month))
-                .map((date) => (
-                  <AnswerRow
-                    key={date.day}
-                    date={date}
-                    answererId={answererId}
-                    onAnswer={answer}
-                  />
-                ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <AddDates taken={poll.dates} onAdd={(choices) => addPollDates(poll.id, choices)} />
+      {months.map((month) => (
+        <section key={month}>
+          <h2 className="small-heading">
+            {formatDay(`${month}-01`, { month: 'long', year: 'numeric' })}
+          </h2>
+          <ul className="list">
+            {dates
+              .filter((date) => date.day.startsWith(month))
+              .map((date) => (
+                <AnswerRow
+                  key={date.day}
+                  date={date}
+                  answererId={answererId}
+                  onAnswer={answer}
+                />
+              ))}
+          </ul>
+        </section>
+      ))}
     </>
   )
 }
