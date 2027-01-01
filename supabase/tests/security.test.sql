@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(36);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'anna@example.com'),
@@ -102,6 +102,8 @@ select lives_ok($$ select save_expense(pg_temp.expense(), pg_temp.trip(), pg_tem
 select set_trip_settled(pg_temp.trip(), true);
 select throws_ok('select delete_expense(pg_temp.expense())', 'P0001', null,
   'expenses in a settled list cannot change');
+select throws_ok($$ select update_trip(pg_temp.trip(), 'x', '{}', '{}') $$, 'P0001', null, 'nor can its name or people');
+select throws_ok('select set_trip_locked(pg_temp.trip(), true)', 'P0001', null, 'nor the lock');
 select pg_temp.log_in('d');
 select throws_ok('select join_trip(pg_temp.trip())', 'P0001', null, 'nobody can join a settled list');
 select pg_temp.log_in('a');

@@ -27,6 +27,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 5))
 
 let phone: Map<string, string>
 let connection: { onLine: boolean }
+let everyHalfMinute: () => void
 
 /** Starts the app, with what the phone still has. */
 async function open() {
@@ -54,7 +55,7 @@ beforeEach(() => {
   vi.stubGlobal('navigator', connection)
   const events = new EventTarget()
   vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
-  vi.stubGlobal('window', Object.assign(events, { setInterval: () => 0, clearInterval: () => {} }))
+  vi.stubGlobal('window', Object.assign(events, { setInterval: (action: () => void) => (everyHalfMinute = action), clearInterval: () => {} }))
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -240,4 +241,23 @@ it('hears what another window of the app keeps', async () => {
   expect(app.getWaiting()).toEqual([])
   window.dispatchEvent(Object.assign(new Event('storage'), { key: 'waiting-expenses' }))
   expect(app.getWaiting()).toMatchObject([{ id: 'x' }])
+})
+
+it('tries again by itself, but not for only what the server refused', async () => {
+  const app = await open()
+  server.call.mockRejectedValue(refusal('23514'))
+  await app.saveExpense(beer)
+  await settle()
+  const tries = server.call.mock.calls.length
+  everyHalfMinute()
+  await settle()
+  expect(server.call).toHaveBeenCalledTimes(tries)
+
+  server.call.mockRejectedValue(noConnection)
+  await app.saveExpense({ ...beer, description: 'Wijn' })
+  await settle()
+  server.call.mockResolvedValue(undefined)
+  everyHalfMinute()
+  await settle()
+  expect(app.getWaiting().map(({ expense }) => expense.description)).not.toContain('Wijn')
 })

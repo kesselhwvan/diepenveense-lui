@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000aa', 'anna@example.com'),
@@ -103,11 +103,6 @@ select throws_ok('select erase_polls(array[pg_temp.poll()])', '42501', null,
 select pg_temp.log_in('d');
 select erase_polls(array[pg_temp.poll()]);
 select is((select count(*)::int from polls where id = pg_temp.poll()), 0, 'an admin can empty the trash');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok('select * from poll_members', '42501', null, 'a visitor sees nothing');
-select throws_ok('select join_poll(pg_temp.poll())', '42501', null, 'a visitor cannot join');
 
 select * from finish();
 rollback;

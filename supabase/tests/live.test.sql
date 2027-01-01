@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'anna@example.com'),
@@ -67,6 +67,8 @@ select set_config('test.poll', create_poll('Borrel', '{2027-01-09}')::text, true
 select is(pg_temp.signals(), 1, 'one for a new date poll');
 select answer_poll(current_setting('test.poll')::uuid, '2027-01-09', true);
 select is(pg_temp.signals(), 1, 'one for an answer');
+select pick_poll_date(current_setting('test.poll')::uuid, '2027-01-09');
+select is(pg_temp.signals(), 1, 'one for picking the date');
 select set_poll_locked(current_setting('test.poll')::uuid, true);
 select set_poll_locked(current_setting('test.poll')::uuid, false);
 select is(pg_temp.signals(), 1, 'one for the lock, twice in the same change');

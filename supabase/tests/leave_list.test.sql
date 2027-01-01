@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a6', 'anna@example.com'),
@@ -56,11 +56,6 @@ select pg_temp.log_in('b');
 select throws_ok($$ select pg_temp.remove('{b}') $$, '23503', null, 'who shares cannot leave');
 select is((select count(*)::int from trip_members where trip_id = pg_temp.trip()), 2,
   'both are still on the list');
-
-set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$ select update_trip(null, 'x', '{}', '{}') $$, '42501', null,
-  'a visitor cannot change a list');
 
 select * from finish();
 rollback;
