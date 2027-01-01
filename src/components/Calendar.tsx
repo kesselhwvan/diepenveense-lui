@@ -4,8 +4,6 @@ import { daysInMonth } from './month'
 
 interface CalendarProps {
   selected: string[]
-  /** Days that cannot be chosen, because they already have been. */
-  taken?: string[]
   /** The day whose month is shown first. Leave out for today. */
   start?: string
   allowPast?: boolean
@@ -23,7 +21,6 @@ const yearsPerPage = 12
  */
 export function Calendar({
   selected,
-  taken = [],
   start = today(),
   allowPast = false,
   joined = [],
@@ -133,10 +130,8 @@ export function Calendar({
               type="button"
               aria-label={formatDay(day, { day: 'numeric', month: 'long', year: 'numeric' })}
               aria-pressed={selected.includes(day)}
-              className={
-                taken.includes(day) ? 'taken' : joined.includes(day) ? 'joined' : undefined
-              }
-              disabled={(!allowPast && day < today()) || taken.includes(day)}
+              className={joined.includes(day) ? 'joined' : undefined}
+              disabled={!allowPast && day < today()}
               onClick={() => onPick(day)}
             >
               {Number(day.slice(-2))}

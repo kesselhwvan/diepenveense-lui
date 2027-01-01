@@ -6,7 +6,6 @@ import { useStore } from '../../components/useStore'
 import { addPoll, polls } from '../../data/polls'
 import { GroupForm } from '../groups/GroupForm'
 import { LockButton } from '../groups/LockButton'
-import { tooManyText } from './AddDates'
 import { ChooseDates } from './ChooseDates'
 import { chosen, mostChoices, nothingSelected } from './choices'
 
@@ -15,7 +14,7 @@ export function NewPollPage() {
   const { data, failed } = useStore(polls)
   const [locked, setLocked] = useState(false)
   const [selection, setSelection] = useState(nothingSelected)
-  const choices = chosen(selection, [], today())
+  const choices = chosen(selection, today())
 
   return (
     <Page
@@ -34,7 +33,9 @@ export function NewPollPage() {
           isLocked={locked}
           findMissing={() => {
             if (choices.length === 0) return 'Kies minstens één datum.'
-            return choices.length > mostChoices ? tooManyText : undefined
+            return choices.length > mostChoices
+              ? `Kies hooguit ${mostChoices} datums.`
+              : undefined
           }}
           onSave={async (name, memberIds) => {
             const pollId = await addPoll(name, choices, memberIds, locked)

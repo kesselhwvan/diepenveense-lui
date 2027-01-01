@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(34);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a006', 'anna@example.com'),
@@ -26,17 +26,16 @@ set local role authenticated;
 select pg_temp.log_in('a');
 
 -- Several days.
-select set_config('test.poll', create_poll('Weekend weg', '{2027-03-13,2027-03-20}', array[pg_temp.person('b')],
-  false, '{2,3}')::text, true);
-select is(pg_temp.dates(), '13-03/2 20-03/3', 'a choice can be a weekend or longer');
-select add_poll_dates(pg_temp.poll(), '{2027-03-13,2027-03-27}', '{1,2}');
-select is(pg_temp.dates(), '13-03/2 20-03/3 27-03/2', 'a day that is already there stays as it was');
-select add_poll_dates(pg_temp.poll(), '{2027-04-03}');
-select is(pg_temp.dates(), '13-03/2 20-03/3 27-03/2 03-04/1', 'an older app adds single days');
-select throws_ok($$ select add_poll_dates(pg_temp.poll(), '{2027-05-01}', '{15}') $$, '23514', null, 'not longer than two weeks');
-select throws_ok($$ select add_poll_dates(pg_temp.poll(), '{2027-05-01}', '{0}') $$, '23514', null, 'nor without days');
-select add_poll_dates(pg_temp.poll(), '{2027-04-10}', '{1,2,3}');
-select is(pg_temp.dates(), '13-03/2 20-03/3 27-03/2 03-04/1 10-04/1', 'lengths without a day do nothing');
+select set_config('test.poll', create_poll('Weekend weg', '{2027-03-13,2027-03-20,2027-03-27,2027-04-03}', array[pg_temp.person('b')],
+  false, '{2,3,2}')::text, true);
+select is(pg_temp.dates(), '13-03/2 20-03/3 27-03/2 03-04/1', 'a choice can be a weekend or longer');
+select throws_ok($$ select create_poll('x', '{2027-05-01}', '{}', false, '{15}') $$, '23514', null, 'not longer than two weeks');
+select throws_ok($$ select create_poll('x', '{2027-05-01}', '{}', false, '{0}') $$, '23514', null, 'nor without days');
+select throws_ok($$ select create_poll('x', array(select '2027-01-01'::date + i from generate_series(0, 100) as i)) $$,
+  '23514', null, 'at most 100 choices');
+select set_config('test.more', create_poll('Meer', '{2027-04-10}', '{}', false, '{1,2,3}')::text, true);
+select is((select count(*)::int from poll_dates where poll_id = current_setting('test.more')::uuid), 1,
+  'lengths without a day do nothing');
 
 -- Maybe.
 select answer_poll(pg_temp.poll(), '2027-03-13', null, '  Als ik oppas vind ');
@@ -50,17 +49,8 @@ select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-03-13', false, 'Gee
 select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-03-13', null, repeat('x', 201)) $$, '23514', null, 'a reason is short');
 select throws_ok($$ select answer_poll(pg_temp.poll(), '2027-03-14', true) $$, '23503', null, 'the second day is not a choice of its own');
 
--- The rest.
-select answer_poll(pg_temp.poll(), '2027-03-20', false);
-select answer_rest(pg_temp.poll());
-select is((select string_agg(available::text, ',' order by day) from poll_answers), 'true,false,true,true,true',
-  'yes to the rest leaves the other answers');
-select pg_temp.log_in('b');
-select is((select count(*)::int from poll_answers where user_id = auth.uid()), 0, 'only your own');
-select pg_temp.log_in('c');
-select throws_ok($$ select answer_rest(pg_temp.poll()) $$, '42501', null, 'only on your own polls');
-
 -- Picking.
+select pg_temp.log_in('c');
 select throws_ok($$ select pick_poll_date(pg_temp.poll(), '2027-03-13') $$, '42501', null, 'someone else cannot pick');
 select pg_temp.log_in('b');
 select throws_ok($$ select pick_poll_date(pg_temp.poll(), '2027-03-13') $$, '42501', null, 'nor who did not make it');
@@ -83,15 +73,6 @@ select pick_poll_date(pg_temp.poll(), null);
 select is((select count(*)::int from poll_dates where picked), 0, 'it can be undone');
 select pg_temp.log_in('b');
 select is((select count(*)::int from notices where kind = 'picked'), 0, 'with its notices');
-select pg_temp.log_in('d');
-select pick_poll_date(pg_temp.poll(), '2027-03-27');
-select delete_poll_date(pg_temp.poll(), '2027-04-03');
-select pg_temp.log_in('b');
-select is((select count(*)::int from notices where kind = 'picked'), 1, 'deleting another date changes nothing');
-select pg_temp.log_in('d');
-select delete_poll_date(pg_temp.poll(), '2027-03-27');
-select pg_temp.log_in('b');
-select is((select count(*)::int from notices where kind = 'picked'), 0, 'deleting the picked one does');
 
 -- One poll does not touch another, nor the other notices.
 select pg_temp.log_in('a');
@@ -104,11 +85,6 @@ select is((select string_agg(to_char(day, 'DD-MM'), ' ' order by day) from poll_
 select pg_temp.log_in('b');
 select is((select string_agg(kind, ',' order by poll_id = pg_temp.poll() desc, id) from notices), 'added,picked,added,picked',
   'and its own notices');
-select pg_temp.log_in('d');
-select delete_poll_date(pg_temp.poll(), '2027-03-20');
-select pg_temp.log_in('b');
-select is((select string_agg(kind, ',' order by poll_id = pg_temp.poll() desc, id) from notices), 'added,added,picked',
-  'deleting the picked date takes only that notice');
 select pg_temp.log_in('d');
 select set_poll_deleted(pg_temp.poll(), true);
 select throws_ok($$ select pick_poll_date(pg_temp.poll(), '2027-03-13') $$, 'P0001', null, 'no picking in the trash');

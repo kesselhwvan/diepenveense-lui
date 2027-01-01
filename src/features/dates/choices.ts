@@ -144,16 +144,14 @@ function fromWeekdays(selection: Selection, today: string): Choice[] {
   )
 }
 
-/** The chosen dates, earliest first, without those that are in the poll already. */
-export function chosen(selection: Selection, taken: Choice[], today: string): Choice[] {
+/** The chosen dates, earliest first. */
+export function chosen(selection: Selection, today: string): Choice[] {
   const { added, removed } = selection
   const regular = fromWeekdays(selection, today).filter(({ day }) => !removed.includes(day))
   // A single day that is part of a weekend by now does not count twice.
   const covered = new Set(regular.flatMap(daysOf))
   const single = added.filter((day) => !covered.has(day)).map((day) => ({ day, days: 1 }))
-  return [...regular, ...single]
-    .filter(({ day }) => !taken.some((other) => other.day === day))
-    .sort((a, b) => a.day.localeCompare(b.day))
+  return [...regular, ...single].sort((a, b) => a.day.localeCompare(b.day))
 }
 
 export function toggleWeekday(selection: Selection, weekday: number): Selection {
@@ -198,10 +196,10 @@ export function toggleMonth(selection: Selection, month: string): Selection {
  * What a tap on a day in the calendar does. It takes out every choice that the day
  * is part of. Otherwise it brings back what was taken out there, or adds the day.
  */
-export function toggleDay(selection: Selection, taken: Choice[], day: string, today: string): Selection {
+export function toggleDay(selection: Selection, day: string, today: string): Selection {
   const { added, removed } = selection
   const touches = (choice: Choice) => daysOf(choice).includes(day)
-  const firstDays = chosen(selection, taken, today).filter(touches).map((choice) => choice.day)
+  const firstDays = chosen(selection, today).filter(touches).map((choice) => choice.day)
   if (firstDays.length > 0) {
     return {
       ...selection,

@@ -1,4 +1,3 @@
-import type { Person } from '../groups/types'
 import { daysOf } from './choices'
 import type { Answer, Poll, PollDate } from './types'
 
@@ -24,30 +23,11 @@ export function rank(dates: PollDate[]): RankedDate[] {
   })
 }
 
-/** The dates that suit most people. Empty if nobody can on any date. */
-export function bestDates(dates: PollDate[]): PollDate[] {
-  return rank(dates)
-    .filter(({ date, place }) => place === 1 && count(date, 'yes') > 0)
-    .map(({ date }) => date)
-}
-
 /** Whether the picked date, or else every date, is before today. Unknown, so false, without dates. */
 export function isPast(poll: Poll, today: string): boolean {
   const picked = poll.dates.filter((date) => date.picked)
   const dates = picked.length > 0 ? picked : poll.dates
   return dates.length > 0 && dates.every((date) => daysOf(date).at(-1)! < today)
-}
-
-/** Who has not answered every date yet, with how many dates they did answer. */
-export function notDone(poll: Poll): { person: Person; answered: number }[] {
-  return poll.members
-    .map((person) => ({
-      person,
-      answered: poll.dates.filter((date) =>
-        date.answers.some((answer) => answer.personId === person.id),
-      ).length,
-    }))
-    .filter(({ answered }) => answered < poll.dates.length)
 }
 
 /** The poll with one answer added or changed. */

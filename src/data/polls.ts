@@ -107,12 +107,6 @@ export function setPollLocked(pollId: string, locked: boolean): Promise<void> {
   )
 }
 
-export function addPollDates(pollId: string, choices: Choice[]): Promise<void> {
-  return polls.change(() =>
-    call('add_poll_dates', { p_poll_id: pollId, ...choiceParameters(choices) }),
-  )
-}
-
 function choiceParameters(choices: Choice[]) {
   return { p_days: choices.map(({ day }) => day), p_lengths: choices.map(({ days }) => days) }
 }
@@ -147,11 +141,6 @@ export function pickPollDate(pollId: string, day: string | null): Promise<void> 
         dates: poll.dates.map((date) => ({ ...date, picked: date.day === day })),
       })),
   )
-}
-
-/** Admins only. Also deletes the answers for that day. The last date has to stay. */
-export function deletePollDate(pollId: string, day: string): Promise<void> {
-  return polls.change(() => call('delete_poll_date', { p_poll_id: pollId, p_day: day }))
 }
 
 /** Moves the poll to the trash. Admins only, or who made it while nobody has answered. */
