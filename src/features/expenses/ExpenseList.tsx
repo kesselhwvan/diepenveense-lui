@@ -4,8 +4,9 @@ import { lists } from '../../data/expenses'
 import { LockIcon } from '../groups/LockIcon'
 import { personName } from '../groups/personName'
 import type { Person } from '../groups/types'
+import { Amounts } from './Amounts'
 import { effectOn } from './balances'
-import { formatBalance, formatCents } from './money'
+import { formatCents } from './money'
 import type { Expense } from './types'
 
 interface ExpenseListProps {
@@ -84,12 +85,11 @@ const ExpenseRow = memo(function ExpenseRow({
           )}
         </small>
       </span>
-      <span className="amount">
-        {formatCents(expense.cents)}
-        {effect !== 0 && (
-          <small className={effect > 0 ? 'positive' : 'negative'}>{formatBalance(effect)}</small>
-        )}
-      </span>
+      {effect === 0 ? (
+        <span className="amount">{formatCents(expense.cents)}</span>
+      ) : (
+        <Amounts total={expense.cents} balance={effect} />
+      )}
     </>
   )
 

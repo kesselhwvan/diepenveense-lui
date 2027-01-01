@@ -23,6 +23,8 @@ interface OverviewProps<G extends Group> {
   fullText?: string
   /** A second line below the people. */
   detail?: (group: G) => string | undefined
+  /** On the right, only for your own. */
+  aside?: (group: G) => ReactNode
   /** More sections, above the trash. */
   children?: ReactNode
   onErase: (ids: string[]) => Promise<void>
@@ -40,6 +42,7 @@ export function Overview<G extends Group>({
   isAdmin,
   fullText,
   detail,
+  aside,
   children,
   onErase,
 }: OverviewProps<G>) {
@@ -55,7 +58,7 @@ export function Overview<G extends Group>({
           </summary>
           {fullText && <p>{fullText}</p>}
           {mine.length === 0 && !fullText && <p>Start een {noun} met de plusknop.</p>}
-          <GroupList people={people} groups={mine} path={path} detail={detail} showLock />
+          <GroupList people={people} groups={mine} path={path} detail={detail} aside={aside} showLock />
         </details>
         {!fullText && (
           <Link
@@ -105,6 +108,7 @@ interface GroupListProps<G extends Group> {
   people: Person[]
   path: string
   detail?: (group: G) => string | undefined
+  aside?: (group: G) => ReactNode
   showLock?: boolean
 }
 
@@ -113,6 +117,7 @@ export function GroupList<G extends Group>({
   people,
   path,
   detail,
+  aside,
   showLock,
 }: GroupListProps<G>) {
   if (groups.length === 0) return null
@@ -126,6 +131,7 @@ export function GroupList<G extends Group>({
               <small>{participants(group, people)}</small>
               {detail?.(group) && <small>{detail(group)}</small>}
             </span>
+            {aside?.(group)}
             {showLock && <LockIcon locked={group.locked} />}
             <span aria-hidden="true">›</span>
           </Link>
