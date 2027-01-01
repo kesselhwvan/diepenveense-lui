@@ -57,6 +57,26 @@ it('removes it from the phone after logging out', async () => {
   expect(isOffline()).toBe(false)
 })
 
+it.each([
+  ['succeeds', 'done'],
+  ['fails', new Error()],
+])('stays empty if a change that was on its way %s after logging out', async (_, outcome) => {
+  const phone = fakePhone()
+  const { ask, answer } = slowServer()
+  const load = vi.fn(async () => 'latest')
+  const store = createStore('lists', load)
+  await store.refresh()
+  const changing = store.changeAtOnce(async () => void (await ask()), () => 'changed').catch(() => {})
+  const waiting = store.change(ask, () => 'changed too').catch(() => {})
+  clearStores()
+  await answer(outcome)
+  await answer(outcome)
+  await Promise.all([changing, waiting])
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(store.read().data).toBeUndefined()
+  expect(Object.keys(phone)).toHaveLength(0)
+})
+
 it('works if the phone cannot remember anything', async () => {
   vi.stubGlobal('localStorage', undefined)
   const store = createStore('lists', async () => 'latest')

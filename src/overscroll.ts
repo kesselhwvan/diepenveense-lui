@@ -43,6 +43,6 @@ function canScroll(target: Element): boolean {
   // Less than the whole screen while zoomed in or with the keyboard open.
   const visible = window.visualViewport?.height ?? window.innerHeight
   if (document.documentElement.scrollHeight > visible + 1) return true
-  const menu = target.closest('.bar-menu')
-  return menu !== null && menu.scrollHeight > menu.clientHeight
+  const list = target.closest('.notices')
+  return list !== null && list.scrollHeight > list.clientHeight
 }

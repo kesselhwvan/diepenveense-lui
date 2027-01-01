@@ -8,7 +8,6 @@ import { startLive } from './data/live'
 import { access, canUse } from './data/people'
 import { startSending } from './data/saveExpense'
 import { AccessPage } from './features/access/AccessPage'
-import { NoticesPage } from './features/notices/NoticesPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { LoginPage } from './login/LoginPage'
@@ -18,7 +17,6 @@ import { services } from './services'
 // Behind the icons in the bar at the top.
 const barPages = [
   { path: '/access', name: 'Toegang', element: <AccessPage /> },
-  { path: '/notices', name: 'Meldingen', element: <NoticesPage /> },
   { path: '/settings/:tab?', name: 'Instellingen', element: <SettingsPage /> },
   { path: '/profile', name: 'Profiel', element: <ProfilePage /> },
 ]

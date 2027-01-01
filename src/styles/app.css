@@ -41,6 +41,7 @@ body {
 }
 
 .card,
+.profile,
 .list-row,
 .ready label,
 .push-kinds label,
@@ -162,8 +163,8 @@ body {
   flex: none;
   align-items: center;
   justify-content: center;
-  /* Narrower on a small phone, to leave 9rem for the name between five icons. */
-  width: clamp(2rem, (100vw - 10rem) / 5, var(--touch-size));
+  /* Narrower on a small phone, to leave 9rem for the name between four icons. */
+  width: clamp(2.25rem, (100vw - 10rem) / 4, var(--touch-size));
   height: var(--touch-size);
   padding: 0;
   border: 0;
@@ -201,17 +202,25 @@ body {
   padding: 0.75rem var(--space-medium);
 }
 
-.card + .button {
-  margin-top: var(--space-medium);
-}
-
 .card .negative {
   color: var(--color-negative);
+}
+
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
 }
 
 .profile {
   margin-bottom: var(--space-medium);
   overflow-wrap: anywhere;
+}
+
+.profile .button {
+  flex: none;
+  width: auto;
+  padding: 0 var(--space-medium);
 }
 
 .profile strong {
@@ -285,8 +294,17 @@ body {
   text-align: right;
 }
 
+/* What is left of the screen. If that is too little, the whole page scrolls as well. */
+.notices-room {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-height: 14rem;
+}
+
 .notices {
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
 }
 
 .notices a {
@@ -497,7 +515,8 @@ h2 {
   border-top: calc(0.75rem + env(safe-area-inset-top)) solid var(--color-highlight);
 }
 
-.logo-page .page {
+.logo-page .page,
+.profile-page .page {
   display: flex;
   flex: 1;
   flex-direction: column;

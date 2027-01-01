@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { useGoBack } from './useGoBack'
 
 // The pages behind the icons in the bar.
-const barPaths = ['/access', '/notices', '/settings', '/profile']
+const barPaths = ['/access', '/settings', '/profile']
 
 interface BarLinkProps {
   path: string
