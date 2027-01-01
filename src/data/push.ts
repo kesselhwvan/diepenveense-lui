@@ -1,6 +1,6 @@
 /**
- * Push notifications on this phone. They are meant to be on, but a phone only
- * allows them after its owner has tapped a button. See `public/push-sw.js` for
+ * Push notifications on this phone. Nobody gets any without asking: first they
+ * turn them on here, and then they choose which ones. See `public/push-sw.js` for
  * how they show, and `supabase/functions/push` for how they are sent.
  */
 import { recall, remember } from '../storage'
@@ -152,21 +152,19 @@ export function openTappedPages() {
   })
 }
 
-/** The kinds of notifications. Admins choose which ones are sent. */
 export type PushKind = 'added_trip' | 'added_poll' | 'ready' | 'settled' | 'expense' | 'picked'
 
-export const pushKinds = createStore<PushKind[]>('push-kinds', async () => {
+/** What the current person wants to get, on all their phones. Nothing at first. */
+export const pushKinds = createStore<PushKind[]>('own-push-kinds', async () => {
   const { data } = await db
     .from('push_kinds')
     .select('kind')
-    .eq('enabled', true)
     .order('kind')
     .overrideTypes<{ kind: PushKind }[], { merge: false }>()
     .throwOnError()
   return data.map((row) => row.kind)
 })
 
-/** Admins only. */
 export function setPushKind(kind: PushKind, enabled: boolean): Promise<void> {
   return pushKinds.changeAtOnce(
     () => call('set_push_kind', { p_kind: kind, p_enabled: enabled }),

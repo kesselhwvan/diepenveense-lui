@@ -42,7 +42,10 @@ function showPageFirst(): Plugin {
 
 export default defineConfig({
   base: basePath,
-  define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __BUILT_AT__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     showPageFirst(),

@@ -89,8 +89,8 @@ select set_access('00000000-0000-0000-0000-00000000b001', 'dates', false);
 select is(pg_temp.signals(), 1, 'one for access');
 select set_service_enabled('dates', true);
 select is(pg_temp.signals(), 1, 'one for the switch for everyone');
-select set_push_kind('ready', false);
-select is(pg_temp.signals(), 1, 'one for what is sent as a push notification');
+select set_push_kind('ready', true);
+select is(pg_temp.signals(), 0, 'none for what one person chooses');
 select pg_temp.log_in('b');
 select update_poll(current_setting('test.poll')::uuid, null, '{}', '{}');
 select is((select name from polls), 'Borrel', 'a date poll keeps its name too');
@@ -115,7 +115,7 @@ reset role;
 select is((select string_agg(relname, ',' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (
       select 1 from pg_trigger where tgrelid = pg_class.oid and tgname = 'tell_changed')),
-  'expense_shares,notices,push_phones,trip_log', 'only tables that never change alone have no signal');
+  'expense_shares,notices,push_kinds,push_phones,trip_log', 'only tables that never change alone, or for one person, have no signal');
 -- And every table of a service checks the access.
 select is((select string_agg(relname, ',' order by relname) from pg_class
     where relnamespace = 'public'::regnamespace and relkind = 'r' and not exists (

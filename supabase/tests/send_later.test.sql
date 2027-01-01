@@ -25,7 +25,7 @@ returns uuid language sql as $$
 $$;
 
 reset role;
-update push_kinds set enabled = true where kind = 'expense';
+insert into push_kinds (user_id, kind) values (pg_temp.person('b'), 'expense');
 set local role authenticated;
 select pg_temp.log_in('a');
 select set_config('test.trip', create_trip('Reis', array[pg_temp.person('b')])::text, true);

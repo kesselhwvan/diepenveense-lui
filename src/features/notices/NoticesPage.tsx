@@ -1,31 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BarMenu } from '../../components/BarMenu'
+import { Page } from '../../components/Page'
 import { useStore } from '../../components/useStore'
 import { notices, seeNotices } from '../../data/notices'
 import { describeNotice, formatAgo, noticePath } from './describe'
 import type { Notice } from './types'
 
-/** The bell in the yellow bar, with how many notices are new. */
-export function NoticeBell() {
-  const { data = [], failed } = useStore(notices)
-  const count = data.filter((notice) => !notice.seen).length
-
+/** What happened that concerns you. */
+export function NoticesPage() {
+  const { data, failed } = useStore(notices)
   return (
-    <BarMenu
-      label={count > 0 ? `Meldingen, ${count} nieuw` : 'Meldingen'}
-      count={count}
-      icon={
-        <path d="M6 10a6 6 0 0 1 12 0c0 4.5 1.75 6.250 2.500 7h-17C4.250 16.250 6 14.500 6 10ZM10 20.500a2.200 2.200 0 0 0 4 0" />
-      }
-    >
-      <NoticeList notices={data} failed={failed} />
-    </BarMenu>
+    <Page title="Meldingen" hideTitle back="/" loading={!data && !failed}>
+      {failed && <p>De meldingen konden niet worden geladen.</p>}
+      {data && <NoticeList notices={data} />}
+    </Page>
   )
 }
 
-/** Opening it counts as reading, but what was new stays marked until it closes. */
-function NoticeList({ notices, failed }: { notices: Notice[]; failed: boolean }) {
+/** Opening it counts as reading, but what was new stays marked while the page is open. */
+function NoticeList({ notices }: { notices: Notice[] }) {
   const [openedAt] = useState(() => new Date())
   const [newIds, setNewIds] = useState<number[]>([])
   const unseen = notices.filter((notice) => !notice.seen).map((notice) => notice.id)
@@ -39,12 +32,9 @@ function NoticeList({ notices, failed }: { notices: Notice[]; failed: boolean })
     // Only when a newer one comes in.
   }, [lastUnseen])
 
+  if (notices.length === 0) return <p>Je hebt geen meldingen.</p>
   return (
     <div className="notices">
-      <h2>Meldingen</h2>
-      {notices.length === 0 && (
-        <p>{failed ? 'De meldingen konden niet worden geladen.' : 'Je hebt geen meldingen.'}</p>
-      )}
       {notices.map((notice) => {
         const { before, after } = describeNotice(notice)
         return (

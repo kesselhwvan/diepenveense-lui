@@ -1,7 +1,6 @@
-import { Navigate, useParams } from 'react-router'
+import { Navigate } from 'react-router'
 import { Page } from '../../components/Page'
 import { Switch } from '../../components/Switch'
-import { Tabs } from '../../components/Tabs'
 import { useStore } from '../../components/useStore'
 import {
   access,
@@ -13,30 +12,17 @@ import {
   type ServicePath,
 } from '../../data/people'
 import { services } from '../../services'
-import { PushKinds } from './PushKinds'
 
-/** Only for admins: who can use what, and which push notifications the app sends. */
+/** Only for admins: who can use what. */
 export function AccessPage() {
   const { data, failed, isLatest } = useStore(access)
   const isAdmin = data?.you?.rights.admin
-  const isPush = useParams().tab === 'push'
 
   if (data && !isAdmin && isLatest) return <Navigate to="/" replace />
   return (
     <Page title="Toegang" hideTitle back="/" loading={!data && !failed}>
       {failed && <p>De mensen konden niet worden geladen.</p>}
-      {data && isAdmin && (
-        <>
-          <Tabs
-            tabs={[
-              { name: 'Toegang', path: '/access' },
-              { name: 'Meldingen', path: '/access/push' },
-            ]}
-            current={isPush ? '/access/push' : '/access'}
-          />
-          {isPush ? <PushKinds /> : <AccessTable data={data} />}
-        </>
-      )}
+      {data && isAdmin && <AccessTable data={data} />}
     </Page>
   )
 }
