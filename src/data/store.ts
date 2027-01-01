@@ -54,7 +54,7 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
   // Goes up with every change, so an answer from before a change is not used.
   let version = 0
   let saving = 0
-  // Another person can log in after clearing, who must not get an old answer.
+  // Goes up when someone logs out. What was still on its way must then not come back.
   let session = 0
   // When the data was right. Zero if something changed since.
   let rightAt = 0
@@ -156,7 +156,9 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
     },
     set,
     async change(action, apply) {
+      const startedIn = session
       const result = await save(action)
+      if (startedIn !== session) return result
       if (apply && state.data !== undefined) {
         set(apply(state.data, result))
         void refresh()
@@ -166,15 +168,16 @@ export function createStore<T>(name: string | null, load: () => Promise<T>): Sto
       return result
     },
     async changeAtOnce(action, apply) {
+      const startedIn = session
       const before = state.data
       if (before !== undefined) set(apply(before))
       try {
         await save(action)
       } catch (error) {
-        if (before !== undefined) set(before)
+        if (before !== undefined && startedIn === session) set(before)
         throw error
       } finally {
-        void refresh()
+        if (startedIn === session) void refresh()
       }
     },
   }
