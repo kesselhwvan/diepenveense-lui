@@ -146,13 +146,6 @@ body {
   white-space: nowrap;
 }
 
-/* That an admin is using the app as a regular user. */
-.app-bar-name small {
-  display: block;
-  font-size: var(--font-size-tiny);
-  font-weight: 400;
-}
-
 .back-link + .app-bar-name {
   padding: 0;
 }
