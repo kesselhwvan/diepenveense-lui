@@ -48,7 +48,7 @@ function describe({ kind, description, picked_day, picked_days }: PushRow, actor
     case 'added':
       return `${actor} heeft je toegevoegd.`
     case 'ready':
-      return 'Iedereen is klaar. Jullie kunnen verrekenen.'
+      return 'Alles is ingevuld. Verreken de lijst.'
     case 'picked':
       return picked_day ? `Geprikt: ${formatDays(picked_day, picked_days ?? 1)}.` : 'De datum is geprikt.'
     case 'expense':
@@ -57,7 +57,7 @@ function describe({ kind, description, picked_day, picked_days }: PushRow, actor
       if (cents === 0) return 'Verrekend. Je hoeft niets te betalen.'
       return cents < 0
         ? `Verrekend. Jij betaalt ${euros(-cents)}.`
-        : `Verrekend. Jij krijgt ${euros(cents)} terug.`
+        : `Verrekend. Jij krijgt ${euros(cents)}.`
     default:
       return 'Er is iets nieuws.'
   }

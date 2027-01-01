@@ -8,9 +8,9 @@ import { services } from '../../services'
 
 const kinds: Record<ServicePath, { kind: PushKind; name: string; about: string }[]> = {
   expenses: [
-    { kind: 'settled', name: 'Lijst verrekend', about: 'Met wat jij betaalt of terugkrijgt' },
+    { kind: 'settled', name: 'Lijst verrekend', about: 'Met wat jij betaalt of krijgt' },
     { kind: 'added_trip', name: 'Toegevoegd aan een lijst', about: 'Als iemand jou toevoegt' },
-    { kind: 'ready', name: 'Iedereen is klaar', about: 'Dan kunnen jullie verrekenen' },
+    { kind: 'ready', name: 'Alles is ingevuld', about: 'Dan kan de lijst worden verrekend' },
     { kind: 'expense', name: 'Nieuwe uitgave', about: 'Als jij meebetaalt' },
   ],
   dates: [

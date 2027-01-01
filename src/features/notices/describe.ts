@@ -15,7 +15,7 @@ export function describeNotice({ kind, actorName, description, cents, picked }: 
     case 'added':
       return { before: `${actor} heeft je toegevoegd aan `, after: '' }
     case 'ready':
-      return { before: 'Iedereen is klaar met ', after: '. Jullie kunnen verrekenen.' }
+      return { before: 'Alles is ingevuld bij ', after: '. Verreken de lijst.' }
     case 'settled':
       return { before: '', after: ` is verrekend. ${describeResult(cents ?? 0)}` }
     case 'picked':
@@ -35,7 +35,7 @@ function describeResult(cents: number): string {
   if (cents === 0) return 'Je hoeft niets te betalen.'
   return cents < 0
     ? `Jij betaalt ${formatCents(-cents)}.`
-    : `Jij krijgt ${formatCents(cents)} terug.`
+    : `Jij krijgt ${formatCents(cents)}.`
 }
 
 /** The page to open: after settling, the one with who pays whom. */

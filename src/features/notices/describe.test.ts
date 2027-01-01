@@ -28,9 +28,9 @@ function text(changed: Partial<Notice>): string {
 it('says what happened', () => {
   expect(text({})).toBe('Anna heeft je toegevoegd aan Reis')
   expect(text({ actorName: null })).toBe('Iemand heeft je toegevoegd aan Reis')
-  expect(text({ kind: 'ready' })).toBe('Iedereen is klaar met Reis. Jullie kunnen verrekenen.')
+  expect(text({ kind: 'ready' })).toBe('Alles is ingevuld bij Reis. Verreken de lijst.')
   expect(text({ kind: 'settled', cents: -2900 })).toBe('Reis is verrekend. Jij betaalt €29,00.')
-  expect(text({ kind: 'settled', cents: 105400 })).toBe('Reis is verrekend. Jij krijgt €1.054,00 terug.')
+  expect(text({ kind: 'settled', cents: 105400 })).toBe('Reis is verrekend. Jij krijgt €1.054,00.')
   expect(text({ kind: 'expense', cents: 400, description: 'Bier' })).toBe(
     'Anna heeft Bier toegevoegd aan Reis. Jouw deel: €4,00.',
   )
