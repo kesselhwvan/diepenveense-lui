@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(42);
+select plan(49);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a003', 'anna@example.com'),
@@ -18,6 +18,12 @@ create function pg_temp.log_in(p_letter text) returns void language sql as $$
 $$;
 create function pg_temp.save_phone(p_name text) returns void language sql as $$
   select save_push_phone('https://web.push.apple.com/' || p_name, repeat('p', 87), repeat('a', 22));
+$$;
+-- Chooses for someone, and is then the admin again.
+create function pg_temp.want(p_letter text, p_kind text, p_wanted boolean) returns void language sql as $$
+  select pg_temp.log_in(p_letter);
+  select set_push_kind(p_kind, p_wanted);
+  select pg_temp.log_in('a');
 $$;
 -- The last job, whatever the role.
 create function pg_temp.job() returns uuid language sql security definer as $$
@@ -54,6 +60,15 @@ select throws_ok($$ select save_push_phone('https://xpush.apple.com/', repeat('p
 select throws_ok($$ select save_push_phone('http://web.push.apple.com/x', repeat('p', 87), repeat('a', 22)) $$,
   '23514', null, 'nor without encryption');
 
+-- Nothing until someone asks for it.
+select is((select count(*)::int from push_kinds), 0, 'at first nothing is on');
+select pg_temp.log_in('a');
+select create_trip('Stil', array[pg_temp.person('b')]);
+select is(pg_temp.collect(), '-', 'so nothing is sent');
+select pg_temp.log_in('b');
+select is((select count(*)::int from notices), 1, 'but it is in the app');
+select set_push_kind(kind, true) from unnest('{added_trip,added_poll,ready,settled,picked}'::text[]) as kind;
+
 -- Being added.
 select pg_temp.log_in('a');
 select set_config('test.trip', create_trip('Reis', array[pg_temp.person('a'), pg_temp.person('b'), pg_temp.person('c')])::text, true);
@@ -64,22 +79,28 @@ select set_config('test.poll', create_poll('Borrel', '{2027-01-09}', array[pg_te
 select is(pg_temp.collect(), 'bram added Borrel anna /dates/ID', 'date polls too');
 reset role;
 select is((select count(*)::int from net.sent where headers ->> 'x-region' = 'eu-central-1'
-  and body - 'job' = '{}' and url like 'https://rtzlznezfsqdtoqqriko.supabase.co/%'), 2,
+  and body - 'job' = '{}' and url like 'https://rtzlznezfsqdtoqqriko.supabase.co/%'), 3,
   'the request has only the number, and goes to Frankfurt');
 set local role authenticated;
 
--- What an admin turns off.
-select pg_temp.log_in('b');
-select throws_ok($$ select set_push_kind('added_poll', false) $$, '42501', null, 'a friend cannot turn off a kind');
-select throws_ok('update push_kinds set enabled = false', '42501', null, 'nor write to the table');
-select is((select string_agg(kind, ',' order by kind) from push_kinds where not enabled), 'expense', 'but can see them');
-select pg_temp.log_in('a');
-select throws_ok($$ select set_push_kind('x', false) $$, '22023', null, 'only known kinds');
+-- What someone chooses.
+select pg_temp.log_in('c');
+select is((select count(*)::int from push_kinds), 0, 'nobody sees what someone else chose');
 select set_push_kind('added_poll', false);
+select pg_temp.log_in('a');
+select create_poll('Nog een', '{2027-01-09}', array[pg_temp.person('b')]);
+select is(pg_temp.collect(), 'bram added Nog een anna /dates/ID', 'nor turns it off for them');
+select pg_temp.log_in('b');
+select throws_ok($$ insert into push_kinds values (pg_temp.person('b'), 'expense') $$, '42501', null, 'nobody writes to the table');
+select throws_ok($$ select set_push_kind('x', true) $$, '23514', null, 'only known kinds');
+select lives_ok($$ select set_push_kind('ready', true) $$, 'turning it on twice is fine');
+select set_push_kind('added_poll', false);
+select is((select string_agg(kind, ',' order by kind) from push_kinds), 'added_trip,picked,ready,settled', 'only that one is off');
+select pg_temp.log_in('a');
 select create_poll('Stil', '{2027-01-09}', array[pg_temp.person('b')]);
 select is(pg_temp.collect(), '-', 'a kind that is off is not sent');
 select pg_temp.log_in('b');
-select is((select count(*)::int from notices), 3, 'but is in the app');
+select is((select count(*)::int from notices), 5, 'but is in the app');
 
 -- New expenses.
 create function pg_temp.save(p_id uuid) returns uuid language sql as $$
@@ -90,16 +111,17 @@ create function pg_temp.save(p_id uuid) returns uuid language sql as $$
 $$;
 select pg_temp.log_in('a');
 select pg_temp.save(null);
-select is(pg_temp.jobs(), 0, 'no notice of an expense while that is off');
-select set_push_kind('expense', true);
+select is(pg_temp.jobs(), 0, 'no notice of an expense for who did not choose it');
+select pg_temp.want('b', 'expense', true);
 select set_config('test.expense', pg_temp.save(null)::text, true);
 select is(pg_temp.collect(), 'bram expense Reis anna Bier 400 /expenses/ID', 'who shares hears their part');
 select pg_temp.save(current_setting('test.expense')::uuid);
 select is(pg_temp.jobs(), 0, 'not when it changes');
-select set_push_kind('expense', false);
+select pg_temp.want('b', 'expense', false);
 select set_config('test.wine', save_expense(null, current_setting('test.trip')::uuid, pg_temp.person('a'), 100, 'Wijn',
   '2027-01-01', jsonb_build_array(jsonb_build_object('user_id', pg_temp.person('a'), 'times', 1, 'cents', 100)))::text, true);
-select set_push_kind('expense', true);
+select pg_temp.want('b', 'expense', true);
+select pg_temp.want('c', 'expense', true);
 select set_config('test.beer', pg_temp.save(null)::text, true);
 select is(pg_temp.collect(), 'bram expense Reis anna Bier 400 /expenses/ID', 'the message is about the right expense');
 select delete_expense(current_setting('test.beer')::uuid);
@@ -140,6 +162,7 @@ select is(pg_temp.collect(), 'bram settled Reis anna -400 /expenses/ID/settlemen
 select set_trip_settled(current_setting('test.trip')::uuid, false);
 select pg_temp.log_in('c');
 select pg_temp.save_phone('bram');
+select set_push_kind('settled', true);
 select pg_temp.log_in('a');
 select set_trip_settled(current_setting('test.trip')::uuid, true);
 select is(pg_temp.collect(), 'bram settled Reis anna 0 /expenses/ID/settlement',
@@ -201,6 +224,8 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select is((select count(*)::int from collect_push(gen_random_uuid())), 0, 'a made-up number gives nothing');
 select throws_ok($$ select pg_temp.save_phone('x') $$, '42501', null, 'a visitor cannot save a phone');
+select throws_ok($$ select set_push_kind('settled', true) $$, '42501', null, 'nor choose anything');
+select throws_ok('select * from push_kinds', '42501', null, 'nor see what others chose');
 select throws_ok('select * from push_phones', '42501', null, 'nor see one');
 select throws_ok('select * from private.push_jobs', '42501', null, 'nor the jobs');
 set local role authenticated;

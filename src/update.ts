@@ -8,8 +8,6 @@
 const longestDownload = 30 * 1000
 
 let registration: ServiceWorkerRegistration | undefined
-// Someone who asks for the new version does not want to wait for an open form.
-let isAskedFor = false
 // A newer version is ready, but this page still shows the old one, because of an open form.
 let isOutdated = false
 
@@ -39,7 +37,7 @@ export async function startUpdates() {
 
 /** Waits until no form is open, so nobody loses what they are typing. */
 function reloadWhenPossible() {
-  if (document.querySelector('.form') && !isAskedFor) window.setTimeout(reloadWhenPossible, 1000)
+  if (document.querySelector('.form')) window.setTimeout(reloadWhenPossible, 1000)
   else window.location.reload()
 }
 
@@ -60,13 +58,8 @@ export async function isLatestVersion(): Promise<boolean> {
 export async function updateNow(): Promise<void> {
   if (!navigator.onLine) throw new Error('No connection.')
   if (isOutdated) return window.location.reload()
-  isAskedFor = true
-  try {
-    await registration?.update()
-    if (registration?.installing || registration?.waiting) {
-      await new Promise((_, reject) => window.setTimeout(reject, longestDownload))
-    }
-  } finally {
-    isAskedFor = false
+  await registration?.update()
+  if (registration?.installing || registration?.waiting) {
+    await new Promise((_, reject) => window.setTimeout(reject, longestDownload))
   }
 }

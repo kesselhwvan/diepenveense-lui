@@ -22,7 +22,8 @@ body {
 
 /* What several parts of the app have in common. */
 
-.bar-menu,
+.card,
+.notices,
 .summary,
 .square-button,
 .service,
@@ -39,7 +40,7 @@ body {
   background: var(--color-surface);
 }
 
-.bar-menu label,
+.card,
 .list-row,
 .ready label,
 .push-kinds label,
@@ -61,6 +62,8 @@ body {
 }
 
 .list-row small,
+.card small,
+.profile small,
 .push-kinds small,
 .poll-date small {
   display: block;
@@ -69,6 +72,7 @@ body {
 }
 
 .bar-button svg,
+.refresh svg,
 .round-button svg,
 .switch svg,
 .stepper svg {
@@ -153,12 +157,13 @@ body {
 }
 
 .bar-button {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  /* Narrower on a small phone, to leave 9rem for the name between four icons. */
-  width: clamp(2.25rem, (100vw - 10rem) / 4, var(--touch-size));
+  /* Narrower on a small phone, to leave 9rem for the name between five icons. */
+  width: clamp(2rem, (100vw - 10rem) / 5, var(--touch-size));
   height: var(--touch-size);
   padding: 0;
   border: 0;
@@ -177,22 +182,6 @@ body {
   stroke-width: 2.25;
 }
 
-.bar-menu-anchor {
-  position: relative;
-}
-
-.bar-menu {
-  position: absolute;
-  top: calc(100% + var(--space-small));
-  right: var(--space-small);
-  /* Wider for a long email address, as far as a small phone allows. */
-  width: max-content;
-  min-width: 14rem;
-  max-width: min(20rem, 100vw - 5rem);
-  padding: var(--space-medium);
-  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 15%);
-}
-
 .bar-button .count {
   position: absolute;
   top: 0.125rem;
@@ -207,32 +196,101 @@ body {
   line-height: 1.125rem;
 }
 
-.bar-menu:has(> .notices) {
-  width: 20rem;
-  max-width: calc(100vw - 5rem);
-  max-height: calc(100svh - 6rem - env(safe-area-inset-top));
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.notices h2,
-.bar-menu .notices p {
-  margin: 0;
+/* A box with one thing to read and one to tap. */
+.card {
   padding: 0.75rem var(--space-medium);
 }
 
-.notices h2 {
-  font-size: var(--font-size-normal);
+.card + .button {
+  margin-top: var(--space-medium);
 }
 
-.notices p,
+.card .negative {
+  color: var(--color-negative);
+}
+
+.profile {
+  margin-bottom: var(--space-medium);
+  overflow-wrap: anywhere;
+}
+
+.profile strong {
+  font-size: var(--font-size-page-title);
+}
+
+/* The round button that looks for a new version. */
+.refresh {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+
+.refresh svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.refresh.searching svg {
+  animation: turn 1s linear infinite;
+}
+
+.refresh.outdated {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Names on the left, what they are on the right. */
+.facts {
+  margin: 0;
+}
+
+.card + .facts {
+  margin-top: var(--space-small);
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+}
+
+.facts dt {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.notices {
+  overflow: hidden;
+}
+
 .notices a {
   display: block;
-  border-top: 1px solid var(--color-border);
-}
-
-.notices a {
   padding: 0.75rem var(--space-medium);
   color: inherit;
   line-height: 1.35;
@@ -240,33 +298,18 @@ body {
   text-decoration: none;
 }
 
+.notices a + a {
+  border-top: 1px solid var(--color-border);
+}
+
+.notices small {
+  display: block;
+  color: var(--color-muted);
+}
+
 .notices .new {
   padding-left: calc(var(--space-medium) - 0.375rem);
   border-left: 0.375rem solid var(--color-accent);
-}
-
-.bar-menu p {
-  margin: 0 0 var(--space-medium);
-  overflow-wrap: anywhere;
-}
-
-.bar-menu label {
-  margin-bottom: var(--space-medium);
-}
-
-/* With the version below the text. */
-.update-button {
-  flex-direction: column;
-  margin-bottom: var(--space-medium);
-}
-
-.update-button small {
-  font-weight: 400;
-}
-
-.bar-menu small {
-  display: block;
-  color: var(--color-muted);
 }
 
 :focus-visible {
@@ -1582,6 +1625,11 @@ button[aria-pressed] {
   padding: 0.25rem;
   border-radius: 50%;
   background-clip: content-box;
+}
+
+/* The page that is open. Also round where the buttons are narrow. */
+.bar-button[aria-current] {
+  background: radial-gradient(circle closest-side, rgb(0 0 0 / 12%) 97%, transparent);
 }
 
 :root [data-pressed]:is(a, button) {
