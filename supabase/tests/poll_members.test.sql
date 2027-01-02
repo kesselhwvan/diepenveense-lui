@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(32);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000aa', 'anna@example.com'),
@@ -103,6 +103,17 @@ select throws_ok('select erase_polls(array[pg_temp.poll()])', '42501', null,
 select pg_temp.log_in('d');
 select erase_polls(array[pg_temp.poll()]);
 select is((select count(*)::int from polls where id = pg_temp.poll()), 0, 'an admin can empty the trash');
+
+-- Someone who leaves the group.
+select pg_temp.log_in('a');
+select set_config('test.poll', create_poll('Weekend', '{2027-01-09}', array[pg_temp.person('b')])::text, true);
+select pg_temp.log_in('b');
+select answer_poll(pg_temp.poll(), '2027-01-09', true);
+-- In the dashboard, where nobody is logged in.
+reset role;
+select set_config('request.jwt.claims', '{}', true);
+select lives_ok($$ delete from auth.users where id = pg_temp.person('b') $$, 'the owner can delete someone who has answered');
+select is((select count(*)::int from poll_answers where poll_id = pg_temp.poll()), 0, 'the answers go too');
 
 select * from finish();
 rollback;
